@@ -237,3 +237,12 @@ _Actualizado: 2026-11-23_
 - html_handling = none para evitar bucles de redirección .html.
 - /mi-panel con email+code consulta bootstrap al origen wa y redirige a /panel-planN; sin datos sirve mi-panel-login.html.
 - Landing con CTA "Probar mi bot con IA" y botón Mi panel ya no va al panel admin directo.
+
+
+## Rediseño CRO y modalidades nube / PC propia (2026-11-28)
+- /piston-bot reescrito: héroe de beneficio, demo real en layout stream, prueba antes de pagar, 5 precios Black Friday agrupados en 3 niveles (sin salto +700%), 1 CTA final, sin emojis genéricos.
+- Precios de implementación local (pago único): árboles S/3.000 → S/1.199 (-60%) e IA WhatsApp S/6.000 → S/1.999 (-67%). Se explica que ser servidor propio implica PC encendida, red estable, sesión activa y mantenimiento propio.
+- Narrativa de infraestructura por modalidad: web/blogs/simulador 24/7 en nube; conexión WhatsApp gestionada en nube o en PC propia por privacidad. No se afirma nube total mientras el puente dependa de wa.pistonquarks.store.
+- Los 24 blogs tienen video 16:9 sin título incrustado, layout stream con cartilla lateral, dolor→solución→buyer en los 7 rubros, personaje Piston humanoide por rubro, FAQ sin jerga y CTA único.
+- Assets en /assets/personajes/piston-humanoide-*.svg (generador scripts/generar_personajes.py); videos regenerados en horizontal por generar_videos_stream.py.
+- Sin usuario prueba mipanel@piston.local en el código. Verificación: 42 HTML, 61 enlaces únicos, 0 rotos.

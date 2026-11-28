@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Piston humanoide vestido para el rubro">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b1f1a"/><stop offset="1" stop-color="#04100c"/></linearGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9fbe9"/><stop offset=".5" stop-color="#6ee7b7"/><stop offset="1" stop-color="#0f766e"/></linearGradient>
+  <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" rx="36" fill="url(#bg)"/>
+<circle cx="256" cy="250" r="180" fill="#c084fc" opacity=".07"/>
+<path d="M256 30 V74" stroke="#c084fc" stroke-width="12" stroke-linecap="round"/>
+<circle cx="256" cy="26" r="12" fill="#c084fc" filter="url(#glow)"/>
+<rect x="170" y="72" width="172" height="132" rx="52" fill="url(#metal)"/>
+<rect x="186" y="108" width="140" height="58" rx="28" fill="#04140f"/>
+<circle cx="222" cy="137" r="12" fill="#c084fc" filter="url(#glow)"/>
+<circle cx="290" cy="137" r="12" fill="#c084fc" filter="url(#glow)"/>
+<path d="M214 176 Q256 200 298 176" fill="none" stroke="#c084fc" stroke-width="6" stroke-linecap="round"/>
+<path d="M150 224 Q256 184 362 224 L382 400 Q256 430 130 400 Z" fill="#4c1d95"/>
+<path d="M196 230 L256 282 L316 230" fill="none" stroke="#c084fc" stroke-width="8" stroke-linejoin="round"/>
+<circle cx="256" cy="306" r="26" fill="#04140f" stroke="#c084fc" stroke-width="5"/>
+<circle cx="256" cy="306" r="10" fill="#c084fc" filter="url(#glow)"/>
+<path d="M150 236 L96 320 L116 344 L172 288 Z" fill="#4c1d95"/>
+<path d="M362 236 L416 306 L398 332 L344 284 Z" fill="#4c1d95"/>
+<circle cx="106" cy="332" r="17" fill="url(#metal)"/>
+<circle cx="407" cy="320" r="17" fill="url(#metal)"/>
+<g transform="translate(356 300)"><path d="M6 16 H56 L50 76 H12 Z" fill="#7e22ce"/><path d="M20 18 C20 2 42 2 42 18" fill="none" stroke="#d8b4fe" stroke-width="6"/></g>
+<rect x="16" y="16" width="480" height="480" rx="30" fill="none" stroke="#c084fc" stroke-opacity=".32" stroke-width="3"/>
+</svg>
