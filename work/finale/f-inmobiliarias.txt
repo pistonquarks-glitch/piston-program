@@ -1,0 +1,1 @@
+[0:v]zoompan=z='min(zoom+0.0007,1.06)':d=180:s=1280x720:fps=30,setsar=1[bg];[bg][1:v]overlay=0:0[con];[con][2:v]overlay=0:0:enable='lt(mod(t,0.5),0.25)'[a];[a][3:v]overlay=0:0:enable='gte(mod(t,0.5),0.25)'[vo]
