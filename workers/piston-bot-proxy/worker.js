@@ -1,7 +1,7 @@
 // Piston Bot en el dominio raiz: paginas estaticas 24/7, proxy al puente local
 // solo para面板/paneles dinamicos, y simulador con IA real sin depender de la PC.
 const ORIGIN_FALLBACK = 'https://wa.pistonquarks.store';
-const STATIC_EXACT = ['/piston-bot-sitemap.xml'];
+const STATIC_EXACT = ['/piston-bot-sitemap.xml', '/sitemap.xml'];
 const REMOTE_PREFIXES = [
   '/panel-plan', '/panel-cliente', '/instalacion', '/setup', '/public/', '/admin', '/public/setup'
 ];

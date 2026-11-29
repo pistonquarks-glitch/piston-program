@@ -7,6 +7,7 @@ assets = { directory = "../../mobile/www", binding = "ASSETS", run_worker_first 
 routes = [
   { pattern = "pistonquarks.store/piston-bot*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "pistonquarks.store/piston-bot-sitemap.xml", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
+  { pattern = "pistonquarks.store/sitemap.xml", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "pistonquarks.store/assets/logo-neon.png", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "pistonquarks.store/assets/personajes*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "pistonquarks.store/videos*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },

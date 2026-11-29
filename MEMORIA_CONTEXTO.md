@@ -246,3 +246,10 @@ _Actualizado: 2026-11-23_
 - Los 24 blogs tienen video 16:9 sin título incrustado, layout stream con cartilla lateral, dolor→solución→buyer en los 7 rubros, personaje Piston humanoide por rubro, FAQ sin jerga y CTA único.
 - Assets en /assets/personajes/piston-humanoide-*.svg (generador scripts/generar_personajes.py); videos regenerados en horizontal por generar_videos_stream.py.
 - Sin usuario prueba mipanel@piston.local en el código. Verificación: 42 HTML, 61 enlaces únicos, 0 rotos.
+
+## Vídeos de flujo real y paneles por plan (2026-11-28)
+- Los vídeos ya no repiten solo el caso: muestran en orden entrenamiento con 3 preguntas en el simulador, descarga y vinculación con código/QR, entrada al panel del plan y cierre ilustrativo con transiciones suaves (xfade).
+- Segmentos grabados con Playwright en scripts/grabar_videos_flujo.py; respuestas de ejemplo interceptadas, cursor visible y paneles con datos ilustrativos.
+- Ensamblado en generar_videos_flujo.py: 24 vídeos por página + 3 vídeos /videos/panel-plan1..3.mp4 con sus posters.
+- Landing añade sección "Qué incluye cada plan" con los 3 vídeos de panel; blogs actualizan los capítulos al nuevo orden.
+- Verificación final: 42 HTML, 64 enlaces únicos, 0 rotos.
