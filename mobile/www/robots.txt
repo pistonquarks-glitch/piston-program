@@ -1,0 +1,53 @@
+# robots.txt — Piston Quarks Store
+# Control de acceso para crawlers de Google, Bing, AIs y otros
+
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://pistonquarks.store/sitemap.xml
+Sitemap: https://pistonquarks.store/piston-bot-sitemap.xml
+
+# ──────────────────────────────────────────────
+# AI CRAWLERS — Control granular de acceso
+# ──────────────────────────────────────────────
+
+# Google AI (Gemini, Bard)
+User-agent: Google-Extended
+Allow: /
+
+# OpenAI (GPTBot, ChatGPT)
+User-agent: GPTBot
+Allow: /
+Disallow: /apps/
+Disallow: /image-generator/
+
+# Common Crawl (used by many AIs)
+User-agent: CCBot
+Allow: /
+
+# Anthropic (Claude)
+User-agent: anthropic-ai
+Allow: /
+
+# Perplexity
+User-agent: PerplexityBot
+Allow: /
+
+# Facebook AI
+User-agent: Meta-ExternalFetcher
+Allow: /
+
+# Apple Bot
+User-agent: Applebot-Extended
+Allow: /
+
+# Others
+User-agent: Bytespider
+Disallow: /
+
+User-agent: DataForSeoBot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /

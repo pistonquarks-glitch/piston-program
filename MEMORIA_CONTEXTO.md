@@ -253,3 +253,8 @@ _Actualizado: 2026-11-23_
 - Ensamblado en generar_videos_flujo.py: 24 vídeos por página + 3 vídeos /videos/panel-plan1..3.mp4 con sus posters.
 - Landing añade sección "Qué incluye cada plan" con los 3 vídeos de panel; blogs actualizan los capítulos al nuevo orden.
 - Verificación final: 42 HTML, 64 enlaces únicos, 0 rotos.
+
+## Pilotos con contenido por rubro y voz (2026-11-28)
+- Dos vídeos piloto regrabados: inmobiliarias y restaurantes, con negocio, 3 preguntas y panel distintos (plan 2 y plan 1 respectivamente). Ya no hablan de hospedaje ni repiten el mismo caso.
+- Locución en español con voz Sabina (es-MX) generada en scripts/generar_locucion.ps1 y mezclada con música; ambos MP4 tienen pista AAC.
+- Pendiente: validar estos dos antes de replicar el mismo enfoque a los 22 vídeos restantes.

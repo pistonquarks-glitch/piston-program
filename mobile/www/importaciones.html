@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-3ZMGZ9CHWY"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-3ZMGZ9CHWY');
+</script>
+    <link rel="icon" href="/assets/logo-icon-v3.png" type="image/png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pistón Quarks — Importaciones B2B</title>
+  <meta name="description" content="Importaciones B2B con inteligencia logística. Globo Osiris 3D interactivo para tracking global de tu supply chain.">
+  <meta property="og:title" content="Pistón Quarks — Importaciones B2B con IA Logística">
+  <meta property="og:description" content="Importaciones B2B con inteligencia logística. Globo Osiris 3D interactivo para tracking global de tu supply chain en tiempo real.">
+  <meta property="og:url" content="https://pistonquarks.store/importaciones/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/assets/logo.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pistón Quarks — Importaciones B2B con IA">
+  <meta name="twitter:description" content="Importaciones B2B con inteligencia logística y tracking 3D global.">
+  <meta name="twitter:image" content="/assets/logo.png">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://pistonquarks.store/importaciones/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep:       #08080b;
+      --bg-card:       #0f0f14;
+      --bg-card-2:     #141419;
+      --border-fine:   #1c1c24;
+      --border-hover:  #2a2a38;
+      --text-primary:  #f0f0f4;
+      --text-secondary:#8a8a9e;
+      --text-muted:    #55556a;
+      --accent-blue:   #0088ff;
+      --accent-blue-dim: rgba(0,136,255,0.12);
+      --accent-cyan:   #00e5ff;
+      --accent-cyan-dim: rgba(0,229,255,0.12);
+      --font-sans: 'Outfit', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --radius: 14px;
+      --radius-lg: 20px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: "";
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.018'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 9999;
+    }
+
+    nav {
+      position: fixed; top: 0; left: 0; width: 100%; z-index: 100;
+      background: rgba(8,8,11,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-fine);
+      padding: 0 5%;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .nav-logo {
+      width: 48px; height: 48px; border-radius: 10px;
+      object-fit: contain;
+      box-shadow: 0 0 20px rgba(0,229,255,0.4);
+    }
+    .nav-name { font-weight: 700; font-size: 1rem; letter-spacing: 0.5px; }
+    .nav-name span { color: var(--accent-cyan); }
+    .nav-badge {
+      font-family: var(--font-mono); font-size: 0.6rem;
+      background: var(--accent-blue-dim); color: var(--accent-blue);
+      border: 1px solid rgba(0,136,255,0.25); padding: 3px 8px;
+      border-radius: 20px; letter-spacing: 1px;
+    }
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a {
+      color: var(--text-secondary); text-decoration: none;
+      font-size: 0.85rem; font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+    .nav-cta {
+      background: linear-gradient(135deg, var(--accent-blue), #0044b0);
+      color: #fff;
+      border: none; padding: 9px 22px; border-radius: 8px;
+      font-family: var(--font-sans); font-weight: 700; font-size: 0.8rem;
+      cursor: pointer; letter-spacing: 0.5px;
+      transition: all 0.2s; white-space: nowrap;
+    }
+    .nav-cta:hover { background: #3399ff; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,136,255,0.3); }
+
+    /* HERO */
+    #hero {
+      min-height: 100vh;
+      padding: 100px 5% 80px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    #hero::after {
+      content: "";
+      position: absolute; top: -200px; left: -200px;
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(0,136,255,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-tag {
+      font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent-blue);
+      letter-spacing: 3px; text-transform: uppercase;
+      background: var(--accent-blue-dim); border: 1px solid rgba(0,136,255,0.2);
+      display: inline-block; padding: 6px 14px; border-radius: 20px;
+      margin-bottom: 24px;
+    }
+    .hero-h1 {
+      font-size: clamp(2.8rem, 5vw, 4.5rem);
+      font-weight: 900; line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin-bottom: 20px;
+    }
+    .hero-h1 .line-accent { color: var(--accent-blue); }
+    .hero-body {
+      font-size: 1.1rem; color: var(--text-secondary);
+      line-height: 1.7; max-width: 520px; margin-bottom: 40px;
+    }
+    .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-blue), #0044b0);
+      color: #fff;
+      border: none; padding: 14px 32px; border-radius: var(--radius);
+      font-family: var(--font-sans); font-weight: 700; font-size: 0.9rem;
+      cursor: pointer; letter-spacing: 0.5px;
+      transition: all 0.25s;
+    }
+    .btn-primary:hover { background: #3399ff; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,136,255,0.35); }
+    .btn-secondary {
+      background: transparent; color: var(--text-primary);
+      border: 1px solid var(--border-hover); padding: 14px 32px;
+      border-radius: var(--radius); font-family: var(--font-sans);
+      font-weight: 600; font-size: 0.9rem; cursor: pointer;
+      transition: all 0.25s;
+    }
+    .btn-secondary:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 16px;
+      margin-top: 48px; padding-top: 40px;
+      border-top: 1px solid var(--border-fine);
+    }
+    .stat-item { text-align: left; }
+    .stat-num {
+      font-family: var(--font-mono); font-size: 2rem; font-weight: 700;
+      color: var(--accent-blue); line-height: 1;
+    }
+    .stat-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; letter-spacing: 0.5px; }
+
+    /* Globo Osiris 3D container */
+    .hero-visual {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden; border: 1px solid var(--border-fine);
+      background: var(--bg-card);
+      box-shadow: 0 0 60px rgba(0,136,255,0.06), 0 30px 80px rgba(0,0,0,0.5);
+      min-height: 450px;
+    }
+    #globe-container {
+      width: 100%; height: 100%; min-height: 450px;
+    }
+    .globe-fallback {
+      display: flex; align-items: center; justify-content: center;
+      height: 450px; text-align: center; padding: 40px;
+      flex-direction: column;
+    }
+    .globe-fallback-icon { font-size: 5rem; margin-bottom: 16px; }
+    .globe-fallback h3 { font-size: 1.3rem; color: var(--accent-blue); font-weight: 700; margin-bottom: 8px; }
+    .globe-fallback p { font-size: 0.9rem; color: var(--text-secondary); max-width: 360px; }
+
+    /* SERVICES */
+    #services {
+      padding: 100px 5%;
+      background: linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-card) 50%, var(--bg-deep) 100%);
+    }
+    .section-tag {
+      font-family: var(--font-mono); font-size: 0.68rem; color: var(--accent-blue);
+      letter-spacing: 3px; text-transform: uppercase; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-tag::before { content: ""; width: 24px; height: 1px; background: var(--accent-blue); }
+    .section-h2 {
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 800;
+      letter-spacing: -0.02em; margin-bottom: 8px;
+    }
+    .section-sub { font-size: 1rem; color: var(--text-secondary); margin-bottom: 48px; }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 24px;
+    }
+    .service-card {
+      background: var(--bg-card); border: 1px solid var(--border-fine);
+      border-radius: var(--radius-lg); padding: 36px 32px;
+      backdrop-filter: blur(24px);
+      transition: transform 0.3s, border-color 0.3s;
+      position: relative; overflow: hidden;
+    }
+    .service-card:hover { transform: translateY(-6px); }
+    .service-card:nth-child(1) { border-top: 3px solid var(--accent-blue); }
+    .service-card:nth-child(1):hover { border-color: var(--accent-blue); box-shadow: 0 20px 60px rgba(0,136,255,0.08); }
+    .service-card:nth-child(2) { border-top: 3px solid var(--accent-cyan); }
+    .service-card:nth-child(2):hover { border-color: var(--accent-cyan); box-shadow: 0 20px 60px rgba(0,229,255,0.08); }
+    .service-card:nth-child(3) { border-top: 3px solid var(--accent-blue); }
+    .service-card:nth-child(3):hover { border-color: var(--accent-blue); box-shadow: 0 20px 60px rgba(0,136,255,0.08); }
+    .service-icon { font-size: 2.5rem; margin-bottom: 16px; }
+    .service-card h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 10px; }
+    .service-card p { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 20px; }
+    .service-features { display: flex; flex-direction: column; gap: 8px; }
+    .service-feat { font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
+    .service-feat::before { content: "→"; color: var(--accent-blue); font-family: var(--font-mono); font-weight: 700; }
+
+    /* SUPPLY CHAIN */
+    #supply {
+      padding: 100px 5%;
+    }
+    .supply-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .supply-info h3 { font-size: 1.8rem; font-weight: 800; margin-bottom: 16px; }
+    .supply-info p { font-size: 0.95rem; color: var(--text-secondary); line-height: 1.7; margin-bottom: 24px; }
+    .supply-steps { display: flex; flex-direction: column; gap: 16px; }
+    .supply-step {
+      display: flex; align-items: flex-start; gap: 14px;
+      background: var(--bg-card-2); border: 1px solid var(--border-fine);
+      border-radius: 10px; padding: 16px 18px;
+    }
+    .supply-num {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--accent-blue-dim); border: 1px solid rgba(0,136,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700;
+      color: var(--accent-blue); flex-shrink: 0;
+    }
+    .supply-step h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 3px; }
+    .supply-step p { font-size: 0.78rem; color: var(--text-secondary); margin: 0; }
+
+    /* CTA */
+    #cta-imports {
+      padding: 100px 5%;
+    }
+    .cta-imports-box {
+      background: var(--bg-card); border: 1px solid var(--border-fine);
+      border-radius: var(--radius-lg); padding: 60px;
+      text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .cta-imports-box::before {
+      content: "";
+      position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(0,136,255,0.06) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .cta-imports-box h2 { font-size: 2rem; font-weight: 900; margin-bottom: 12px; }
+    .cta-imports-box p { font-size: 1rem; color: var(--text-secondary); margin-bottom: 32px; max-width: 500px; margin-left: auto; margin-right: auto; }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border-fine);
+      padding: 60px 5% 40px;
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px;
+    }
+    .footer-brand p { font-size: 0.83rem; color: var(--text-secondary); margin-top: 12px; line-height: 1.6; max-width: 280px; }
+    .footer-col h4 { font-size: 0.78rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 16px; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col a { font-size: 0.83rem; color: var(--text-secondary); text-decoration: none; transition: color 0.2s; }
+    .footer-col a:hover { color: var(--accent-cyan); }
+    .footer-bottom {
+      border-top: 1px solid var(--border-fine);
+      padding: 20px 5%; display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.75rem; color: var(--text-muted);
+    }
+    .footer-bottom a { color: var(--accent-cyan); text-decoration: none; }
+
+    @media (max-width: 1024px) {
+      #hero, .supply-grid { grid-template-columns: 1fr; }
+      .services-grid { grid-template-columns: 1fr; }
+      footer { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      footer { grid-template-columns: 1fr; }
+      .cta-imports-box { padding: 32px 24px; }
+    }
+
+    #toast {
+      position: fixed; bottom: 30px; right: 30px; z-index: 9999;
+      background: var(--bg-card-2); border: 1px solid rgba(0,136,255,0.3);
+      color: var(--accent-blue); padding: 14px 24px; border-radius: var(--radius);
+      font-size: 0.85rem; font-family: var(--font-mono);
+      transform: translateY(100px); opacity: 0;
+      transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+      pointer-events: none; max-width: 320px;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(4,4,6,0.85); backdrop-filter: blur(16px);
+      z-index: 1000; display: flex; align-items: center; justify-content: center;
+      opacity: 0; visibility: hidden; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modal-overlay.active { opacity: 1; visibility: visible; }
+    .modal-content {
+      background: var(--bg-card); border: 1px solid var(--border-fine);
+      width: 90%; max-width: 540px; border-radius: var(--radius-lg);
+      padding: 40px; position: relative; overflow-y: auto;
+      transform: scale(0.95) translateY(20px); transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.8), 0 0 50px rgba(0,229,255,0.03);
+    }
+    .modal-overlay.active .modal-content { transform: scale(1) translateY(0); }
+    .modal-close {
+      position: absolute; top: 20px; right: 20px; background: transparent;
+      border: 1px solid var(--border-fine); color: var(--text-secondary);
+      width: 36px; height: 36px; border-radius: 50%; font-size: 20px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+    }
+    .modal-close:hover { background: var(--accent-blue-dim); color: var(--accent-blue); border-color: var(--accent-blue); transform: rotate(90deg); }
+    .modal-badge {
+      font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 1.5px;
+      color: var(--accent-cyan); background: var(--accent-cyan-dim);
+      border: 1px solid rgba(0,229,255,0.2); display: inline-block;
+      padding: 4px 10px; border-radius: 20px; margin-bottom: 12px;
+    }
+    .modal-header h2 { font-size: 1.8rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .modal-header p { font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 28px; line-height: 1.5; }
+    .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+    .form-group label { font-size: 0.8rem; font-weight: 600; color: var(--text-primary); letter-spacing: 0.5px; text-transform: uppercase; }
+    .form-group input {
+      background: var(--bg-deep); border: 1px solid var(--border-fine);
+      color: var(--text-primary); padding: 12px 16px; border-radius: 8px;
+      font-family: var(--font-sans); font-size: 0.9rem; outline: none; transition: border-color 0.2s;
+    }
+    .form-group input:focus { border-color: var(--accent-cyan); }
+    .submit-btn {
+      width: 100%; background: linear-gradient(135deg, var(--accent-blue), #0044b0);
+      color: #fff;
+      border: none; padding: 14px; border-radius: 8px;
+      font-family: var(--font-sans); font-weight: 700; font-size: 0.9rem;
+      cursor: pointer; letter-spacing: 0.5px; margin-top: 10px; transition: all 0.2s;
+    }
+    .submit-btn:hover { background: #3399ff; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,136,255,0.25); }
+    .form-success-msg { text-align: center; padding: 20px 0; }
+    .success-icon {
+      width: 64px; height: 64px; background: var(--accent-blue-dim);
+      border: 1px solid rgba(0,136,255,0.2); color: var(--accent-blue);
+      font-size: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 24px;
+    }
+    .form-success-msg h3 { font-size: 1.4rem; font-weight: 800; margin-bottom: 10px; }
+    .form-success-msg p { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; }
+  </style>
+
+<script type="application/ld+json">{ "@context":"https://schema.org", "@type":"WebPage", "name":"Pistón Quarks — Importaciones B2B", "description":"Importaciones B2B con inteligencia logística. Globo Osiris 3D interactivo para tracking global de tu supply chain.", "publisher":{ "@type":"Organization", "name":"Piston Quarks" } }</script>
+</head>
+<body>
+
+<div id="toast"> Consulta enviada</div>
+
+<div id="contactModal" class="modal-overlay" onclick="closeContactModalOnOverlay(event)">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeContactModal()">&times;</button>
+    <div id="modalFormContent">
+      <div class="modal-header">
+        <span class="modal-badge">CONTACTO IMPORTACIONES</span>
+        <h2 id="modalTitle">Consultar Importaciones</h2>
+        <p id="modalSubtitle">Conecta con nuestro equipo de comercio internacional y logística global.</p>
+      </div>
+      <form id="contactForm" onsubmit="submitContactForm(event)" data-netlify="true">
+        <input type="hidden" name="form-name" value="contact-form">
+        <input type="hidden" id="formInterest" name="interest" value="">
+        <div class="form-group">
+          <label for="formName">Nombre completo</label>
+          <input type="text" id="formName" name="name" placeholder="Ej. Juan Pérez" required>
+        </div>
+        <div class="form-group">
+          <label for="formCompany">Empresa</label>
+          <input type="text" id="formCompany" name="company" placeholder="Ej. Importadora S.A." required>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="formEmail">Correo corporativo</label>
+            <input type="email" id="formEmail" name="email" placeholder="juan@empresa.com" required>
+          </div>
+          <div class="form-group">
+            <label for="formPhone">Teléfono</label>
+            <input type="tel" id="formPhone" name="phone" placeholder="+51 987 654 321" required>
+          </div>
+        </div>
+        <button type="submit" class="submit-btn">Enviar Consulta →</button>
+      </form>
+    </div>
+    <div id="formSuccess" class="form-success-msg" style="display: none;">
+      <div class="success-icon"></div>
+      <h3>Consulta Enviada</h3>
+      <p>Un especialista en comercio internacional se comunicará contigo en las próximas 2 horas hábiles.</p>
+      <button class="btn-primary" onclick="closeContactModal()" style="margin-top: 20px; width: 100%;">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-brand" href="/">
+    <img src="/assets/logo-icon-v3.png" alt="Piston Quarks" style="width:24px;height:24px;border-radius:4px">
+    <img src="/assets/logo.png" alt="PISTON QUARKS" style="height:16px;width:auto">
+    <span class="nav-badge">IMPORTACIONES</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#services">Servicios</a></li>
+    <li><a href="#supply">Supply Chain</a></li>
+    <li><a href="#cta-imports">Contacto</a></li>
+  </ul>
+  <button class="nav-cta" onclick="openContactModal('Importaciones - Consulta General')">Consultar →</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-content">
+    <div class="hero-tag"> Logística Global Inteligente</div>
+    <h1 class="hero-h1">
+      Tu red global,<br>
+      <span class="line-accent">en una esfera.</span>
+    </h1>
+    <p class="hero-body">
+      Osiris es tu centro de comando logístico. Visualiza tu cadena de suministro global en 3D, rastrea cada contenedor en tiempo real y gestiona importaciones desde cualquier país con inteligencia artificial soberana.
+    </p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('services').scrollIntoView({behavior:'smooth'})">Ver Servicios →</button>
+      <button class="btn-secondary" onclick="document.getElementById('cta-imports').scrollIntoView({behavior:'smooth'})">Contactar Ejecutivo</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">30+</div>
+        <div class="stat-label">Países de cobertura</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">99.9%</div>
+        <div class="stat-label">Trazabilidad</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">24h</div>
+        <div class="stat-label">Tiempo de respuesta</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-visual" id="globe-container">
+    <!-- Three.js canvas will render here -->
+    <div id="globe-fallback" class="globe-fallback">
+      <div class="globe-fallback-icon"></div>
+      <h3>Globo Osiris</h3>
+      <p>Visualizador interactivo 3D de tu cadena logística global. Cargando...</p>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-tag">Servicios</div>
+  <h2 class="section-h2">Importaciones B2B con inteligencia.</h2>
+  <p class="section-sub">Desde la búsqueda de proveedores hasta la entrega en tu almacén, gestionamos cada paso con tecnología soberana.</p>
+
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-icon"></div>
+      <h3>Sourcing Inteligente</h3>
+      <p>Encontramos los mejores proveedores globales para tu industria con IA de matching. China, India, Europa, USA, LATAM.</p>
+      <div class="service-features">
+        <div class="service-feat">Búsqueda por industria y certificaciones</div>
+        <div class="service-feat">Verificación de proveedores in situ</div>
+        <div class="service-feat">Negociación asistida por IA</div>
+        <div class="service-feat">Muestras y preauditorías</div>
+      </div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon"></div>
+      <h3>Gestión Aduanera</h3>
+      <p>Documentación, clasificación arancelaria y despacho aduanero automatizado. Cumplimiento regulatorio garantizado.</p>
+      <div class="service-features">
+        <div class="service-feat">Clasificación SA automatizada</div>
+        <div class="service-feat">Documentación digital</div>
+        <div class="service-feat">Tracking de estatus aduanal</div>
+        <div class="service-feat">Alertas de cambios regulatorios</div>
+      </div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon"></div>
+      <h3>Logística & Distribución</h3>
+      <p>Coordinación de fletes marítimos, aéreos y terrestres con tracking en tiempo real vía Osiris Globe.</p>
+      <div class="service-features">
+        <div class="service-feat">Flete marítimo FCL/LCL</div>
+        <div class="service-feat">Carga aérea express</div>
+        <div class="service-feat">Distribución última milla</div>
+        <div class="service-feat">Seguro internacional de carga</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SUPPLY CHAIN -->
+<section id="supply">
+  <div class="section-tag">Supply Chain</div>
+  <h2 class="section-h2">Tu cadena de suministro, soberana.</h2>
+  <p class="section-sub">Osiris unifica cada eslabón de tu operación logística internacional en un solo panel de control.</p>
+
+  <div class="supply-grid">
+    <div class="supply-info">
+      <h3>Operación global en 4 pasos</h3>
+      <p>Desde la prospección hasta la entrega, cada etapa de tu importación es trazable, auditable y optimizada por agentes de IA local.</p>
+      <div class="supply-steps">
+        <div class="supply-step">
+          <div class="supply-num">01</div>
+          <div>
+            <h4>Prospección y Cotización</h4>
+            <p>IA analiza mercados globales y genera matriz de proveedores con precios, plazos y riesgos.</p>
+          </div>
+        </div>
+        <div class="supply-step">
+          <div class="supply-num">02</div>
+          <div>
+            <h4>Negociación y Contratos</h4>
+            <p>Asistencia legal y comercial automatizada. Incoterms, cartas de crédito y seguros integrados.</p>
+          </div>
+        </div>
+        <div class="supply-step">
+          <div class="supply-num">03</div>
+          <div>
+            <h4>Tracking y Visibilidad</h4>
+            <p>Globo Osiris 3D muestra cada contenedor en tiempo real. Alertas predictivas de demoras.</p>
+          </div>
+        </div>
+        <div class="supply-step">
+          <div class="supply-num">04</div>
+          <div>
+            <h4>Recepción y Post-Venta</h4>
+            <p>Coordinación de descarga, inspección y distribución final. SLA garantizado.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="background: var(--bg-card); border: 1px solid var(--border-fine); border-radius: var(--radius-lg); padding: 40px; text-align: center;">
+      <div style="font-size: 4rem; margin-bottom: 16px;"></div>
+      <h3 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 10px;">Red Osiris</h3>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">Conexión directa con puertos, aduanas y agentes logísticos en 30+ países. Infraestructura de tracking impulsada por IoT y blockchain para trazabilidad inalterable.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta-imports">
+  <div class="cta-imports-box">
+    <h2>Conecta tu empresa con el <span style="color: var(--accent-blue);">mundo</span>.</h2>
+    <p>Agenda una consultoría gratuita de 30 minutos con nuestro equipo de comercio internacional. Sin compromiso.</p>
+    <button class="btn-primary" onclick="openContactModal('Importaciones - Consultoría Gratuita')" style="font-size: 1rem; padding: 16px 40px;">
+      Agendar Consultoría →
+    </button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<section data-seo="INTERNAL-LINKS" style="max-width:900px;margin:32px auto;padding:18px;border:1px solid rgba(52,211,153,.3);border-radius:14px;background:rgba(15,23,21,.75);color:#ecfdf5;font-family:Outfit,Arial,sans-serif"><h2 style="font-size:20px;margin:0 0 8px">Automatiza tu negocio con WhatsApp IA</h2><p style="margin:0 0 8px">Conoce Piston Bot y nuestras guías prácticas:</p><p style="margin:0"><a href="/piston-bot" style="color:#22d3ee">Piston Bot</a> · <a href="/blogPISTONBOT/" style="color:#22d3ee">Blog de Piston Bot</a> · <a href="/blogPISTONBOT/whatsapp-ia-peru" style="color:#22d3ee">WhatsApp IA en Perú</a></p></section>
+<footer>
+  <div class="footer-brand">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <img src="/assets/logo.png" alt="Pistón Quarks" style="height:36px;width:36px;border-radius:6px;">
+      <strong style="font-size:1rem">PISTÓN <span style="color:var(--accent-cyan)">QUARKS</span></strong>
+    </div>
+    <p>Importaciones B2B con inteligencia logística soberana. Lima, Perú.</p>
+  </div>
+  <div class="footer-col">
+    <h4>Servicios</h4>
+    <ul>
+      <li><a href="#services">Sourcing</a></li>
+      <li><a href="#services">Gestión Aduanera</a></li>
+      <li><a href="#services">Logística</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Compañía</h4>
+    <ul>
+      <li><a href="/">Store Principal</a></li>
+      <li><a href="#">Pistón Quarks</a></li>
+      <li><a href="#">Contacto</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Verticales</h4>
+    <ul>
+      <li><a href="/energia/">Energía</a></li>
+      <li><a href="/impresion-3d/">Impresión 3D</a></li>
+      <li><a href="/medicina/">Medicina Digital</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <span>© 2026 Pistón Quarks · Cristian Rony Valverde V. · Lima, Perú</span>
+  <span><a href="/">pistonquarks.store</a></span>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+  // ═══════════ Three.js — Globo Osiris 3D ═══════════
+  (function initGlobe() {
+    const container = document.getElementById('globe-container');
+    if (!container) return;
+
+    const fallback = document.getElementById('globe-fallback');
+
+    try {
+      const width = container.clientWidth || 500;
+      const height = container.clientHeight || 450;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+      camera.position.set(0, 1, 5);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      if (fallback) fallback.style.display = 'none';
+
+      // Globe sphere
+      const geometry = new THREE.SphereGeometry(1.6, 64, 64);
+      const textureLoader = new THREE.TextureLoader();
+      
+      // Earth texture from public CDN
+      const material = new THREE.MeshPhongMaterial({
+        color: 0x0088ff,
+        emissive: 0x004488,
+        emissiveIntensity: 0.15,
+        wireframe: false,
+        transparent: true,
+        opacity: 0.85,
+      });
+
+      const globe = new THREE.Mesh(geometry, material);
+
+      // Add a wireframe overlay for the grid look
+      const wireframeGeo = new THREE.SphereGeometry(1.62, 24, 24);
+      const wireframeMat = new THREE.MeshBasicMaterial({
+        color: 0x00e5ff,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.15,
+      });
+      const wireframe = new THREE.Mesh(wireframeGeo, wireframeMat);
+      globe.add(wireframe);
+
+      scene.add(globe);
+
+      // Floating particles around globe
+      const particleCount = 400;
+      const particleGeo = new THREE.BufferGeometry();
+      const positions = new Float32Array(particleCount * 3);
+      for (let i = 0; i < particleCount * 3; i += 3) {
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        const r = 2.0 + Math.random() * 1.0;
+        positions[i] = r * Math.sin(phi) * Math.cos(theta);
+        positions[i+1] = r * Math.sin(phi) * Math.sin(theta);
+        positions[i+2] = r * Math.cos(phi);
+      }
+      particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const particleMat = new THREE.PointsMaterial({
+        color: 0x00e5ff,
+        size: 0.025,
+        transparent: true,
+        opacity: 0.6,
+      });
+      const particles = new THREE.Points(particleGeo, particleMat);
+      scene.add(particles);
+
+      // Connection lines (arcs between points)
+      const linePoints = [];
+      for (let i = 0; i < 20; i++) {
+        const theta1 = Math.random() * Math.PI * 2;
+        const phi1 = Math.acos(2 * Math.random() - 1);
+        const theta2 = Math.random() * Math.PI * 2;
+        const phi2 = Math.acos(2 * Math.random() - 1);
+        
+        const r = 1.6;
+        const x1 = r * Math.sin(phi1) * Math.cos(theta1);
+        const y1 = r * Math.sin(phi1) * Math.sin(theta1);
+        const z1 = r * Math.cos(phi1);
+        const x2 = r * Math.sin(phi2) * Math.cos(theta2);
+        const y2 = r * Math.sin(phi2) * Math.sin(theta2);
+        const z2 = r * Math.cos(phi2);
+
+        // Create arc
+        for (let t = 0; t <= 1; t += 0.05) {
+          const midY = (y1 + y2) / 2 + 0.8;
+          const bx = (1-t)*(1-t)*x1 + 2*(1-t)*t*(x1+x2)/2 + t*t*x2;
+          const by = (1-t)*(1-t)*y1 + 2*(1-t)*t*midY + t*t*y2;
+          const bz = (1-t)*(1-t)*z1 + 2*(1-t)*t*(z1+z2)/2 + t*t*z2;
+          linePoints.push(bx, by, bz);
+        }
+      }
+      
+      if (linePoints.length > 0) {
+        const lineGeo = new THREE.BufferGeometry();
+        lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePoints, 3));
+        const lineMat = new THREE.LineBasicMaterial({
+          color: 0x0088ff,
+          transparent: true,
+          opacity: 0.2,
+        });
+        const lines = new THREE.LineSegments(lineGeo, lineMat);
+        scene.add(lines);
+      }
+
+      // Lighting
+      const ambientLight = new THREE.AmbientLight(0x222244, 0.5);
+      scene.add(ambientLight);
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+      dirLight.position.set(5, 5, 5);
+      scene.add(dirLight);
+      const backLight = new THREE.DirectionalLight(0x0088ff, 0.5);
+      backLight.position.set(-3, -1, -3);
+      scene.add(backLight);
+
+      // Animation
+      function animate() {
+        requestAnimationFrame(animate);
+        globe.rotation.y += 0.003;
+        particles.rotation.y += 0.001;
+        renderer.render(scene, camera);
+      }
+      animate();
+
+      // Resize handler
+      function onResize() {
+        const w = container.clientWidth;
+        const h = container.clientHeight || 450;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+      window.addEventListener('resize', onResize);
+
+    } catch (e) {
+      console.warn('Three.js globe fallback:', e);
+      if (fallback) fallback.style.display = 'flex';
+    }
+  })();
+
+  // ═══════════ MODAL LOGIC ═══════════
+  let toastTimeout;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = ' ' + msg;
+    t.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  function openContactModal(interest) {
+    document.getElementById('formInterest').value = interest || '';
+    document.getElementById('modalTitle').textContent = 'Consultar Importaciones';
+    if(interest) {
+      document.getElementById('modalSubtitle').innerHTML = 'Interés en: <strong style="color: var(--accent-blue);">' + interest + '</strong>. Te contactaremos pronto.';
+    }
+    document.getElementById('contactForm').reset();
+    document.getElementById('modalFormContent').style.display = 'block';
+    document.getElementById('formSuccess').style.display = 'none';
+    document.getElementById('contactModal').classList.add('active');
+  }
+
+  function closeContactModal() {
+    document.getElementById('contactModal').classList.remove('active');
+  }
+
+  function closeContactModalOnOverlay(e) {
+    if (e.target === document.getElementById('contactModal')) {
+      closeContactModal();
+    }
+  }
+
+  function submitContactForm(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    fetch('/', { method: 'POST', body: formData, headers: { 'Accept': 'application/json' } })
+      .then(r => { if (r.ok) console.log('Lead enviado a Netlify Forms'); })
+      .catch(err => console.error('Netlify Forms error:', err));
+    document.getElementById('modalFormContent').style.display = 'none';
+    document.getElementById('formSuccess').style.display = 'block';
+    showToast('Consulta recibida!');
+  }
+</script>
+<a href="#" onclick="event.preventDefault();startPistonDiagnostic()" target="_blank" rel="noopener" aria-label="WhatsApp" style="position:fixed;bottom:24px;right:24px;z-index:9999;width:56px;height:56px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(37,211,102,0.4);transition:all 0.3s;text-decoration:none;color:#fff" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+<svg viewBox="0 0 24 24" fill="currentColor" style="width:28px;height:28px"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+<script src="/assets/diagnostic/diagnostic.js"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"84c44a4552674ec6a10c07366a5dadf4","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

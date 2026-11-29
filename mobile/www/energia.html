@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-3ZMGZ9CHWY"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-3ZMGZ9CHWY');
+</script>
+    <link rel="icon" href="/assets/logo-icon-v3.png" type="image/png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pistón Quarks — Soluciones de Energía</title>
+  <meta name="description" content="Soluciones de energía sostenible: paneles solares fotovoltaicos y aerogeneradores para industria y hogar. Instalación llave en mano.">
+  <meta property="og:title" content="Pistón Quarks — Soluciones de Energía Sostenible">
+  <meta property="og:description" content="Paneles solares fotovoltaicos y aerogeneradores para industria y hogar. Instalación llave en mano con inteligencia energética Piston Quarks.">
+  <meta property="og:url" content="https://pistonquarks.store/energia/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/assets/logo.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pistón Quarks — Soluciones de Energía Sostenible">
+  <meta name="twitter:description" content="Paneles solares y aerogeneradores para industria y hogar. Instalación llave en mano.">
+  <meta name="twitter:image" content="/assets/logo.png">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://pistonquarks.store/energia/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep:       #08080b;
+      --bg-card:       #0f0f14;
+      --bg-card-2:     #141419;
+      --border-fine:   #1c1c24;
+      --border-hover:  #2a2a38;
+      --text-primary:  #f0f0f4;
+      --text-secondary:#8a8a9e;
+      --text-muted:    #55556a;
+      --accent-green:  #00ff88;
+      --accent-green-dim: rgba(0,255,136,0.1);
+      --accent-cyan:   #00e5ff;
+      --accent-cyan-dim: rgba(0,229,255,0.12);
+      --font-sans: 'Outfit', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --radius: 14px;
+      --radius-lg: 20px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: "";
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.018'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 9999;
+    }
+
+    nav {
+      position: fixed; top: 0; left: 0; width: 100%; z-index: 100;
+      background: rgba(8,8,11,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-fine);
+      padding: 0 5%;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .nav-logo {
+      width: 48px; height: 48px; border-radius: 10px;
+      object-fit: contain;
+      box-shadow: 0 0 20px rgba(0,229,255,0.4);
+    }
+    .nav-name { font-weight: 700; font-size: 1rem; letter-spacing: 0.5px; }
+    .nav-name span { color: var(--accent-cyan); }
+    .nav-badge {
+      font-family: var(--font-mono); font-size: 0.6rem;
+      background: var(--accent-green-dim); color: var(--accent-green);
+      border: 1px solid rgba(0,255,136,0.25); padding: 3px 8px;
+      border-radius: 20px; letter-spacing: 1px;
+    }
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a {
+      color: var(--text-secondary); text-decoration: none;
+      font-size: 0.85rem; font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+    .nav-cta {
+      background: var(--accent-green); color: #08080b;
+      border: none; padding: 9px 22px; border-radius: 8px;
+      font-family: var(--font-sans); font-weight: 700; font-size: 0.8rem;
+      cursor: pointer; letter-spacing: 0.5px;
+      transition: all 0.2s; white-space: nowrap;
+    }
+    .nav-cta:hover { background: #33ffaa; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,255,136,0.3); }
+
+    /* HERO */
+    #hero {
+      min-height: 100vh;
+      padding: 100px 5% 80px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    #hero::after {
+      content: "";
+      position: absolute; top: -200px; right: -200px;
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(0,255,136,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-tag {
+      font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent-green);
+      letter-spacing: 3px; text-transform: uppercase;
+      background: var(--accent-green-dim); border: 1px solid rgba(0,255,136,0.2);
+      display: inline-block; padding: 6px 14px; border-radius: 20px;
+      margin-bottom: 24px;
+    }
+    .hero-h1 {
+      font-size: clamp(2.8rem, 5vw, 4.5rem);
+      font-weight: 900; line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin-bottom: 20px;
+    }
+    .hero-h1 .line-accent { color: var(--accent-green); }
+    .hero-body {
+      font-size: 1.1rem; color: var(--text-secondary);
+      line-height: 1.7; max-width: 520px; margin-bottom: 40px;
+    }
+    .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--accent-green); color: #08080b;
+      border: none; padding: 14px 32px; border-radius: var(--radius);
+      font-family: var(--font-sans); font-weight: 700; font-size: 0.9rem;
+      cursor: pointer; letter-spacing: 0.5px;
+      transition: all 0.25s;
+    }
+    .btn-primary:hover { background: #33ffaa; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,255,136,0.35); }
+    .btn-secondary {
+      background: transparent; color: var(--text-primary);
+      border: 1px solid var(--border-hover); padding: 14px 32px;
+      border-radius: var(--radius); font-family: var(--font-sans);
+      font-weight: 600; font-size: 0.9rem; cursor: pointer;
+      transition: all 0.25s;
+    }
+    .btn-secondary:hover { border-color: var(--accent-green); color: var(--accent-green); }
+
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 16px;
+      margin-top: 48px; padding-top: 40px;
+      border-top: 1px solid var(--border-fine);
+    }
+    .stat-item { text-align: left; }
+    .stat-num {
+      font-family: var(--font-mono); font-size: 2rem; font-weight: 700;
+      color: var(--accent-green); line-height: 1;
+    }
+    .stat-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; letter-spacing: 0.5px; }
+
+    .hero-visual {
+      position: relative; border-radius: var(--radius-lg);
+      overflow: hidden; border: 1px solid var(--border-fine);
+      background: var(--bg-card);
+      box-shadow: 0 0 60px rgba(0,255,136,0.06), 0 30px 80px rgba(0,0,0,0.5);
+      min-height: 400px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hero-visual-content {
+      text-align: center; padding: 40px;
+    }
+    .hero-visual-icon { font-size: 5rem; margin-bottom: 20px; }
+    .hero-visual h3 { font-size: 1.3rem; color: var(--accent-green); font-weight: 700; margin-bottom: 8px; }
+    .hero-visual p { font-size: 0.9rem; color: var(--text-secondary); max-width: 360px; margin: 0 auto; line-height: 1.5; }
+
+    /* SECTIONS */
+    .section-tag {
+      font-family: var(--font-mono); font-size: 0.68rem; color: var(--accent-green);
+      letter-spacing: 3px; text-transform: uppercase; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-tag::before { content: ""; width: 24px; height: 1px; background: var(--accent-green); }
+    .section-h2 {
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 800;
+      letter-spacing: -0.02em; margin-bottom: 8px;
+    }
+    .section-sub { font-size: 1rem; color: var(--text-secondary); margin-bottom: 48px; }
+
+    /* SOLAR SECTION */
+    #solar {
+      padding: 100px 5%;
+      background: linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-card) 50%, var(--bg-deep) 100%);
+    }
+    .solar-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .solar-card {
+      background: var(--bg-card); border: 1px solid var(--border-fine);
+      border-radius: var(--radius-lg); padding: 36px 32px;
+      backdrop-filter: blur(24px);
+      border-top: 3px solid var(--accent-green);
+      transition: transform 0.3s, border-color 0.3s;
+    }
+    .solar-card:hover { transform: translateY(-6px); border-color: var(--accent-green); box-shadow: 0 20px 60px rgba(0,255,136,0.08); }
+    .solar-card-icon { font-size: 2.5rem; margin-bottom: 16px; }
+    .solar-card h3 { font-size: 1.3rem; font-weight: 800; margin-bottom: 10px; }
+    .solar-card p { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 20px; }
+    .solar-features { display: flex; flex-direction: column; gap: 10px; }
+    .solar-feat {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.82rem; color: var(--text-secondary);
+    }
+    .solar-feat::before {
+      content: ""; color: var(--accent-green);
+      font-weight: 700; font-family: var(--font-mono);
+    }
+
+    /* WIND SECTION */
+    #wind {
+      padding: 100px 5%;
+    }
+    .wind-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .wind-visual {
+      background: var(--bg-card); border: 1px solid var(--border-fine);
+      border-radius: var(--radius-lg); padding: 60px 40px;
+      text-align: center;
+      box-shadow: 0 0 60px rgba(0,255,136,0.04);
+    }
+    .wind-visual-icon { font-size: 6rem; margin-bottom: 16px; }
+    .wind-info h3 { font-size: 1.8rem; font-weight: 800; margin-bottom: 16px; }
+    .wind-info p { font-size: 0.95rem; color: var(--text-secondary); line-height: 1.7; margin-bottom: 24px; }
+    .wind-benefits { display: flex; flex-direction: column; gap: 14px; }
+    .wind-benefit {
+      background: var(--bg-card-2); border: 1px solid var(--border-fine);
+      border-radius: 10px; padding: 16px 18px;
+      display: flex; align-items: flex-start; gap: 12px;
+    }
+    .wind-benefit-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 2px; }
+    .wind-benefit h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 3px; }
+    .wind-benefit p { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.4; }
+
+    /* CTA SECTION */
+    #cta-energy {
+      padding: 100px 5%;
+    }
+    .cta-energy-box {
+      background: var(--bg-card); border: 1px solid var(--border-fine);
+      border-radius: var(--radius-lg); padding: 60px;
+      text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .cta-energy-box::before {
+      content: "";
+      position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(0,255,136,0.06) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .cta-energy-box h2 { font-size: 2rem; font-weight: 900; margin-bottom: 12px; }
+    .cta-energy-box p { font-size: 1rem; color: var(--text-secondary); margin-bottom: 32px; max-width: 500px; margin-left: auto; margin-right: auto; }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border-fine);
+      padding: 60px 5% 40px;
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px;
+    }
+    .footer-brand p { font-size: 0.83rem; color: var(--text-secondary); margin-top: 12px; line-height: 1.6; max-width: 280px; }
+    .footer-col h4 { font-size: 0.78rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 16px; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col a { font-size: 0.83rem; color: var(--text-secondary); text-decoration: none; transition: color 0.2s; }
+    .footer-col a:hover { color: var(--accent-cyan); }
+    .footer-bottom {
+      border-top: 1px solid var(--border-fine);
+      padding: 20px 5%; display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.75rem; color: var(--text-muted);
+    }
+    .footer-bottom a { color: var(--accent-cyan); text-decoration: none; }
+
+    @media (max-width: 1024px) {
+      #hero, .solar-grid, .wind-grid { grid-template-columns: 1fr; }
+      .hero-visual { display: none; }
+      footer { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      footer { grid-template-columns: 1fr; }
+      .cta-energy-box { padding: 32px 24px; }
+    }
+
+    /* TOAST */
+    #toast {
+      position: fixed; bottom: 30px; right: 30px; z-index: 9999;
+      background: var(--bg-card-2); border: 1px solid rgba(0,255,136,0.3);
+      color: var(--accent-green); padding: 14px 24px; border-radius: var(--radius);
+      font-size: 0.85rem; font-family: var(--font-mono);
+      transform: translateY(100px); opacity: 0;
+      transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+      pointer-events: none; max-width: 320px;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(4,4,6,0.85); backdrop-filter: blur(16px);
+      z-index: 1000; display: flex; align-items: center; justify-content: center;
+      opacity: 0; visibility: hidden; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modal-overlay.active { opacity: 1; visibility: visible; }
+    .modal-content {
+      background: var(--bg-card); border: 1px solid var(--border-fine);
+      width: 90%; max-width: 540px; border-radius: var(--radius-lg);
+      padding: 40px; position: relative; overflow-y: auto;
+      transform: scale(0.95) translateY(20px); transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.8), 0 0 50px rgba(0,229,255,0.03);
+    }
+    .modal-overlay.active .modal-content { transform: scale(1) translateY(0); }
+    .modal-close {
+      position: absolute; top: 20px; right: 20px; background: transparent;
+      border: 1px solid var(--border-fine); color: var(--text-secondary);
+      width: 36px; height: 36px; border-radius: 50%; font-size: 20px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+    }
+    .modal-close:hover { background: var(--accent-green-dim); color: var(--accent-green); border-color: var(--accent-green); transform: rotate(90deg); }
+    .modal-badge {
+      font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 1.5px;
+      color: var(--accent-cyan); background: var(--accent-cyan-dim);
+      border: 1px solid rgba(0,229,255,0.2); display: inline-block;
+      padding: 4px 10px; border-radius: 20px; margin-bottom: 12px;
+    }
+    .modal-header h2 { font-size: 1.8rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .modal-header p { font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 28px; line-height: 1.5; }
+    .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+    .form-group label { font-size: 0.8rem; font-weight: 600; color: var(--text-primary); letter-spacing: 0.5px; text-transform: uppercase; }
+    .form-group input {
+      background: var(--bg-deep); border: 1px solid var(--border-fine);
+      color: var(--text-primary); padding: 12px 16px; border-radius: 8px;
+      font-family: var(--font-sans); font-size: 0.9rem; outline: none; transition: border-color 0.2s;
+    }
+    .form-group input:focus { border-color: var(--accent-cyan); }
+    .submit-btn {
+      width: 100%; background: var(--accent-green); color: #08080b;
+      border: none; padding: 14px; border-radius: 8px;
+      font-family: var(--font-sans); font-weight: 700; font-size: 0.9rem;
+      cursor: pointer; letter-spacing: 0.5px; margin-top: 10px; transition: all 0.2s;
+    }
+    .submit-btn:hover { background: #33ffaa; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,255,136,0.25); }
+    .form-success-msg { text-align: center; padding: 20px 0; }
+    .success-icon {
+      width: 64px; height: 64px; background: var(--accent-green-dim);
+      border: 1px solid rgba(0,255,136,0.2); color: var(--accent-green);
+      font-size: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 24px;
+    }
+    .form-success-msg h3 { font-size: 1.4rem; font-weight: 800; margin-bottom: 10px; }
+    .form-success-msg p { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; }
+  </style>
+
+<script type="application/ld+json">{ "@context":"https://schema.org", "@type":"WebPage", "name":"Pistón Quarks — Soluciones de Energía", "description":"Soluciones de energía sostenible: paneles solares fotovoltaicos y aerogeneradores para industria y hogar. Instalación llave en mano.", "publisher":{ "@type":"Organization", "name":"Piston Quarks" } }</script>
+</head>
+<body>
+
+<div id="toast"> Solicitud enviada</div>
+
+<div id="contactModal" class="modal-overlay" onclick="closeContactModalOnOverlay(event)">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeContactModal()">&times;</button>
+    <div id="modalFormContent">
+      <div class="modal-header">
+        <span class="modal-badge">CONTACTO ENERGÍA</span>
+        <h2 id="modalTitle">Solicitar Cotización</h2>
+        <p id="modalSubtitle">Completa tus datos y un ingeniero de soluciones energéticas te contactará.</p>
+      </div>
+      <form id="contactForm" onsubmit="submitContactForm(event)" data-netlify="true">
+        <input type="hidden" name="form-name" value="contact-form">
+        <input type="hidden" id="formInterest" name="interest" value="">
+        <div class="form-group">
+          <label for="formName">Nombre completo</label>
+          <input type="text" id="formName" name="name" placeholder="Ej. Juan Pérez" required>
+        </div>
+        <div class="form-group">
+          <label for="formCompany">Empresa</label>
+          <input type="text" id="formCompany" name="company" placeholder="Ej. Minera o Agroindustria S.A." required>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="formEmail">Correo corporativo</label>
+            <input type="email" id="formEmail" name="email" placeholder="juan@empresa.com" required>
+          </div>
+          <div class="form-group">
+            <label for="formPhone">Teléfono</label>
+            <input type="tel" id="formPhone" name="phone" placeholder="+51 987 654 321" required>
+          </div>
+        </div>
+        <button type="submit" class="submit-btn">Enviar Solicitud →</button>
+      </form>
+    </div>
+    <div id="formSuccess" class="form-success-msg" style="display: none;">
+      <div class="success-icon"></div>
+      <h3>Solicitud Enviada</h3>
+      <p>Un especialista en energía se comunicará contigo en las próximas 2 horas hábiles.</p>
+      <button class="btn-primary" onclick="closeContactModal()" style="margin-top: 20px; width: 100%;">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-brand" href="/">
+    <img src="/assets/logo-icon-v3.png" alt="Piston Quarks" style="width:24px;height:24px;border-radius:4px">
+    <img src="/assets/logo.png" alt="PISTON QUARKS" style="height:16px;width:auto">
+    <span class="nav-badge">ENERGÍA</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#solar">Paneles Solares</a></li>
+    <li><a href="#wind">Aerogeneradores</a></li>
+    <li><a href="#cta-energy">Cotizar</a></li>
+  </ul>
+  <button class="nav-cta" onclick="openContactModal('Energía - Cotización General')">Cotizar →</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-content">
+    <div class="hero-tag"> Energía Soberana · Sostenible</div>
+    <h1 class="hero-h1">
+      Energía que<br>
+      <span class="line-accent">libera tu negocio.</span>
+    </h1>
+    <p class="hero-body">
+      Rompe la dependencia de la red pública. Pistón Quarks despliega infraestructura energética sostenible — paneles solares fotovoltaicos y aerogeneradores — diseñada para industrias que necesitan operar sin interrupciones y sin negociar su soberanía energética.
+    </p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('solar').scrollIntoView({behavior:'smooth'})">Ver Soluciones →</button>
+      <button class="btn-secondary" onclick="document.getElementById('cta-energy').scrollIntoView({behavior:'smooth'})">Cotizar Proyecto</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">15+</div>
+        <div class="stat-label">Proyectos instalados</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">98%</div>
+        <div class="stat-label">Eficiencia energética</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">5</div>
+        <div class="stat-label">Años de garantía</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-visual-content">
+      <div class="hero-visual-icon"></div>
+      <h3>Energía que trasciende</h3>
+      <p>Sistemas fotovoltaicos y eólicos diseñados para operación industrial continua sin depender de la red pública.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SOLAR -->
+<section id="solar">
+  <div class="section-tag">Paneles Solares</div>
+  <h2 class="section-h2">Sistemas Fotovoltaicos Industriales.</h2>
+  <p class="section-sub">Desde pequeñas instalaciones comerciales hasta parques solares para operaciones mineras y agroindustriales.</p>
+
+  <div class="solar-grid">
+    <div class="solar-card">
+      <div class="solar-card-icon"></div>
+      <h3>Paneles Monocristalinos</h3>
+      <p>Módulos de alta eficiencia (hasta 22.8%) con tecnología de media celda. Diseñados para máximo rendimiento en condiciones de alta radiación solar.</p>
+      <div class="solar-features">
+        <div class="solar-feat">Potencia: 550W por panel</div>
+        <div class="solar-feat">Eficiencia: 22.8% peak</div>
+        <div class="solar-feat">Vida útil: 30+ años</div>
+        <div class="solar-feat">Garantía: 12 años producto · 25 años rendimiento</div>
+      </div>
+    </div>
+    <div class="solar-card">
+      <div class="solar-card-icon"></div>
+      <h3>Inversores Inteligentes</h3>
+      <p>Inversores híbridos con seguimiento MPPT doble. Monitoreo remoto vía app con alertas predictivas de mantenimiento y rendimiento en tiempo real.</p>
+      <div class="solar-features">
+        <div class="solar-feat">Potencia nominal: 10kW - 100kW</div>
+        <div class="solar-feat">MPPT tracker dual</div>
+        <div class="solar-feat">Monitoreo IoT integrado</div>
+        <div class="solar-feat">Respaldo automático (baterías opcional)</div>
+      </div>
+    </div>
+    <div class="solar-card">
+      <div class="solar-card-icon"></div>
+      <h3>Almacenamiento LiFePO4</h3>
+      <p>Baterías de fosfato de hierro y litio para almacenamiento diurno/nocturno. Escalables desde 5kWh hasta 1MWh según demanda operativa.</p>
+      <div class="solar-features">
+        <div class="solar-feat">Química: LiFePO4 (segura, no inflamable)</div>
+        <div class="solar-feat">Ciclos: 6,000+ al 80% DoD</div>
+        <div class="solar-feat">BMS inteligente por celda</div>
+        <div class="solar-feat">Escalable: 5kWh - 1MWh</div>
+      </div>
+    </div>
+    <div class="solar-card">
+      <div class="solar-card-icon"></div>
+      <h3>Monitoreo & Analytics</h3>
+      <p>Plataforma web y móvil para monitorear producción, consumo, ahorro y salud del sistema en tiempo real. Alertas inteligentes y reportes automáticos.</p>
+      <div class="solar-features">
+        <div class="solar-feat">Dashboard en tiempo real</div>
+        <div class="solar-feat">Alertas predictivas de mantenimiento</div>
+        <div class="solar-feat">Reportes mensuales de ahorro</div>
+        <div class="solar-feat">API abierta para integración ERP</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WIND -->
+<section id="wind">
+  <div class="section-tag">Aerogeneradores</div>
+  <h2 class="section-h2">Energía Eólica Complementaria.</h2>
+  <p class="section-sub">Sistemas híbridos solar-eólico para operaciones 24/7 en ubicaciones remotas o con alta demanda energética.</p>
+
+  <div class="wind-grid">
+    <div class="wind-visual">
+      <div class="wind-visual-icon"></div>
+      <h3 style="color: var(--accent-green); font-weight: 800; font-size: 1.4rem;">Aerogenerador Vertical</h3>
+      <p style="color: var(--text-secondary); margin-top: 10px; font-size: 0.9rem;">Eje vertical · Bajo mantenimiento · Sin contaminación sonora</p>
+      <div style="margin-top: 24px; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+        <div style="text-align: center;">
+          <div style="font-family: var(--font-mono); font-size: 1.5rem; font-weight: 700; color: var(--accent-green);">3kW</div>
+          <div style="font-size: 0.7rem; color: var(--text-muted);">Potencia nominal</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="font-family: var(--font-mono); font-size: 1.5rem; font-weight: 700; color: var(--accent-green);">2.5m/s</div>
+          <div style="font-size: 0.7rem; color: var(--text-muted);">Viento de arranque</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="font-family: var(--font-mono); font-size: 1.5rem; font-weight: 700; color: var(--accent-green);">45dB</div>
+          <div style="font-size: 0.7rem; color: var(--text-muted);">Ruido máximo</div>
+        </div>
+      </div>
+    </div>
+    <div class="wind-info">
+      <h3>Energía eólica para tu industria</h3>
+      <p>Los aerogeneradores de eje vertical (VAWT) de Pistón Quarks complementan perfectamente los sistemas fotovoltaicos, generando energía incluso durante la noche y en días nublados. Ideales para zonas costeras, desérticas y de altura.</p>
+      <div class="wind-benefits">
+        <div class="wind-benefit">
+          <div class="wind-benefit-icon"></div>
+          <div>
+            <h4>Operación silenciosa</h4>
+            <p>Diseño de eje vertical con menos de 45dB de ruido. No afecta operaciones ni comunidades cercanas.</p>
+          </div>
+        </div>
+        <div class="wind-benefit">
+          <div class="wind-benefit-icon"></div>
+          <div>
+            <h4>Mantenimiento mínimo</h4>
+            <p>Solo 2 revisiones anuales. Sin engranajes complejos, sin componentes de desgaste frecuente.</p>
+          </div>
+        </div>
+        <div class="wind-benefit">
+          <div class="wind-benefit-icon"></div>
+          <div>
+            <h4>Integración híbrida</h4>
+            <p>Conexión directa con inversores híbridos solares. Un solo sistema de gestión para ambas fuentes.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta-energy">
+  <div class="cta-energy-box">
+    <h2>¿Listo para tu <span style="color: var(--accent-green);">transformación energética</span>?</h2>
+    <p>Recibe una cotización personalizada para tu proyecto. Evaluamos tu consumo, ubicación y necesidades operativas sin compromiso.</p>
+    <button class="btn-primary" onclick="openContactModal('Energía - Cotización Proyecto')" style="font-size: 1rem; padding: 16px 40px;">
+      Solicitar Cotización →
+    </button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<section data-seo="INTERNAL-LINKS" style="max-width:900px;margin:32px auto;padding:18px;border:1px solid rgba(52,211,153,.3);border-radius:14px;background:rgba(15,23,21,.75);color:#ecfdf5;font-family:Outfit,Arial,sans-serif"><h2 style="font-size:20px;margin:0 0 8px">Automatiza tu negocio con WhatsApp IA</h2><p style="margin:0 0 8px">Conoce Piston Bot y nuestras guías prácticas:</p><p style="margin:0"><a href="/piston-bot" style="color:#22d3ee">Piston Bot</a> · <a href="/blogPISTONBOT/" style="color:#22d3ee">Blog de Piston Bot</a> · <a href="/blogPISTONBOT/whatsapp-ia-peru" style="color:#22d3ee">WhatsApp IA en Perú</a></p></section>
+<footer>
+  <div class="footer-brand">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <img src="/assets/logo.png" alt="Pistón Quarks" style="height:36px;width:36px;border-radius:6px;">
+      <strong style="font-size:1rem">PISTÓN <span style="color:var(--accent-cyan)">QUARKS</span></strong>
+    </div>
+    <p>Soluciones energéticas sostenibles para industria peruana y latinoamericana.</p>
+  </div>
+  <div class="footer-col">
+    <h4>Energía</h4>
+    <ul>
+      <li><a href="#solar">Paneles Solares</a></li>
+      <li><a href="#wind">Aerogeneradores</a></li>
+      <li><a href="#cta-energy">Cotizar</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Compañía</h4>
+    <ul>
+      <li><a href="/">Store Principal</a></li>
+      <li><a href="#">Pistón Quarks</a></li>
+      <li><a href="#">Contacto</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Verticales</h4>
+    <ul>
+      <li><a href="/importaciones/">Importaciones</a></li>
+      <li><a href="/impresion-3d/">Impresión 3D</a></li>
+      <li><a href="/medicina/">Medicina Digital</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <span>© 2026 Pistón Quarks · Cristian Rony Valverde V. · Lima, Perú</span>
+  <span><a href="/">pistonquarks.store</a></span>
+</div>
+
+<script>
+  let toastTimeout;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = ' ' + msg;
+    t.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  function openContactModal(interest) {
+    document.getElementById('formInterest').value = interest || '';
+    document.getElementById('modalTitle').textContent = 'Solicitar Cotización';
+    if(interest) {
+      document.getElementById('modalSubtitle').innerHTML = 'Interés en: <strong style="color: var(--accent-green);">' + interest + '</strong>. Te contactaremos pronto.';
+    }
+    document.getElementById('contactForm').reset();
+    document.getElementById('modalFormContent').style.display = 'block';
+    document.getElementById('formSuccess').style.display = 'none';
+    document.getElementById('contactModal').classList.add('active');
+  }
+
+  function closeContactModal() {
+    document.getElementById('contactModal').classList.remove('active');
+  }
+
+  function closeContactModalOnOverlay(e) {
+    if (e.target === document.getElementById('contactModal')) {
+      closeContactModal();
+    }
+  }
+
+  function submitContactForm(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    fetch('/', { method: 'POST', body: formData, headers: { 'Accept': 'application/json' } })
+      .then(r => { if (r.ok) console.log('Lead enviado a Netlify Forms'); })
+      .catch(err => console.error('Netlify Forms error:', err));
+    document.getElementById('modalFormContent').style.display = 'none';
+    document.getElementById('formSuccess').style.display = 'block';
+    showToast('Solicitud de cotizacion recibida!');
+  }
+</script>
+<a href="#" onclick="event.preventDefault();startPistonDiagnostic()" target="_blank" rel="noopener" aria-label="WhatsApp" style="position:fixed;bottom:24px;right:24px;z-index:9999;width:56px;height:56px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(37,211,102,0.4);transition:all 0.3s;text-decoration:none;color:#fff" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+<svg viewBox="0 0 24 24" fill="currentColor" style="width:28px;height:28px"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+<script src="/assets/diagnostic/diagnostic.js"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"84c44a4552674ec6a10c07366a5dadf4","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
