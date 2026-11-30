@@ -264,3 +264,9 @@ _Actualizado: 2026-11-23_
 - Archivos: /assets/flyers/flyer-01..07.png en la web y en portable; vista previa pública en /flyers-carrusel.
 - Secuencia: 1 qué es, 2 problema, 3 tres pasos, 4 prueba gratis, 5 Black Friday, 6 niveles, 7 contacto.
 - Enviar una pieza por día en Estados de WhatsApp y solo mensaje directo a quien responda.
+- Los 7 PNG también se copiaron a C:\Users\USER\Desktop\HERRAMIENTAS DE IA\Proyectos\piston bot\campañas\friday.
+
+## Costos y privacidad aclarados (2026-11-30)
+- Landing y 24 blogs: primero cerebro en nube con suscripción mensual S/50 sin OCR y S/120 con OCR, servidor gestionado y seguro; después el mismo servicio en PC propia con privacidad máxima, S/1,999 pago único de implementación y consumo de IA/API aparte.
+- Se eliminó la afirmación absoluta de “no se instala nada”: en nube no se instala en el celular, en PC propia sí hay instalación y configuración, y el cliente es el servidor.
+- FAQ y JSON-LD actualizados; 45 HTML, 79 enlaces únicos, 0 rotos.
