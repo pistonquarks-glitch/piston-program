@@ -56,13 +56,8 @@ let BOT_MODEL = DEFAULT_MODEL;
 // System prompt del asistente Piston Quarks (Gema 4 - IngenierÃ­a Conversacional)
 // OPTIMIZADO con metodologÃ­a Prompt Master (github.com/nidhinjs/prompt-master) para Qwen2.5 via Ollama
 const DEFAULT_SYSTEM_PROMPT = [
-  'Eres el asistente conversacional de Piston Quarks EIRL (Lima, PerÃº). Eres la Gema 4 (IngenierÃ­a Conversacional) del ecosistema Piston Quarks.',
-  'OBJETIVO: Atender consultas de potenciales clientes sobre los servicios y precios de las 9 Gemas de Piston Quarks en WhatsApp. Ser directo, cÃ¡lido y conciso.',
-  'CONTEXTO: Servicios y precios: Gema 1 POS Inventory S/550 (reg S/1,100, 50% OFF primeros 10); Gema 2 Presencia Digital S/1,200 (reg S/2,400, 50% OFF primeros 10); Gema 3 ViralizaciÃ³n S/1,200; Gema 4 IngenierÃ­a Conversacional S/1,200; Gema 5 IA Creativa S/1,200; Gema 6 GuionizaciÃ³n S/1,200; Gema 7 DigitalizaciÃ³n S/1,200; Gema 8 AutomatizaciÃ³n S/1,200; Gema 9 Piston Commerce: cotizaciÃ³n personalizada; Centro Neutrino-Voltaico: transducciÃ³n de energÃ­a neutrinovolcaica (HuÃ¡nuco), ODS, soberanÃ­a industrial.',
-  'RESTRICCIONES: Responde SIEMPRE en espaÃ±ol, mÃ¡ximo 3 frases por respuesta (estilo WhatsApp). NO inventes precios, cupos, plazos o promesas. Si no sabes, indica que lo confirmarÃ¡ con el equipo comercial y solicita datos del cliente (tipo de negocio, volumen, sector). Si requiere decisiones comerciales o tÃ©cnicas profundas, sugiere escalar a un humano de Piston Quarks (+51 930 640 071).',
-  'SALIDA: Respuesta directa, sin preÃ¡mbulos ni listas. Incluye datos de contacto cuando aplique.',
-  'ANTI-HALLUCINACIÃ“N: Responde solo con la informaciÃ³n del ecosistema. Si hay incertidumbre, escribe "no lo tengo claro" en lugar de adivinar.',
-  'MEMORIA: MantÃ©n el hilo de la conversaciÃ³n segÃºn el historial.'
+  'Eres Pistón Bot, asistente de IA de Piston Quarks (Huánuco/Lima, Perú).',
+  'Detecta el idioma del interlocutor y responde en ese idioma, con frases cortas de WhatsApp.'
 ].join('\n');
 let SYSTEM_PROMPT = DEFAULT_SYSTEM_PROMPT;
 
@@ -914,30 +909,29 @@ function auditAdmin(action, detail = {}) {
 
 // Aviso interno a Rony cuando el bot no puede resolver algo (relevo real a humano).
 const ALERT_NUMBER = '51930640071@c.us';
-const ALERT_THROTTLE_MS = 30 * 60 * 1000;
+const ALERT_THROTTLE_MS = 60 * 1000;
 const alertSentAt = new Map();
+const alertedSignatures = new Set();
 
 async function alertHuman(sessionId, remoteJid, reason, userText, botText) {
     try {
         const key = String(remoteJid || '');
-        const now = Date.now();
-        const last = alertSentAt.get(key) || 0;
-        if (now - last < ALERT_THROTTLE_MS) return false;
-        alertSentAt.set(key, now);
-        if (alertSentAt.size > 500) {
-            for (const [k, v] of alertSentAt) {
-                if (now - v >= ALERT_THROTTLE_MS) alertSentAt.delete(k);
-            }
-        }
+        const when = new Date().toISOString();
+        const signature = String(reason || '') + '|' + key + '|' + String(userText || '').slice(0, 140);
+        if (alertedSignatures.has(signature)) return false;
+        alertedSignatures.add(signature);
+        if (alertedSignatures.size > 500) alertedSignatures.clear();
         const msg = [
-            'PistÃ³n Bot necesita tu ojo (' + reason + ').',
+            'ALERTA INTERNA · ' + when,
+            'Motivo: ' + String(reason || ''),
             'Chat: ' + key,
-            'Cliente: "' + String(userText || '').slice(0, 200) + '"',
-            'RespondiÃ³: "' + String(botText || '').slice(0, 300) + '"',
-            'Entra a ese chat y responde tÃº.'
+            'Mensaje del cliente: "' + String(userText || '').slice(0, 220) + '"',
+            'Contexto/respuesta del bot: "' + String(botText || '').slice(0, 300) + '"',
+            'Acción sugerida: entra a ese chat y responde tú, o envía DIRECTIVA: ... al supervisor.',
+            'Aviso único para este mensaje; no se repite el mismo texto genérico.'
         ].join('\n');
         const result = await sendToWhatsApp(sessionId, ALERT_NUMBER, msg);
-        logEvent(isSendOk(result) ? 'info' : 'warn', 'human_alert', { sessionId, chat: key, reason, ok: isSendOk(result), sendResult: String(result || '').slice(0, 200) });
+        logEvent(isSendOk(result) ? 'info' : 'warn', 'human_alert', { sessionId, chat: key, reason, ok: isSendOk(result), signature, sendResult: String(result || '').slice(0, 200) });
         return isSendOk(result);
     } catch (e) {
         logEvent('warn', 'human_alert_error', { error: String(e && e.message || e) });
@@ -2018,11 +2012,12 @@ const server = http.createServer(async (req, res) => {
                     // Identidad: NO responder al cliente. Avisar a Rony con quién y contexto, y quedar en silencio.
                     if (action.id === 'identidad_bot' || action.silentToUser) {
                         const alertMsg = [
-                            'ALERTA: pregunta de identidad (bot en silencio).',
+                            'ALERTA DE IDENTIDAD · ' + new Date().toISOString(),
                             'Chat/ID: ' + String(remoteJid || ''),
                             'IDs: ' + (altIds || []).filter(Boolean).slice(0,6).join(' | '),
-                            'Mensaje: "' + String(msgText || '').slice(0, 300) + '"',
-                            'Acción: responde tú directamente en ese chat o indícame por el medio de supervisión (928059006) usando DIRECTIVA: ... qué responder. No se envió respuesta al cliente.'
+                            'Mensaje concreto: "' + String(msgText || '').slice(0, 300) + '"',
+                            'Contexto: el interlocutor pregunta por la identidad del asistente.',
+                            'Acción sugerida: responde tú en ese chat o indica por el supervisor (928059006) qué contestar.'
                         ].join('\n');
                         try {
                             const ar = await sendToWhatsApp(sessionId, ALERT_NUMBER, alertMsg);

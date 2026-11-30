@@ -1,6 +1,6 @@
 {
   "version": 5,
-  "generatedAt": "2026-11-21",
+  "generatedAt": "2026-11-30",
   "description": "Manual de acciones de Pistón Bot: respuestas personalizadas por producto/servicio con triggers específicos y control de apertura de chat (opensNewChat).",
   "escalation": {
     "humanPhone": "+51 930 640 071",
@@ -11,7 +11,7 @@
   "actions": [
     {
       "id": "saludo",
-      "name": "Saludo / Apertura con filtro",
+      "name": "Saludo en español",
       "type": "static",
       "requiresHuman": false,
       "opensNewChat": false,
@@ -22,14 +22,28 @@
         "buenas tardes",
         "buenas noches",
         "buenos días",
-        "hey",
-        "hello"
+        "hey"
       ],
-      "response": "Hola, soy Pistón Bot de Piston Quarks. ¿Ya eres cliente o es tu primera vez por aquí?"
+      "response": "Hola, soy Pistón Bot, asistente de Piston Quarks. ¿En qué puedo ayudarte hoy?"
+    },
+    {
+      "id": "saludo_en",
+      "name": "Greeting in English",
+      "type": "static",
+      "requiresHuman": false,
+      "opensNewChat": false,
+      "triggers": [
+        "hello",
+        "hi there",
+        "good morning",
+        "good afternoon",
+        "good evening"
+      ],
+      "response": "Hi, I'm Piston Bot, Piston Quarks' assistant. How can I help you today?"
     },
     {
       "id": "identidad_bot",
-      "name": "Consulta de identidad (silencio + aviso a Rony)",
+      "name": "Consulta de identidad (respuesta transparente)",
       "type": "static",
       "requiresHuman": false,
       "opensNewChat": true,
@@ -55,8 +69,45 @@
         "me atiende un bot",
         "es un bot"
       ],
-      "response": "[SILENCIO AL CLIENTE] Avisar a Rony (medio de asistencia) con quién y en qué contexto preguntan por identidad; esperar respuesta/instrucción de Rony.",
-      "silentToUser": true
+      "response": "Sí, soy Pistón Bot, un asistente de IA de Piston Quarks. Puedo ayudarte con información y gestiones; si necesitas una persona, te paso el contacto. ¿Qué consulta tienes?"
+    },
+    {
+      "id": "identidad_bot_en",
+      "name": "Identity question (transparent answer)",
+      "type": "static",
+      "requiresHuman": false,
+      "opensNewChat": true,
+      "triggers": [
+        "are you a bot",
+        "are you bot",
+        "are you ai",
+        "are you an ai",
+        "are you real",
+        "are you human",
+        "who are you",
+        "who am i talking to",
+        "auto reply",
+        "auto-reply",
+        "automated reply"
+      ],
+      "response": "Yes, I'm Piston Bot, an AI assistant from Piston Quarks. I can help with information and requests; if you need a person, I'll share the contact. How can I help?"
+    },
+    {
+      "id": "empresa_externa",
+      "name": "Interlocutor de otra empresa",
+      "type": "static",
+      "requiresHuman": false,
+      "opensNewChat": true,
+      "triggers": [
+        "we are from",
+        "we are",
+        "our company",
+        "i am from",
+        "somos de",
+        "nuestra empresa",
+        "mi empresa"
+      ],
+      "response": "Gracias por presentarte. ¿Qué consulta o relación tienes con Piston Quarks? Puedo ayudarte con información, integraciones o una propuesta según tu caso."
     },
     {
       "id": "escalamiento",
@@ -129,7 +180,24 @@
         "cerebro pistón",
         "voz clonada pistón"
       ],
-      "response": "Pistón Bot: Sistema de Respuestas Automáticas S/299/mes (instalación S/349, 1er mes S/598; founders 50% por 6 meses). Sistema de Infinitas Respuestas con Cerebro S/750/mes. Cerebro (registro comprobantes+autoría ingresos/egresos) S/1699, voz clonada S/2499. Ahora es un único pago y mensualidades al 5% del valor de cada plan/instalación al 30%. Mismo precio por rubro, cambia el alcance. ¿Cuántos comprobantes o mensajes atiendes al mes?"
+      "response": "Precios Black Friday (20 primeros clientes): respuestas automáticas S/15 el primer mes; Cerebro IA sin OCR S/50/mes; Cerebro IA con OCR S/120/mes; reportes S/50/mes; CRM S/70/mes. En PC propia: árboles S/1,199 (antes S/3,000) e IA S/1,999 (antes S/6,000), pago único; IA/API se factura aparte. ¿Cuál te interesa?"
+    },
+    {
+      "id": "ofertas_black_friday",
+      "name": "Ofertas Black Friday vigentes",
+      "type": "static",
+      "requiresHuman": false,
+      "opensNewChat": true,
+      "triggers": [
+        "ofertas",
+        "black friday",
+        "promocion",
+        "promoción",
+        "precios black friday",
+        "20 primeros",
+        "precios de infarto"
+      ],
+      "response": "Ofertas Black Friday para los 20 primeros: respuestas automáticas S/15 el primer mes; Cerebro IA sin OCR S/50/mes; con OCR S/120/mes; reportes S/50; CRM S/70. En PC propia: árboles S/1,199 e IA S/1,999 pago único, IA/API aparte. ¿Cuál quieres?"
     },
     {
       "id": "piston_bot_infinitas",
@@ -145,7 +213,7 @@
         "bot con cerebro",
         "respuestas infinitas con cerebro"
       ],
-      "response": "Sí: el Sistema de Infinitas Respuestas con Cerebro S/750/mes responde de forma infinita con un cerebro que piensa, lee el contexto antes de responder, secuencia los conceptos que se mencionan y escala/dirige la conversación hacia la venta; investiga al cliente cuando no lo tiene claro y ofrece precios y contratos cuando hay dirección. ¿Tu caso tiene volumen continuo o buscas el primer cliente?"
+      "response": "Sí: el Cerebro IA sin OCR cuesta S/50/mes y el de OCR S/120/mes en servidor gestionado. Lee el contexto de cada chat, responde según lo que preguntan y escala a una persona cuando hace falta. Incluye 1,000 mensajes al mes (80-100 prospectos aprox.), recargables. ¿Quieres nube o implementación en tu PC?"
     },
     {
       "id": "piston_bot_demo",
@@ -181,7 +249,7 @@
         "como pago piston bot",
         "cómo pago pistón bot"
       ],
-      "response": "Para activar Pistón Bot te confirmo sistema y forma de pago con Rony. Escríbele o llámalo al +51 930 640 071 y envíale tu rubro y el sistema que te interesa (Sistema de Respuestas Automáticas S/299, Sistema de Infinitas Respuestas con Cerebro S/750, Cerebro S/1699 o Voz clonada S/2499). Ahora es un único pago y mensualidades al 5% del valor de cada plan/instalación al 30%. ¿Cuál sistema tienes en mente?"
+      "response": "Para activar Pistón Bot, dime qué modalidad quieres: nube con suscripción mensual (S/15 respuestas, S/50 cerebro sin OCR, S/120 cerebro con OCR, S/50 reportes, S/70 CRM) o implementación en tu PC (S/1,199 árboles, S/1,999 IA, pago único, IA/API aparte). Rony confirma forma de pago al +51 930 640 071. ¿Cuál eliges?"
     },
     {
       "id": "piston_bot_garantia",
@@ -279,7 +347,7 @@
         "está caro el bot",
         "muy caro piston bot"
       ],
-      "response": "Entiendo. El costo se compara con el tiempo que ahorras y los errores/fugas que evitas en cobros y atención; además hay opción founders (50% por 6 meses, primeros 10). ¿Qué volumen manejas para ver si Básico o Pro te calza?"
+      "response": "Entiendo. En Black Friday las respuestas automáticas están en S/15 y el Cerebro IA desde S/50 al mes; la decisión depende de cuántos mensajes atiendas y si necesitas OCR. ¿Cuál de los dos te conviene según tu volumen?"
     },
     {
       "id": "gema_1",
@@ -792,7 +860,7 @@
         "estoy en la pagina",
         "estoy en la web"
       ],
-      "response": "Gracias por revisar la landing de Pistón Auto. Si hoy no compraste, te dejo la salida directa: te explico por WhatsApp qué sistema (Respuestas Automaticas S/299 o Infinitas con Cerebro S/750) calza con tu volumen, o coordinamos la demo con Rony (+51 930 640 071). ¿Quieres que te llegue por WhatsApp?"
+      "response": "Gracias por revisar la landing. Si hoy no compraste, te ayudo a elegir: respuestas automáticas S/15, Cerebro IA S/50 o S/120 al mes, o implementación en PC S/1,199 y S/1,999. Si prefieres que te lo explique una persona, Rony está en +51 930 640 071. ¿Qué opción quieres ver?"
     },
     {
       "id": "piston_bot_proceso",

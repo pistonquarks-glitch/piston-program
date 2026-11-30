@@ -270,3 +270,10 @@ _Actualizado: 2026-11-23_
 - Landing y 24 blogs: primero cerebro en nube con suscripción mensual S/50 sin OCR y S/120 con OCR, servidor gestionado y seguro; después el mismo servicio en PC propia con privacidad máxima, S/1,999 pago único de implementación y consumo de IA/API aparte.
 - Se eliminó la afirmación absoluta de “no se instala nada”: en nube no se instala en el celular, en PC propia sí hay instalación y configuración, y el cliente es el servidor.
 - FAQ y JSON-LD actualizados; 45 HTML, 79 enlaces únicos, 0 rotos.
+
+## Bot abierto, multilingüe y ofertas verificadas (2026-11-30)
+- Revisado el chat de Suzhou Alpha Robotics: el bot respondía español a interlocutor inglés, forzaba guion Piston y ante "are you auto-reply" se silenciaba con alerta genérica.
+- tools/update_bot_training.mjs reescrito: detecta idioma, razona sobre el historial real, atiende a empresas de terceros sin asumir compra, identidad transparente (ya no silencio) y precios vigentes; se regeneraron bot_state.json y bot_actions.json (54 acciones).
+- Precios antiguos eliminados: S/299, S/750, S/1699, S/2499, founders. Ofertas vigentes: S/15, S/50, S/120, S/50 reportes, S/70 CRM, S/1,199 y S/1,999 locales.
+- bridgeTest.js: alertHuman con firma única, fecha/hora, mensaje concreto y acción sugerida; umbral 1 minuto; sin avisos repetidos. Requiere reiniciar el puente para cargar el cambio.
+- Verificado: "hello" -> saludo_en, "Are you auto-reply" -> identidad_bot_en, presentación de empresa y consultas libres pasan a IA abierta.
