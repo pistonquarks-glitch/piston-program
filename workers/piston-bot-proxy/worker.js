@@ -15,8 +15,13 @@ function json(data, status = 200) {
 
 async function asset(env, request, pathname) {
   const u = new URL(request.url);
+  const bust = String(pathname).match(/[^?]+\.([a-z0-9]+)$/i);
   u.pathname = pathname;
-  return env.ASSETS.fetch(new Request(u.toString(), request));
+  if (!bust) u.searchParams.set('v', '20261201');
+  const res = await env.ASSETS.fetch(new Request(u.toString(), request));
+  const out = new Response(res.body, res);
+  if (!bust) out.headers.set('Cache-Control', 'no-store');
+  return out;
 }
 
 async function proxy(env, request) {
@@ -44,7 +49,8 @@ function systemPrompt(cfg) {
     'Nombre del negocio: ' + (cfg.business || 'Sin nombre'),
     'Rubro: ' + (cfg.rubro || 'General'),
     'Tono: ' + (cfg.tone || 'Amigable'),
-    'Descripción: ' + (cfg.description || 'Sin descripción adicional')
+    'Descripción: ' + (cfg.description || 'Sin descripción adicional'),
+    'Reglas aprendidas (aplicarlas siempre): ' + ((cfg.rules || []).join(' | ') || 'Ninguna')
   ].join('\n');
 }
 
@@ -70,6 +76,27 @@ async function callAI(env, cfg, messages) {
     || 'Cuéntame un poco más y te ayudo con gusto.';
 }
 
+async function callRuleAI(env, cfg, text) {
+  const key = env.OPENROUTER_API_KEY;
+  if (!key) return 'No pude crear la regla ahora. Escríbela tú y la guardamos igual.';
+  const sys = [
+    'Eres el entrenador de Piston Bot. Conviertes la instrucción del dueño en UNA regla clara, corta y ejecutable para el bot.',
+    'La regla debe empezar con "Regla: " y no superar 2 líneas. Sin markdown. Si la instrucción pide datos no confirmados, di que lo confirme con el dueño.',
+    'Negocio: ' + (cfg.business || '') + ' | Rubro: ' + (cfg.rubro || '') + ' | Descripción: ' + (cfg.description || ''),
+    'Reglas ya guardadas: ' + ((cfg.rules || []).join(' | ') || 'Ninguna')
+  ].join('\n');
+  const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: env.MODEL || 'baidu/ernie-5.5-flash-preview:free',
+      messages: [{ role: 'system', content: sys }, { role: 'user', content: String(text || '').slice(0, 1500) }],
+      max_tokens: 180, temperature: 0.3 })
+  });
+  if (!r.ok) return 'No pude crear la regla ahora. Intenta de nuevo.';
+  const d = await r.json();
+  return String((d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || '').trim() || 'Regla: responde siempre con la información confirmada del negocio.';
+}
+
 function configKey(email, code) {
   return String(email || '').trim().toLowerCase() + '|' + String(code || '').trim().toUpperCase();
 }
@@ -82,6 +109,10 @@ export default {
       // --- Simulador con IA ---
       if (p === '/api/simulator/chat' && request.method === 'POST') {
         const b = await request.json().catch(() => ({}));
+        if (b.mode === 'rules') {
+          const reply = await callRuleAI(env, b.config || {}, b.text || '');
+          return json({ ok: true, reply });
+        }
         const reply = await callAI(env, b.config || {}, b.messages || []);
         return json({ ok: true, reply });
       }
@@ -91,7 +122,7 @@ export default {
         if (!email || !code) return json({ ok: false, error: 'faltan_credenciales' }, 400);
         const rec = {
           business: b.business || '', rubro: b.rubro || '', tone: b.tone || '',
-          description: b.description || '', transcript: (b.transcript || []).slice(-20),
+          description: b.description || '', rules: (b.rules || []).slice(-40), transcript: (b.transcript || []).slice(-20),
           updatedAt: new Date().toISOString()
         };
         await env.PISTON_SIM.put(configKey(email, code), JSON.stringify(rec));

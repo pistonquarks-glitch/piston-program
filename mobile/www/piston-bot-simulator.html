@@ -43,117 +43,121 @@ textarea{min-height:110px;resize:vertical}
 </head>
 <body><div class="pb-brand"><a href="/piston-bot"><img src="/assets/logo-neon.png" alt="Logo Piston Quarks"></a><span>PISTON <b>BOT</b></span></div>
 <div class="wrap">
-  <div class="steps"><span id="s1" class="on">1 TU NEGOCIO</span><span id="s2">2 PRUEBA EL BOT</span><span id="s3">3 TU PANEL</span></div>
+  <div class="steps"><span id="s1" class="on">1 REGISTRO Y NEGOCIO</span><span id="s2">2 ENTRENA Y PRUEBA</span><span id="s3">3 LISTO</span></div>
 
   <section id="step1" class="card">
     <div class="kicker">PASO 1 DE 3</div>
-    <h1>Cuéntanos sobre tu negocio</h1>
-    <p class="lead">Vamos a personalizar el bot con tu información real para que veas exactamente cómo funcionaría.</p>
-    <label>Nombre del negocio</label>
-    <input id="business" placeholder="Ej: Mi Tienda Online" value="">
+    <h1>Regístrate y cuéntanos tu negocio</h1>
+    <p class="lead">Guardamos tu configuración desde el inicio. Después entrena al bot con reglas propias y lo pruebas las veces que quieras.</p>
+    <label>Correo de tu cuenta</label><input id="email" type="email" placeholder="tu@correo.com" required>
+    <label>Código de acceso</label><input id="code" placeholder="Código de 6 caracteres" required>
+    <label>Nombre del negocio</label><input id="business" placeholder="Ej: Mi Tienda Online">
     <label>Rubro / industria</label>
     <select id="rubro"><option value="">Selecciona tu rubro</option><option>Clínicas y estética</option><option>Comercio y joyerías</option><option>Empresas y administración</option><option>Hoteles y alojamiento</option><option>Inmobiliarias</option><option>Restaurantes</option><option>Ventas y marcas personales</option><option>Otro</option></select>
     <label>Tono del bot</label>
-    <div class="tones"><button data-tone="Amigable" class="on">😊 Amigable</button><button data-tone="Formal">💼 Formal</button><button data-tone="Divertido">🎉 Divertido</button></div>
-    <label>Describe tu negocio para la IA (opcional)</label>
-    <textarea id="description" placeholder='Ejemplo: "Somos una tienda de zapatillas deportivas en Lima. Vendemos Nike, Adidas y Puma. Nuestros precios van de S/150 a S/500. Ofrecemos envío gratis en Lima y aceptamos Yape, Plin y transferencia. Horario: Lunes a Sábado 9am-7pm."'></textarea>
-    <button class="btn" onclick="startChat()">Ver mi bot en acción →</button>
+    <div class="tones"><button data-tone="Amigable" class="on">Amigable</button><button data-tone="Formal">Formal</button><button data-tone="Divertido">Divertido</button></div>
+    <label>Describe tu negocio para la IA</label>
+    <textarea id="description" placeholder='Ejemplo: "Somos una picantería en Arequipa. Menú del día S/25, delivery en el centro, atendemos de 11am a 9pm. Aceptamos Yape y Plin."'></textarea>
+    <button class="btn" onclick="startTraining()">Registrarme y entrenar →</button>
+    <p class="small" id="regStatus"></p>
   </section>
 
   <section id="step2" class="card hide">
     <div class="kicker">PASO 2 DE 3</div>
-    <h1>Prueba tu bot en acción</h1>
-    <p class="lead">Escríbele como si fueras tu cliente. La IA responde con la información de tu negocio.</p>
+    <h1>Entrena y prueba tu bot</h1>
+    <p class="lead">Primero crea reglas con la IA. Luego prueba al bot con esas reglas ya aplicadas. Puedes repetir cuantas veces quieras.</p>
+    <h2>Crear reglas con IA</h2>
+    <div class="chat" id="ruleChat"></div>
+    <div class="row"><input id="ruleInput" placeholder="Ej: responde precios solo con mi lista y nunca inventes stock" onkeydown="if(event.key==='Enter')addRule()"><button class="btn" onclick="addRule()">Crear regla</button></div>
+    <div class="card" style="margin:12px 0"><b>Reglas guardadas</b><div id="rulesList" class="small">Aún no hay reglas.</div></div>
+    <button class="btn ghost" onclick="finish()">Guardar reglas y probar el bot →</button>
+    <h2 style="margin-top:18px">Prueba del bot entrenado</h2>
     <div class="chat" id="chat"></div>
-    <div class="row"><input id="input" placeholder="Escribe un mensaje..." onkeydown="if(event.key==='Enter')sendMsg()"><button class="btn" onclick="sendMsg()">Enviar</button></div>
+    <div class="row"><input id="input" placeholder="Escribe como si fueras tu cliente..." onkeydown="if(event.key==='Enter')sendMsg()"><button class="btn" onclick="sendMsg()">Enviar</button></div>
     <button class="btn ghost" onclick="finish()">Ya probé, continuar →</button>
   </section>
 
   <section id="step3" class="card hide">
     <div class="kicker">PASO 3 DE 3</div>
-    <h1>Tu bot ya está entrenado</h1>
-    <p class="lead">Guarda la configuración aprendida y descarga tu panel enlazado a tu cuenta registrada en pistonquarks.store.</p>
-    <div class="card" style="margin:0 0 12px"><p class="small" id="summary"></p></div>
-    <label>Correo de tu cuenta</label><input id="email" type="email" placeholder="tu@correo.com">
-    <label>Código de acceso</label><input id="code" placeholder="Código de 6 caracteres">
-    <button class="btn" onclick="saveAndOpen()">Guardar y descargar mi panel</button>
+    <h1>Tu entrenamiento está listo</h1>
+    <p class="lead">Guardamos negocio, reglas y pruebas. Cuando pagues, te enviamos el enlace de acceso para que uses tu bot de frente, sin volver a entrenarlo.</p>
+    <div class="card" style="margin:0 0 12px"><p class="small" id="summary"></p><p class="small" id="rulesSummary"></p></div>
+    <button class="btn" onclick="saveTraining()">Guardar entrenamiento</button>
     <p class="small" id="saveStatus"></p>
     <h2 style="margin-top:18px">¿Quieres contratarlo?</h2>
-    <p class="small">Habla con nosotros por WhatsApp con tu configuración ya incluida y te indicamos el plan según tu pago.</p>
+    <p class="small">Escríbenos con tu configuración ya incluida; tras el pago te entregamos el enlace de acceso.</p>
     <a class="btn ghost" id="waOrder" target="_blank" rel="noopener" href="#">Pedir mi Piston Bot por WhatsApp</a>
   </section>
 </div>
 <script>
 const KEY='piston_sim_config';
 let cfg=JSON.parse(localStorage.getItem(KEY)||'{}');
+cfg.rules=cfg.rules||[];
 let messages=[];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function setStep(n){
-  [1,2,3].forEach(i=>{
-    $('step'+i).classList.toggle('hide',i!==n);
-    $('s'+i).classList.toggle('on',i===n);
-  });
+  [1,2,3].forEach(i=>{ $('step'+i).classList.toggle('hide',i!==n); $('s'+i).classList.toggle('on',i===n); });
 }
-function readForm(){
-  cfg={business:$('business').value.trim(),rubro:$('rubro').value,tone:cfg.tone||'Amigable',description:$('description').value.trim()};
-  localStorage.setItem(KEY,JSON.stringify(cfg));
+function addChatMessage(el,role,text){
+  const d=document.createElement('div'); d.className='msg '+(role==='user'?'user':'bot'); d.textContent=text; el.appendChild(d); el.scrollTop=el.scrollHeight;
+}
+function renderRules(){
+  $('rulesList').innerHTML = cfg.rules.length ? cfg.rules.map((r,i)=>esc((i+1)+'. '+r)).join('<br>') : 'Aún no hay reglas.';
+  $('rulesSummary').innerHTML = '<b>Reglas:</b> ' + (cfg.rules.length ? cfg.rules.map(esc).join(' | ') : 'Ninguna');
 }
 document.querySelectorAll('.tones button').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('.tones button').forEach(x=>x.classList.remove('on'));
   b.classList.add('on'); cfg.tone=b.dataset.tone;
 }));
 
-function addMsg(role,text){
-  const d=document.createElement('div');
-  d.className='msg '+(role==='user'?'user':'bot');
-  d.textContent=text;
-  $('chat').appendChild(d); $('chat').scrollTop=$('chat').scrollHeight;
+function startTraining(){
+  const email=$('email').value.trim(), code=$('code').value.trim(), business=$('business').value.trim();
+  if(!email||!code||!business){ $('regStatus').textContent='Completa correo, código y nombre del negocio para guardar el entrenamiento.'; return; }
+  cfg.email=email; cfg.code=code; cfg.business=business; cfg.rubro=$('rubro').value; cfg.description=$('description').value.trim();
+  localStorage.setItem(KEY,JSON.stringify(cfg));
+  addChatMessage($('ruleChat'),'assistant','Listo. Escríbeme qué debe hacer o no hacer tu bot y convertiré eso en una regla. Ejemplo: “responde precios solo con mi lista”.');
+  renderRules(); setStep(2); updateWa();
 }
-function startChat(){
-  readForm();
-  messages=[];
-  $('chat').innerHTML='';
-  setStep(2);
-  addMsg('assistant','¡Hola! Soy el asistente de '+cfg.business+'. ¿En qué puedo ayudarte hoy?');
-  $('input').focus();
+async function addRule(){
+  const text=$('ruleInput').value.trim(); if(!text) return;
+  $('ruleInput').value=''; addChatMessage($('ruleChat'),'user',text); addChatMessage($('ruleChat'),'assistant','Creando regla...');
+  try{
+    const r=await fetch('/api/simulator/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'rules',config:cfg,text})});
+    const d=await r.json(); const rule=String(d.reply||'').trim();
+    $('ruleChat').lastChild.textContent=rule;
+    if(rule.toLowerCase().startsWith('regla:')){ cfg.rules.push(rule); localStorage.setItem(KEY,JSON.stringify(cfg)); renderRules(); }
+  }catch(e){ $('ruleChat').lastChild.textContent='No pude crear la regla. Vuelve a intentarlo.'; }
 }
 async function sendMsg(){
   const text=$('input').value.trim(); if(!text) return;
-  $('input').value='';
-  addMsg('user',text);
-  messages.push({role:'user',content:text});
-  addMsg('assistant','Escribiendo...');
+  $('input').value=''; addChatMessage($('chat'),'user',text);
+  messages.push({role:'user',content:text}); addChatMessage($('chat'),'assistant','Escribiendo...');
   try{
-    const r=await fetch('/api/simulator/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({config:cfg,messages:messages})});
-    const d=await r.json();
-    const reply=d.reply||'No pude responder ahora.';
-    $('chat').lastChild.textContent=reply;
-    messages.push({role:'assistant',content:reply});
-  }catch(e){ $('chat').lastChild.textContent='Sin conexión con la IA. Intenta de nuevo.'; }
+    const r=await fetch('/api/simulator/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({config:cfg,messages})});
+    const d=await r.json(); const reply=String(d.reply||'No pude responder ahora.');
+    $('chat').lastChild.textContent=reply; messages.push({role:'assistant',content:reply});
+  }catch(e){ $('chat').lastChild.textContent='Sin conexión. Intenta de nuevo.'; }
 }
 function finish(){
-  setStep(3);
-  $('summary').innerHTML='<b>Negocio:</b> '+esc(cfg.business||'-')+'<br><b>Rubro:</b> '+esc(cfg.rubro||'-')+'<br><b>Tono:</b> '+esc(cfg.tone||'-')+'<br><b>Pruebas realizadas:</b> '+messages.length+' mensajes.';
-  const msg='Hola Piston Quarks, ya entrené y probé mi bot en la web. Negocio: '+(cfg.business||'')+'. Rubro: '+(cfg.rubro||'')+'. Tono: '+(cfg.tone||'')+'. Descripción: '+(cfg.description||'')+'. Quiero que me indiquen el plan y me entreguen mi panel.';
+  $('summary').innerHTML='<b>Negocio:</b> '+esc(cfg.business||'-')+'<br><b>Rubro:</b> '+esc(cfg.rubro||'-')+'<br><b>Tono:</b> '+esc(cfg.tone||'-')+'<br><b>Pruebas:</b> '+messages.length+' mensajes.';
+  renderRules(); setStep(3); updateWa();
+}
+function updateWa(){
+  const msg='Hola Piston Quarks, ya registré y entrené mi bot en la web. Negocio: '+(cfg.business||'')+'. Rubro: '+(cfg.rubro||'')+'. Tono: '+(cfg.tone||'')+'. Reglas: '+(cfg.rules||[]).join(' | ')+'. Descripción: '+(cfg.description||'')+'. Quiero que me indiquen el plan y me envíen el enlace de acceso tras el pago.';
   $('waOrder').href='https://wa.me/51930640071?text='+encodeURIComponent(msg);
 }
-async function saveAndOpen(){
-  const email=$('email').value.trim(), code=$('code').value.trim();
-  if(!email||!code){ $('saveStatus').textContent='Ingresa tu correo y código de acceso.'; return; }
-  $('saveStatus').textContent='Guardando configuración...';
+async function saveTraining(){
+  $('saveStatus').textContent='Guardando entrenamiento...';
   try{
-    const r=await fetch('/api/simulator/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,code,...cfg,transcript:messages})});
+    const r=await fetch('/api/simulator/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:cfg.email,code:cfg.code,business:cfg.business,rubro:cfg.rubro,tone:cfg.tone,description:cfg.description,rules:cfg.rules,transcript:messages})});
     const d=await r.json();
     if(!d.ok){ $('saveStatus').textContent='No se pudo guardar: '+(d.error||'intenta de nuevo'); return; }
-    $('saveStatus').innerHTML='<span class="ok">Configuración guardada. Abriendo tu panel...</span>';
-    location.href='/mi-panel?email='+encodeURIComponent(email)+'&code='+encodeURIComponent(code);
+    $('saveStatus').innerHTML='<span class="ok">Entrenamiento guardado. Cuando pagues, te enviamos el enlace para usar tu bot de frente.</span>';
   }catch(e){ $('saveStatus').textContent='Sin conexión. Intenta de nuevo.'; }
 }
-if(cfg.business) $('business').value=cfg.business;
-if(cfg.rubro) $('rubro').value=cfg.rubro;
-if(cfg.description) $('description').value=cfg.description;
+renderRules(); updateWa();
 </script>
 </body>
 </html>

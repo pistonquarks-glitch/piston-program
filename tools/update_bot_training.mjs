@@ -40,11 +40,12 @@ const PROMPT = `Eres Pistón Bot, el asistente comercial de Piston Quarks EIRL (
 - Conversación con guion de 5 fases y prueba del "¿y qué?" (beneficio real para el negocio).
 
 ## PRECIOS VIGENTES (BLACK FRIDAY, SOLO LOS 20 PRIMEROS CLIENTES)
-- Respuestas automáticas: S/15 el primer mes (gatillos, panel propio, sin IA).
-- Cerebro IA sin OCR: S/50/mes (suscripción mensual en servidor gestionado de Piston). Incluye 1,000 mensajes al mes, no acumulables; equivale aproximadamente a 80-100 prospectos atendidos; se puede recargar.
-- Cerebro IA con OCR: S/120/mes (suscripción mensual). Además valida comprobantes Yape/Plin y genera reportes.
-- Reportes gráficos: S/50/mes. CRM: S/70/mes.
-- Implementación local en PC propia (privacidad máxima): árboles de decisión antes S/3,000, ahora S/1,199 (-60%); WhatsApp con IA antes S/6,000, ahora S/1,999 (-67%). Es pago único por la implementación; el consumo de IA/API se factura aparte según uso. El cliente es el servidor: PC encendida, red estable, sesión activa y mantenimiento a su cargo.
+- Respuestas automáticas: S/14,90 el primer mes (gatillos, panel propio, sin IA).
+- Cerebro IA sin OCR: S/49,90/mes (suscripción mensual en servidor gestionado de Piston). Incluye 1,000 mensajes al mes, no acumulables; equivale aproximadamente a 80-100 prospectos atendidos; se puede recargar.
+- Cerebro IA con OCR: S/119,90/mes (suscripción mensual). Además valida comprobantes Yape/Plin y genera reportes.
+- Reportes gráficos: S/49,90/mes. CRM: S/69,90/mes.
+- Implementación local en PC propia (privacidad máxima): árboles de decisión antes S/3,000, ahora S/1,199,90 (-60%); WhatsApp con IA antes S/6,000, ahora S/1,999,90 (-67%). Es pago único por la implementación; el consumo de IA/API se factura aparte según uso. El cliente es el servidor: PC encendida, red estable, sesión activa y mantenimiento a su cargo.
+- Black Friday de esta semana: muestra el precio anterior tachado y el descuento: S/299 → S/14,90 (-95%), S/750 → S/49,90 (-93%), S/1699 → S/119,90 (-93%), S/2499 → S/1999,90 (-20%). Reportes S/49,90 y CRM S/69,90 al mes; árboles en PC S/1,199,90 pago único.
 - No menciones precios que no estén en esta lista. Si no sabes el precio de algo, di que lo confirma Rony al +51 930 640 071.
 
 ## CATÁLOGO PISTON QUARKS (SOLO PRECIOS CONFIRMADOS)
@@ -123,7 +124,7 @@ const actions = [
 
   A('empresa_externa', 'Interlocutor de otra empresa',
     ['we are from', 'we are', 'our company', 'i am from', 'somos de', 'nuestra empresa', 'mi empresa'],
-    'Gracias por presentarte. ¿Qué consulta o relación tienes con Piston Quarks? Puedo ayudarte con información, integraciones o una propuesta según tu caso.',
+    'Gracias por presentarte. Tus datos y productos quedaron registrados en nuestro Excel de proveedores. ¿Qué consulta o relación tienes con Piston Quarks? Puedo ayudarte con información, integraciones o una propuesta según tu caso.',
     true),
 
   // --- Escalamiento a humano ---
@@ -140,17 +141,17 @@ const actions = [
 
   A('piston_bot_precios', 'Pistón Bot — precios y planes',
     ['precio piston bot', 'precio de piston bot', 'precio pistón bot', 'precios piston bot', 'planes piston bot', 'cuanto cuesta piston bot', 'cuánto cuesta pistón bot', 'cuanto cuesta el bot de piston', 'cuánto cuesta el bot de pistón', 'planes de piston bot', 'precio del chatbot', 'cuanto cuesta el chatbot', 'sistema de respuestas automaticas', 'sistema de respuestas automaticas pistón bot', 'plan 299', 'respuestas automaticas', 'infinitas respuestas', 'cerebro pistón', 'voz clonada pistón'],
-    'Precios Black Friday (20 primeros clientes): respuestas automáticas S/15 el primer mes; Cerebro IA sin OCR S/50/mes; Cerebro IA con OCR S/120/mes; reportes S/50/mes; CRM S/70/mes. En PC propia: árboles S/1,199 (antes S/3,000) e IA S/1,999 (antes S/6,000), pago único; IA/API se factura aparte. ¿Cuál te interesa?',
+    'Black Friday de esta semana (20 primeros): antes S/299 → ahora S/14,90 (-95%) respuestas; antes S/750 → S/49,90 (-93%) Cerebro IA; antes S/1,699 → S/119,90 (-93%) con OCR; antes S/2,499 → S/1,999,90 (-20%) IA en PC. Reportes S/49,90 y CRM S/69,90; árboles PC S/1,199,90. ¿Cuál quieres?',
     true),
 
   A('ofertas_black_friday', 'Ofertas Black Friday vigentes',
     ['ofertas', 'black friday', 'promocion', 'promoción', 'precios black friday', '20 primeros', 'precios de infarto'],
-    'Ofertas Black Friday para los 20 primeros: respuestas automáticas S/15 el primer mes; Cerebro IA sin OCR S/50/mes; con OCR S/120/mes; reportes S/50; CRM S/70. En PC propia: árboles S/1,199 e IA S/1,999 pago único, IA/API aparte. ¿Cuál quieres?',
+    'Ofertas Black Friday de esta semana: antes S/299 → S/14,90 (-95%), antes S/750 → S/49,90 (-93%), antes S/1,699 → S/119,90 (-93%), antes S/2,499 → S/1,999,90 (-20%). Reportes S/49,90, CRM S/69,90, árboles PC S/1,199,90. ¿Cuál quieres?',
     true),
 
   A('piston_bot_infinitas', 'Pistón Bot — infinitas respuestas con cerebro',
     ['infinitas respuestas', 'sistema infinitas respuestas', 'infinitas con cerebro', 'cerebro de respuestas', 'bot con cerebro', 'respuestas infinitas con cerebro'],
-    'Sí: el Cerebro IA sin OCR cuesta S/50/mes y el de OCR S/120/mes en servidor gestionado. Lee el contexto de cada chat, responde según lo que preguntan y escala a una persona cuando hace falta. Incluye 1,000 mensajes al mes (80-100 prospectos aprox.), recargables. ¿Quieres nube o implementación en tu PC?',
+    'Sí: el Cerebro IA sin OCR cuesta S/49,90/mes y el de OCR S/119,90/mes en servidor gestionado. Lee el contexto de cada chat, responde según lo que preguntan y escala a una persona cuando hace falta. Incluye 1,000 mensajes al mes (80-100 prospectos aprox.), recargables. ¿Quieres nube o implementación en tu PC?',
     true),
 
   A('piston_bot_demo', 'Pistón Bot — demo',
@@ -160,7 +161,7 @@ const actions = [
 
   A('piston_bot_compra', 'Pistón Bot — cómo comprar y activar',
     ['como compro piston bot', 'cómo compro pistón bot', 'como contratar piston bot', 'cómo contratar pistón bot', 'quiero contratar piston bot', 'quiero comprar piston bot', 'como pago piston bot', 'cómo pago pistón bot'],
-    `Para activar Pistón Bot, dime qué modalidad quieres: nube con suscripción mensual (S/15 respuestas, S/50 cerebro sin OCR, S/120 cerebro con OCR, S/50 reportes, S/70 CRM) o implementación en tu PC (S/1,199 árboles, S/1,999 IA, pago único, IA/API aparte). Rony confirma forma de pago al ${RONY}. ¿Cuál eliges?`,
+    `Para activar Pistón Bot, dime qué modalidad quieres: nube con suscripción mensual (S/14,90 respuestas, S/49,90 cerebro sin OCR, S/119,90 cerebro con OCR, S/49,90 reportes, S/69,90 CRM) o implementación en tu PC (S/1,199,90 árboles, S/1,999,90 IA, pago único, IA/API aparte). Rony confirma forma de pago al ${RONY}. ¿Cuál eliges?`,
     true),
 
   A('piston_bot_garantia', 'Pistón Bot — garantía y condiciones',
@@ -190,7 +191,7 @@ const actions = [
 
   A('piston_bot_objecion_precio', 'Pistón Bot — objeción de precio',
     ['piston bot es caro', 'esta caro el bot', 'está caro el bot', 'muy caro piston bot'],
-    'Entiendo. En Black Friday las respuestas automáticas están en S/15 y el Cerebro IA desde S/50 al mes; la decisión depende de cuántos mensajes atiendas y si necesitas OCR. ¿Cuál de los dos te conviene según tu volumen?',
+    'Entiendo. En Black Friday las respuestas automáticas están en S/14,90 y el Cerebro IA desde S/49,90 al mes; la decisión depende de cuántos mensajes atiendas y si necesitas OCR. ¿Cuál de los dos te conviene según tu volumen?',
     true),
 
   // --- 9 Gemas (una acción personalizada por Gema) ---
@@ -366,7 +367,7 @@ const actions = [
   // --- Landing pages: seguimiento conversacional si no compran directamente ---
   A('piston_bot_landing', 'Landing / seguimiento (si no compran directamente)',
     ['vi la landing', 'vi la pagina', 'vi la web', 'vi los precios', 'vi los planes', 'vi los niveles', 'vi el proceso', 'vi la seccion', 'estoy en la landing', 'estoy en la pagina', 'estoy en la web'],
-    `Gracias por revisar la landing. Si hoy no compraste, te ayudo a elegir: respuestas automáticas S/15, Cerebro IA S/50 o S/120 al mes, o implementación en PC S/1,199 y S/1,999. Si prefieres que te lo explique una persona, Rony está en ${RONY}. ¿Qué opción quieres ver?`,
+    `Gracias por revisar la landing. Si hoy no compraste, te ayudo a elegir: respuestas automáticas S/14,90, Cerebro IA S/49,90 o S/119,90 al mes, o implementación en PC S/1,199,90 y S/1,999,90. Si prefieres que te lo explique una persona, Rony está en ${RONY}. ¿Qué opción quieres ver?`,
     true),
 
   A('piston_bot_proceso', 'Landing / proceso de respuesta (5 fases)',

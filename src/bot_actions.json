@@ -107,7 +107,7 @@
         "nuestra empresa",
         "mi empresa"
       ],
-      "response": "Gracias por presentarte. ¿Qué consulta o relación tienes con Piston Quarks? Puedo ayudarte con información, integraciones o una propuesta según tu caso."
+      "response": "Gracias por presentarte. Tus datos y productos quedaron registrados en nuestro Excel de proveedores. ¿Qué consulta o relación tienes con Piston Quarks? Puedo ayudarte con información, integraciones o una propuesta según tu caso."
     },
     {
       "id": "escalamiento",
@@ -180,7 +180,7 @@
         "cerebro pistón",
         "voz clonada pistón"
       ],
-      "response": "Precios Black Friday (20 primeros clientes): respuestas automáticas S/15 el primer mes; Cerebro IA sin OCR S/50/mes; Cerebro IA con OCR S/120/mes; reportes S/50/mes; CRM S/70/mes. En PC propia: árboles S/1,199 (antes S/3,000) e IA S/1,999 (antes S/6,000), pago único; IA/API se factura aparte. ¿Cuál te interesa?"
+      "response": "Black Friday de esta semana (20 primeros): antes S/299 → ahora S/14,90 (-95%) respuestas; antes S/750 → S/49,90 (-93%) Cerebro IA; antes S/1,699 → S/119,90 (-93%) con OCR; antes S/2,499 → S/1,999,90 (-20%) IA en PC. Reportes S/49,90 y CRM S/69,90; árboles PC S/1,199,90. ¿Cuál quieres?"
     },
     {
       "id": "ofertas_black_friday",
@@ -197,7 +197,7 @@
         "20 primeros",
         "precios de infarto"
       ],
-      "response": "Ofertas Black Friday para los 20 primeros: respuestas automáticas S/15 el primer mes; Cerebro IA sin OCR S/50/mes; con OCR S/120/mes; reportes S/50; CRM S/70. En PC propia: árboles S/1,199 e IA S/1,999 pago único, IA/API aparte. ¿Cuál quieres?"
+      "response": "Ofertas Black Friday de esta semana: antes S/299 → S/14,90 (-95%), antes S/750 → S/49,90 (-93%), antes S/1,699 → S/119,90 (-93%), antes S/2,499 → S/1,999,90 (-20%). Reportes S/49,90, CRM S/69,90, árboles PC S/1,199,90. ¿Cuál quieres?"
     },
     {
       "id": "piston_bot_infinitas",
@@ -213,7 +213,7 @@
         "bot con cerebro",
         "respuestas infinitas con cerebro"
       ],
-      "response": "Sí: el Cerebro IA sin OCR cuesta S/50/mes y el de OCR S/120/mes en servidor gestionado. Lee el contexto de cada chat, responde según lo que preguntan y escala a una persona cuando hace falta. Incluye 1,000 mensajes al mes (80-100 prospectos aprox.), recargables. ¿Quieres nube o implementación en tu PC?"
+      "response": "Sí: el Cerebro IA sin OCR cuesta S/49,90/mes y el de OCR S/119,90/mes en servidor gestionado. Lee el contexto de cada chat, responde según lo que preguntan y escala a una persona cuando hace falta. Incluye 1,000 mensajes al mes (80-100 prospectos aprox.), recargables. ¿Quieres nube o implementación en tu PC?"
     },
     {
       "id": "piston_bot_demo",
@@ -249,7 +249,7 @@
         "como pago piston bot",
         "cómo pago pistón bot"
       ],
-      "response": "Para activar Pistón Bot, dime qué modalidad quieres: nube con suscripción mensual (S/15 respuestas, S/50 cerebro sin OCR, S/120 cerebro con OCR, S/50 reportes, S/70 CRM) o implementación en tu PC (S/1,199 árboles, S/1,999 IA, pago único, IA/API aparte). Rony confirma forma de pago al +51 930 640 071. ¿Cuál eliges?"
+      "response": "Para activar Pistón Bot, dime qué modalidad quieres: nube con suscripción mensual (S/14,90 respuestas, S/49,90 cerebro sin OCR, S/119,90 cerebro con OCR, S/49,90 reportes, S/69,90 CRM) o implementación en tu PC (S/1,199,90 árboles, S/1,999,90 IA, pago único, IA/API aparte). Rony confirma forma de pago al +51 930 640 071. ¿Cuál eliges?"
     },
     {
       "id": "piston_bot_garantia",
@@ -347,7 +347,7 @@
         "está caro el bot",
         "muy caro piston bot"
       ],
-      "response": "Entiendo. En Black Friday las respuestas automáticas están en S/15 y el Cerebro IA desde S/50 al mes; la decisión depende de cuántos mensajes atiendas y si necesitas OCR. ¿Cuál de los dos te conviene según tu volumen?"
+      "response": "Entiendo. En Black Friday las respuestas automáticas están en S/14,90 y el Cerebro IA desde S/49,90 al mes; la decisión depende de cuántos mensajes atiendas y si necesitas OCR. ¿Cuál de los dos te conviene según tu volumen?"
     },
     {
       "id": "gema_1",
@@ -860,7 +860,7 @@
         "estoy en la pagina",
         "estoy en la web"
       ],
-      "response": "Gracias por revisar la landing. Si hoy no compraste, te ayudo a elegir: respuestas automáticas S/15, Cerebro IA S/50 o S/120 al mes, o implementación en PC S/1,199 y S/1,999. Si prefieres que te lo explique una persona, Rony está en +51 930 640 071. ¿Qué opción quieres ver?"
+      "response": "Gracias por revisar la landing. Si hoy no compraste, te ayudo a elegir: respuestas automáticas S/14,90, Cerebro IA S/49,90 o S/119,90 al mes, o implementación en PC S/1,199,90 y S/1,999,90. Si prefieres que te lo explique una persona, Rony está en +51 930 640 071. ¿Qué opción quieres ver?"
     },
     {
       "id": "piston_bot_proceso",

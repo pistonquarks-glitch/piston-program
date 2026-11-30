@@ -277,3 +277,10 @@ _Actualizado: 2026-11-23_
 - Precios antiguos eliminados: S/299, S/750, S/1699, S/2499, founders. Ofertas vigentes: S/15, S/50, S/120, S/50 reportes, S/70 CRM, S/1,199 y S/1,999 locales.
 - bridgeTest.js: alertHuman con firma única, fecha/hora, mensaje concreto y acción sugerida; umbral 1 minuto; sin avisos repetidos. Requiere reiniciar el puente para cargar el cambio.
 - Verificado: "hello" -> saludo_en, "Are you auto-reply" -> identidad_bot_en, presentación de empresa y consultas libres pasan a IA abierta.
+
+## Proveedores, entrenamiento con registro y precios ,90 (2026-12-01)
+- Nuevo src/services/providerStore.js con hojas Proveedores y Productos en data/bridge/proveedores.xlsx; captura por IA desde mensajes de empresas y descarga en /admin/proveedores.
+- Simulador reescrito: registro (correo+código) primero, creación de reglas con IA, prueba del bot con reglas inyectadas y guardado sin redirigir al panel; el enlace de acceso se entrega tras el pago. Worker añade /api/simulator/chat?mode=rules y guarda rules en KV.
+- Precios terminados siempre en ,90 en web, blogs, flyers, bot y generador: S/14,90, S/49,90, S/119,90, S/69,90, S/1,199,90, S/1,999,90.
+- Precios antiguos S/299, S/750, S/1,699 y S/2,499 restaurados tachados con descuentos -95%, -93%, -93% y -20%, promo de toda la semana para los 20 primeros.
+- Worker sirve HTML con Cache-Control no-store para evitar contenido viejo en caché.

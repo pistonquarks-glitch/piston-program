@@ -14,6 +14,7 @@ const clientLaunchers = require('./clientLaunchers');
 const { OcrTrigger } = require('./ocrTrigger');
 const { transcribeAudio } = require('./voiceTranscriber');
 const logicTrees = require('./logicTrees');
+const ProviderStore = require('./providerStore');
 
 const PORT = parseInt(process.env.PORT || '2013', 10);
 const ADMIN_BIND = process.env.ADMIN_BIND || '127.0.0.1';
@@ -911,7 +912,55 @@ function auditAdmin(action, detail = {}) {
 const ALERT_NUMBER = '51930640071@c.us';
 const ALERT_THROTTLE_MS = 60 * 1000;
 const alertSentAt = new Map();
+
 const alertedSignatures = new Set();
+
+// --- Registro de proveedores y productos en Excel ---
+let PROVIDER_STORE = null;
+function getProviderStore() {
+    if (!PROVIDER_STORE) PROVIDER_STORE = new ProviderStore(path.join(DATA_DIR, 'proveedores.xlsx'));
+    return PROVIDER_STORE;
+}
+
+function parseJsonLoose(text) {
+    try {
+        const t = String(text || '').replace(/```json/gi, '').replace(/```/g, '').trim();
+        const a = t.indexOf('{'), b = t.lastIndexOf('}');
+        if (a >= 0 && b > a) return JSON.parse(t.slice(a, b + 1));
+    } catch (e) {}
+    return null;
+}
+
+async function extractProviderInfo(text) {
+    if (!process.env.OPENROUTER_API_KEY) return null;
+    const sys = 'Extrae datos de proveedor DE ESTE MENSAJE. Responde SOLO JSON: {"empresa":"","contacto":"","whatsapp":"","correo":"","pais":"","rubro":"","transporte":"","detalleTransporte":"","productos":[{"producto":"","descripcion":"","precio":"","moneda":"","precioAnterior":"","descuento":"","transporteIncluido":"","observaciones":""}]}. Si no hay datos de proveedor, responde {"empresa":""}. No inventes.';
+    const body = JSON.stringify({ model: BOT_MODEL || 'baidu/ernie-5.5-flash-preview:free', messages: [
+        { role: 'system', content: sys }, { role: 'user', content: String(text || '').slice(0, 4000) }
+    ], max_tokens: 500, temperature: 0 });
+    return await new Promise(resolve => {
+        const req = https.request('https://openrouter.ai/api/v1/chat/completions', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + process.env.OPENROUTER_API_KEY,
+                'HTTP-Referer': 'https://pistonquarks.store', 'X-Title': 'Piston Bot' }
+        }, res => {
+            let raw = ''; res.on('data', c => raw += c);
+            res.on('end', () => { try { const d = JSON.parse(raw); resolve(parseJsonLoose(d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content)); } catch (e) { resolve(null); } });
+        });
+        req.on('error', () => resolve(null)); req.setTimeout(20000, () => req.destroy()); req.end(body);
+    });
+}
+
+async function recordProviderIfAny(text, remoteJid) {
+    const t = String(text || '');
+    if (t.length < 60) return false;
+    if (!/(our company|we are from|i am from|somos de|nuestra empresa|proveedor|supplier|robots|export|manufactur|co\.,?\s*ltd|company)/i.test(t)) return false;
+    const data = await extractProviderInfo(t);
+    if (!data || !data.empresa) return false;
+    getProviderStore().upsertProvider({ ...data, whatsapp: data.whatsapp || String(remoteJid || '') });
+    if (Array.isArray(data.productos) && data.productos.length) getProviderStore().addProducts(data.empresa, data.productos);
+    logEvent('info', 'provider_recorded', { sessionId: LAST_SESSION_ID, chat: String(remoteJid || ''), empresa: data.empresa, productos: (data.productos || []).length });
+    return true;
+}
+
 
 async function alertHuman(sessionId, remoteJid, reason, userText, botText) {
     try {
@@ -2007,6 +2056,7 @@ const server = http.createServer(async (req, res) => {
 
                 // Manual de acciones: respuesta predefinida por intento
                 const action = actionCandidate;
+                try { await recordProviderIfAny(msgText, remoteJid); } catch (e) { logEvent('warn', 'provider_record_error', { error: String(e && e.message || e) }); }
                 if (action) {
                     console.log('Accion predefinida detectada: ' + action.id);
                     // Identidad: NO responder al cliente. Avisar a Rony con quién y contexto, y quedar en silencio.
@@ -2638,6 +2688,13 @@ const server = http.createServer(async (req, res) => {
         }
         sendJson(res, 200, { ok: true, approved, total, byDay, egresos: 0, note: 'Egresos se registran cuando se conecte la fuente contable.' });
         return;
+    } else if (pathname === '/admin/proveedores' && req.method === 'GET') {
+        const f = getProviderStore().file;
+        if (!fs.existsSync(f)) { sendJson(res, 404, { ok: false, error: 'sin_registros' }); return; }
+        res.writeHead(200, { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': 'attachment; filename="proveedores.xlsx"' });
+        res.end(fs.readFileSync(f)); return;
+    } else if (pathname === '/admin/proveedores/resumen' && req.method === 'GET') {
+        sendJson(res, 200, { ok: true, ...getProviderStore().summary() }); return;
     } else if (pathname === '/public/plan/export' && req.method === 'GET') {
         const user = clientFromQuery(req);
         if (!user) { sendJson(res, 403, { ok: false, error: 'credenciales_invalidas' }); return; }

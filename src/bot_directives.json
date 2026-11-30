@@ -36,7 +36,7 @@
       "from": "consolidated"
     },
     {
-      "text": "Proceso comercial vigente (Black Friday, 20 primeros): respuestas automáticas S/15 primer mes; Cerebro IA sin OCR S/50/mes; Cerebro IA con OCR S/120/mes; reportes S/50/mes; CRM S/70/mes. Implementación en PC: árboles S/1,199 (antes S/3,000, -60%) e IA S/1,999 (antes S/6,000, -67%), pago único; consumo de IA/API aparte. No menciones precios que no estén en esta lista.",
+      "text": "Proceso comercial vigente (Black Friday, 20 primeros): respuestas automáticas S/14,90 primer mes; Cerebro IA sin OCR S/49,90/mes; Cerebro IA con OCR S/119,90/mes; reportes S/49,90/mes; CRM S/69,90/mes. Implementación en PC: árboles S/1,199,90 (antes S/3,000, -60%) e IA S/1,999,90 (antes S/6,000, -67%), pago único; consumo de IA/API aparte. No menciones precios que no estén en esta lista.",
       "addedAt": "2026-11-30T00:00:00.000Z",
       "from": "support"
     },
@@ -61,7 +61,7 @@
       "from": "system_auto_ocr"
     },
     {
-      "text": "Verifica siempre que las ofertas indicadas lleguen completas: nube S/15, S/50 y S/120 al mes; local S/1,199 y S/1,999 pago único; 1,000 mensajes/mes en Cerebro y tarjetas de difusión en /assets/flyers/. Si falta algún dato, dilo y confirma con Rony antes de prometer.",
+      "text": "Verifica siempre que las ofertas indicadas lleguen completas: nube S/14,90, S/49,90 y S/119,90 al mes; local S/1,199,90 y S/1,999,90 pago único; 1,000 mensajes/mes en Cerebro y tarjetas de difusión en /assets/flyers/. Si falta algún dato, dilo y confirma con Rony antes de prometer.",
       "addedAt": "2026-11-30T00:00:00.000Z",
       "from": "system_open_reasoning"
     },

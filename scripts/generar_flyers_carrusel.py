@@ -125,7 +125,7 @@ def scene_html(f):
         return f'<div class="monitor"><div class="mtop"><div class="dot"></div><span>Piston Bot · panel</span></div><div class="mbody"><div class="side"><div class="on">Resumen</div><div>Instalación</div><div>Conversaciones</div></div><div class="panel"><div class="tile"><b>Bot listo</b><i class="g"></i><i></i></div><div class="tile"><b>Sesión activa</b><i class="g"></i><i></i></div></div></div></div><img class="robot" src="{ROBOT}"><div class="cards">{cards}</div>'
     if mode == 'prices':
         cards = ''.join(f'''<div class="card"><div class="price">{p}</div><b>{t}</b><p>{d}</p></div>''' for p,t,d in [
-            ('S/ 15','Respuestas','Automáticas'),('S/ 50','Cerebro IA','Sin OCR'),('S/ 1,999','IA en tu PC','Implementación local')])
+            ('S/ 14,90','Respuestas','Automáticas'),('S/ 49,90','Cerebro IA','Sin OCR'),('S/ 1,999,90','IA en tu PC','Implementación local')])
         return f'<div class="monitor"><div class="mtop"><div class="dot"></div><span>Piston Bot · planes</span></div><div class="mbody"><div class="side"><div class="on">Planes</div><div>Pagos</div><div>Activación</div></div><div class="panel"><div class="tile"><b>20 primeros</b><i class="g"></i></div><div class="tile"><b>Black Friday</b><i class="g"></i></div></div></div></div><img class="robot" src="{ROBOT}"><div class="cards">{cards}</div>'
     if mode == 'levels':
         cards = ''.join(f'''<div class="card"><div class="n">{i}</div><b>{t}</b><p>{d}</p></div>''' for i,t,d in [
