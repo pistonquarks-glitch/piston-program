@@ -1,0 +1,60 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden}
+body{font-family:'Segoe UI',Outfit,Arial,sans-serif;color:#ecfdf5;
+  background:radial-gradient(circle at 50% 38%,#123b31 0%,#0b1f1a 38%,#070b0a 78%);}
+.wrap{width:1080px;height:1920px;padding:66px 64px 60px;display:flex;flex-direction:column;position:relative}
+.glow{position:absolute;left:90px;top:430px;width:900px;height:900px;border-radius:50%;
+  background:radial-gradient(circle,rgba(52,211,153,.16),transparent 68%);pointer-events:none}
+.brand{display:flex;align-items:center;gap:16px;position:relative;z-index:2}
+.brand img{width:70px;height:70px;filter:drop-shadow(0 0 14px rgba(34,211,238,.8))}
+.brand span{font-size:30px;font-weight:800;letter-spacing:.04em}
+.brand span b{color:#34d399}
+h1{font-size:92px;line-height:.98;letter-spacing:-.04em;font-weight:900;margin-top:44px;position:relative;z-index:2;text-transform:uppercase}
+h1 .g{color:#34d399}
+.sub{font-size:46px;line-height:1.16;color:#a7f3d0;margin-top:30px;max-width:920px;position:relative;z-index:2;font-weight:600}
+.scene{flex:1;position:relative;margin-top:40px;z-index:2}
+.monitor{position:absolute;left:10px;top:40px;width:640px;height:430px;border:12px solid #1f2b28;border-radius:16px;
+  background:#0d1715;box-shadow:0 30px 70px rgba(0,0,0,.6);overflow:hidden}
+.mtop{height:48px;background:#101d1a;display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid rgba(52,211,153,.2)}
+.dot{width:11px;height:11px;border-radius:50%;background:#34d399}
+.mtop span{font-size:18px;color:#93b5ab;margin-left:10px}
+.mbody{display:flex;height:100%}
+.side{width:150px;background:#0a1412;border-right:1px solid rgba(52,211,153,.15);padding:18px 12px}
+.side div{font-size:17px;color:#7fa79a;padding:12px 10px;border-radius:8px;margin-bottom:8px}
+.side div.on{background:rgba(52,211,153,.16);color:#34d399;font-weight:700}
+.panel{flex:1;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+.tile{background:#10201c;border:1px solid rgba(52,211,153,.22);border-radius:10px;padding:14px}
+.tile b{display:block;color:#34d399;font-size:19px;margin-bottom:8px}
+.tile i{display:block;height:11px;border-radius:6px;background:#1e3a33;margin:7px 0}
+.tile i.g{background:#34d399;width:72%}
+.robot{position:absolute;right:0;top:0;width:360px;height:auto;filter:drop-shadow(0 0 26px rgba(52,211,153,.35))}
+.phones{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:space-between;gap:18px}
+.phone{width:300px;height:430px;border:9px solid #1e2b28;border-radius:34px;background:#d9f5e3;overflow:hidden;
+  box-shadow:0 20px 45px rgba(0,0,0,.5);position:relative}
+.notch{position:absolute;left:50%;transform:translateX(-50%);top:8px;width:110px;height:20px;background:#15201d;border-radius:0 0 14px 14px;z-index:3}
+.phead{height:62px;background:#12806a;color:#fff;display:flex;align-items:center;gap:10px;padding:18px 16px 0;font-size:19px}
+.phead .av{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.3)}
+.pdate{text-align:center;font-size:15px;color:#5c7a70;margin:10px 0}
+.bub{max-width:86%;font-size:18px;line-height:1.2;padding:12px 14px;border-radius:16px;margin:10px 12px;box-shadow:0 2px 4px rgba(0,0,0,.08)}
+.bub.u{background:#fff;color:#17332b;margin-left:auto}
+.bub.b{background:#c8f7d8;color:#0d3526}
+.tag{font-size:14px;color:#0d7a55;background:#a7f3d0;border-radius:999px;padding:5px 12px;margin:4px 12px 0 auto;width:max-content;font-weight:700}
+.pinput{position:absolute;bottom:10px;left:12px;right:12px;height:42px;background:rgba(255,255,255,.85);border-radius:22px;display:flex;align-items:center;padding-left:18px;color:#7b9a90;font-size:16px}
+.cards{position:absolute;left:20px;right:20px;bottom:20px;display:flex;gap:16px}
+.card{flex:1;background:#10211c;border:1px solid rgba(52,211,153,.35);border-radius:18px;padding:22px 18px;min-height:230px}
+.card .n{font-size:46px;color:#34d399;font-weight:900}
+.card b{display:block;font-size:24px;margin:12px 0 8px}
+.card p{font-size:18px;color:#a7f3d0;line-height:1.25}
+.price{font-size:44px;color:#fbbf24;font-weight:900;line-height:1.1}
+.bottom{margin-top:26px;padding-top:26px;border-top:1px solid rgba(52,211,153,.28);position:relative;z-index:2}
+.cta{font-size:44px;font-weight:800;line-height:1.15}
+.cta em{font-style:normal;color:#34d399}
+.data{font-size:30px;color:#a7f3d0;margin-top:16px}
+</style></head>
+    <body><div class="wrap"><div class="glow"></div>
+    <div class="brand"><img src="file:///C:/Users/USER/Desktop/HERRAMIENTAS%20DE%20IA/Proyectos/piston%20program/mobile/www/assets/logo-neon.png"><span>PISTON <b>QUARKS</b></span></div>
+    <h1>ESCRÍBENOS Y<br>TE DECIMOS QUÉ<br><span class="g">PLAN VA CONTIGO</span></h1><div class="sub">Prueba gratis, elige/plan y<br>activa sin instalaciones</div>
+    <div class="scene"><div class="monitor"><div class="mtop"><div class="dot"></div><span>Piston Quarks · contacto</span></div><div class="mbody"><div class="side"><div class="on">Contacto</div><div>WhatsApp</div><div>Correo</div></div><div class="panel"><div class="tile"><b>+51 930640071</b><i class="g"></i></div><div class="tile"><b>piston-bot@pistonquarks.com</b><i class="g"></i></div><div class="tile"><b>pistonquarks.store/piston-bot</b><i class="g"></i></div></div></div></div><img class="robot" src="file:///C:/Users/USER/Desktop/HERRAMIENTAS%20DE%20IA/Proyectos/piston%20program/mobile/www/assets/personajes/piston-humanoide-vendedores.svg"><div class="cards"><div class="card"><b>1. Prueba</b><p>Simulador gratis.</p></div><div class="card"><b>2. Elige</b><p>Plan o PC propia.</p></div><div class="card"><b>3. Activa</b><p>Sin instalaciones.</p></div></div></div>
+    <div class="bottom"><div class="cta"><em>+51 930640071</em> · piston-bot@pistonquarks.com</div><div class="data">WhatsApp +51 930640071 · correo piston-bot@pistonquarks.com</div></div>
+    </div></body></html>

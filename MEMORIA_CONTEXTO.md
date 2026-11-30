@@ -258,3 +258,9 @@ _Actualizado: 2026-11-23_
 - Dos vídeos piloto regrabados: inmobiliarias y restaurantes, con negocio, 3 preguntas y panel distintos (plan 2 y plan 1 respectivamente). Ya no hablan de hospedaje ni repiten el mismo caso.
 - Locución en español con voz Sabina (es-MX) generada en scripts/generar_locucion.ps1 y mezclada con música; ambos MP4 tienen pista AAC.
 - Pendiente: validar estos dos antes de replicar el mismo enfoque a los 22 vídeos restantes.
+
+## Carrusel de 7 flyers de difusión (2026-11-30)
+- Generados localmente con HTML/Playwright en scripts/generar_flyers_carrusel.py; texto nítido y temática premium aprobada (verde esmeralda, humanoide, monitor oscuro y tres celulares con conversaciones).
+- Archivos: /assets/flyers/flyer-01..07.png en la web y en portable; vista previa pública en /flyers-carrusel.
+- Secuencia: 1 qué es, 2 problema, 3 tres pasos, 4 prueba gratis, 5 Black Friday, 6 niveles, 7 contacto.
+- Enviar una pieza por día en Estados de WhatsApp y solo mensaje directo a quien responda.

@@ -123,6 +123,7 @@ export default {
       if (p === '/importaciones/') return asset(env, request, '/importaciones.html');
       if (p === '/energia/') return asset(env, request, '/energia.html');
       if (p === '/piston-bot-simulator') return asset(env, request, '/piston-bot-simulator.html');
+      if (p === '/flyers-carrusel') return asset(env, request, '/flyers-carrusel.html');
       // Blog Piston Bot: rutas limpias sin .html
       if (p === '/blogPISTONBOT' || p === '/blogPISTONBOT/') return asset(env, request, '/blogPISTONBOT/index.html');
       if (p.startsWith('/blogPISTONBOT/')) {
@@ -133,6 +134,12 @@ export default {
         return asset(env, request, p);
       }
       // URLs antiguas redirigen 301 para no perder posicionamiento
+      if (p === '/blog/digitalizar-negocio/' || p === '/blog/digitalizar-negocio') {
+        return Response.redirect(new URL('/blogPISTONBOT/automatizar-whatsapp-con-ia-negocio', url).toString(), 301);
+      }
+      if (p === '/blog/control-total/' || p === '/blog/control-total') {
+        return Response.redirect(new URL('/blogPISTONBOT/', url).toString(), 301);
+      }
       if (p === '/blog' || p === '/blog/') return Response.redirect(new URL('/blogPISTONBOT/', url).toString(), 301);
       if (p.startsWith('/blog/')) {
         const clean = p.slice(6).replace(/\.html$/, '');
