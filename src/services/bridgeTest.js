@@ -1849,12 +1849,17 @@ const server = http.createServer(async (req, res) => {
     // Admin auth: si ADMIN_TOKEN está configurado, proteger APIs /admin/*
     const isAdminPath = pathname === '/admin' || pathname.startsWith('/admin/');
     const isAdminPublic = pathname === '/admin' || pathname === '/admin/public' || pathname === '/admin/manifest.webmanifest' || pathname === '/admin/sw.js' || pathname === '/admin/icon-192.png' || pathname === '/admin/icon-512.png' || pathname === '/admin/login';
-    if (isAdminPath && ADMIN_TOKEN) {
+    const ADMIN_SECRETS = [...new Set([ADMIN_TOKEN, PANEL_CODE].filter(Boolean))];
+    const reqHost = String(req.headers.host || '');
+    const isLocalHost = /^127\.0\.0\.1([:/]|$)/i.test(reqHost) || /^localhost([:/]|$)/i.test(reqHost);
+    const publicAdminGuard = isAdminPath && !isLocalHost;
+    if (isAdminPath && (ADMIN_TOKEN || publicAdminGuard)) {
         const q = new URL(req.url, 'http://localhost');
         const provided = String(req.headers['x-admin-token'] || q.searchParams.get('token') || '').trim();
+        const secretOk = ADMIN_SECRETS.includes(provided);
         if (pathname === '/admin/login' && req.method === 'POST') {
             const chunks=[]; req.on('data',c=>chunks.push(c)); req.on('end',()=>{ let p={}; try{p=JSON.parse(Buffer.concat(chunks).toString('utf8')||'{}')}catch(e){}
-                const ok = String(p.token||'').trim() === ADMIN_TOKEN;
+                const ok = ADMIN_SECRETS.includes(String(p.token||'').trim());
                 res.writeHead(ok?200:401,{'Content-Type':'application/json'}); res.end(JSON.stringify({ok}));
             }); return;
         }
@@ -1862,18 +1867,18 @@ const server = http.createServer(async (req, res) => {
             // allow public GET assets/panel page, protect APIs
         }
         const needsAuth = !isAdminPublic || (pathname !== '/admin' && !pathname.endsWith('.png') && !pathname.endsWith('.webmanifest') && !pathname.endsWith('/sw.js') && pathname !== '/admin/login');
-        if (needsAuth && provided !== ADMIN_TOKEN) {
-            res.writeHead(401, { 'Content-Type': 'application/json' });
+        if (needsAuth && !secretOk) {
+            res.writeHead(publicAdminGuard && !ADMIN_SECRETS.length ? 503 : 401, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ ok: false, error: 'unauthorized', hint: 'Set X-Admin-Token header or ADMIN_TOKEN' }));
             return;
         }
     }
     // Panel público propio: APIs siempre requieren ADMIN_TOKEN aunque no haya token por defecto.
     if (pathname.startsWith('/admin/api/')) {
-        if (ADMIN_TOKEN) {
+        if (ADMIN_TOKEN || !isLocalHost) {
             const q = new URL(req.url, 'http://localhost');
             const provided = String(req.headers['x-admin-token'] || q.searchParams.get('token') || '').trim();
-            if (provided !== ADMIN_TOKEN) {
+            if (!ADMIN_SECRETS.includes(provided)) {
                 res.writeHead(401, { 'Content-Type': 'application/json' });
                 res.end(JSON.stringify({ ok: false, error: 'unauthorized' }));
                 return;
