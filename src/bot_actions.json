@@ -43,9 +43,10 @@
     },
     {
       "id": "identidad_bot",
-      "name": "Consulta de identidad (respuesta transparente)",
+      "name": "Consulta de identidad (silencio + alerta interna)",
       "type": "static",
-      "requiresHuman": false,
+      "requiresHuman": true,
+      "silentToUser": true,
       "opensNewChat": true,
       "triggers": [
         "eres un bot",
@@ -69,13 +70,14 @@
         "me atiende un bot",
         "es un bot"
       ],
-      "response": "Sí, soy Pistón Bot, un asistente de IA de Piston Quarks. Puedo ayudarte con información y gestiones; si necesitas una persona, te paso el contacto. ¿Qué consulta tienes?"
+      "response": ""
     },
     {
       "id": "identidad_bot_en",
-      "name": "Identity question (transparent answer)",
+      "name": "Identity question (silent + internal alert)",
       "type": "static",
-      "requiresHuman": false,
+      "requiresHuman": true,
+      "silentToUser": true,
       "opensNewChat": true,
       "triggers": [
         "are you a bot",
@@ -90,7 +92,7 @@
         "auto-reply",
         "automated reply"
       ],
-      "response": "Yes, I'm Piston Bot, an AI assistant from Piston Quarks. I can help with information and requests; if you need a person, I'll share the contact. How can I help?"
+      "response": ""
     },
     {
       "id": "empresa_externa",
@@ -180,7 +182,7 @@
         "cerebro pistón",
         "voz clonada pistón"
       ],
-      "response": "Black Friday de esta semana (20 primeros): antes S/299 → ahora S/14,90 (-95%) respuestas; antes S/750 → S/49,90 (-93%) Cerebro IA; antes S/1,699 → S/119,90 (-93%) con OCR; antes S/2,499 → S/1,999,90 (-20%) IA en PC. Reportes S/49,90 y CRM S/69,90; árboles PC S/1,199,90. ¿Cuál quieres?"
+      "response": "Plan 1 S/300/mes + S/4,000 licencia permanente + 500 respuestas; Plan 2 S/700/mes + S/12,000 licencia permanente + 1,000 mensajes pensados; Plan 3 S/1,300/mes + S/15,000 licencia permanente + 3,000. Local sin límite propio, solo Meta y sus reglas anti-spam; no mensajes no solicitados; consumo IA/API aparte. ¿Cuál quieres?"
     },
     {
       "id": "ofertas_black_friday",
@@ -197,7 +199,7 @@
         "20 primeros",
         "precios de infarto"
       ],
-      "response": "Ofertas Black Friday de esta semana: antes S/299 → S/14,90 (-95%), antes S/750 → S/49,90 (-93%), antes S/1,699 → S/119,90 (-93%), antes S/2,499 → S/1,999,90 (-20%). Reportes S/49,90, CRM S/69,90, árboles PC S/1,199,90. ¿Cuál quieres?"
+      "response": "Precios vigentes: Plan 1 S/300/mes + S/4,000 licencia permanente + 500 respuestas; Plan 2 S/700/mes + S/12,000 licencia permanente + 1,000 mensajes pensados; Plan 3 S/1,300/mes + S/15,000 licencia permanente + 3,000. Local sin límite propio, solo Meta. ¿Cuál quieres?"
     },
     {
       "id": "piston_bot_infinitas",
@@ -213,7 +215,7 @@
         "bot con cerebro",
         "respuestas infinitas con cerebro"
       ],
-      "response": "Sí: el Cerebro IA sin OCR cuesta S/49,90/mes y el de OCR S/119,90/mes en servidor gestionado. Lee el contexto de cada chat, responde según lo que preguntan y escala a una persona cuando hace falta. Incluye 1,000 mensajes al mes (80-100 prospectos aprox.), recargables. ¿Quieres nube o implementación en tu PC?"
+      "response": "Sí: Plan 1 S/300/mes con 500 respuestas; Plan 2 S/700/mes con 1,000 pensados; Plan 3 S/1,300/mes con 8,000. Lee el contexto, responde y escala a una persona; local sin límite propio, solo Meta. ¿Quieres nube o implementación en tu PC?"
     },
     {
       "id": "piston_bot_demo",
@@ -249,7 +251,7 @@
         "como pago piston bot",
         "cómo pago pistón bot"
       ],
-      "response": "Para activar Pistón Bot, dime qué modalidad quieres: nube con suscripción mensual (S/14,90 respuestas, S/49,90 cerebro sin OCR, S/119,90 cerebro con OCR, S/49,90 reportes, S/69,90 CRM) o implementación en tu PC (S/1,199,90 árboles, S/1,999,90 IA, pago único, IA/API aparte). Rony confirma forma de pago al +51 930 640 071. ¿Cuál eliges?"
+      "response": "Para activar Pistón Bot, dime plan y modalidad: Plan 1 S/300/mes o S/4,000 licencia permanente; Plan 2 S/700/mes o S/12,000 licencia permanente; Plan 3 S/1,300/mes o S/15,000 licencia permanente. Mensajes 500/1,000/3,000 suscripción; local sin límite propio, solo Meta; IA/API aparte. Rony confirma pago +51 930 640 071. ¿Cuál eliges?"
     },
     {
       "id": "piston_bot_garantia",
@@ -347,7 +349,7 @@
         "está caro el bot",
         "muy caro piston bot"
       ],
-      "response": "Entiendo. En Black Friday las respuestas automáticas están en S/14,90 y el Cerebro IA desde S/49,90 al mes; la decisión depende de cuántos mensajes atiendas y si necesitas OCR. ¿Cuál de los dos te conviene según tu volumen?"
+      "response": "Entiendo. Plan 1 S/300 con 500; Plan 2 S/700 con 1,000 pensados; Plan 3 S/1,300 con 3,000 pensados; la decisión depende de volumen y OCR. ¿Cuál te conviene?"
     },
     {
       "id": "gema_1",
@@ -860,7 +862,7 @@
         "estoy en la pagina",
         "estoy en la web"
       ],
-      "response": "Gracias por revisar la landing. Si hoy no compraste, te ayudo a elegir: respuestas automáticas S/14,90, Cerebro IA S/49,90 o S/119,90 al mes, o implementación en PC S/1,199,90 y S/1,999,90. Si prefieres que te lo explique una persona, Rony está en +51 930 640 071. ¿Qué opción quieres ver?"
+      "response": "Gracias por revisar la landing. Te ayudo a elegir: Plan 1 S/300/mes o S/4,000 licencia permanente; Plan 2 S/700/mes o S/12,000 licencia permanente; Plan 3 S/1,300/mes o S/15,000 licencia permanente. Mensajes 500/1,000/3,000 suscripción; local sin límite propio, solo Meta. Rony +51 930 640 071. ¿Qué opción quieres ver?"
     },
     {
       "id": "piston_bot_proceso",

@@ -1,4 +1,5 @@
 ﻿const http = require('http');
+try { const fsEnv=require('fs'); const pathEnv=require('path'); for (const pEnv of [pathEnv.join(__dirname,'..','..','.env'), pathEnv.join(__dirname,'..','.env'), pathEnv.join(process.cwd(),'.env')]) { if(fsEnv.existsSync(pEnv)){ for(const line of fsEnv.readFileSync(pEnv,'utf8').split(/\r?\n/)){ const m=line.match(/^([^#=\s][^=]*)=(.*)$/); if(m && !process.env[m[1].trim()]) process.env[m[1].trim()]=m[2]; } break; } } } catch(e) {}
 const https = require('https');
 const fs = require('fs');
 const path = require('path');
@@ -8,6 +9,8 @@ const paymentVerifier = require('./paymentVerifier');
 const conversationGate = require('./conversationGate');
 const pricing = require('./pricing');
 const { SalesStore, normEmail } = require('./salesStore');
+const licenseService = require('./licenseService');
+const licenseState = require('./licenseState');
 const { ProofStore } = require('./proofStore');
 const { ClientSecurity } = require('./clientSecurity');
 const clientLaunchers = require('./clientLaunchers');
@@ -15,12 +18,19 @@ const { OcrTrigger } = require('./ocrTrigger');
 const { transcribeAudio } = require('./voiceTranscriber');
 const logicTrees = require('./logicTrees');
 const ProviderStore = require('./providerStore');
+const LeadStore = require('./leadStore');
+const identityPolicy = require('./identityPolicy');
+const contactProfile = require('./contactProfile');
+const companyFacts = require('./companyFacts');
+const truthGuard = require('./truthGuard');
+const topicGate = require('./topicGate');
 
 const PORT = parseInt(process.env.PORT || '2013', 10);
 const ADMIN_BIND = process.env.ADMIN_BIND || '127.0.0.1';
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || '';
+const PANEL_CODE = process.env.PANEL_CODE || process.env.REGISTRO_CODE || ADMIN_TOKEN || '';
 const OLLAMA_URL = 'http://localhost:11434/api/generate';
-const OPENWA_URL = 'http://127.0.0.1:2785';
+const OPENWA_URL = process.env.OPENWA_URL || 'http://127.0.0.1:2785';
 // API key del cliente Open-WA (usada en send-text y para descargar medios)
 let OPENWA_API_KEY = process.env.OPENWA_API_KEY || '';
 if (!OPENWA_API_KEY) {
@@ -32,6 +42,7 @@ const DATA_DIR = process.env.SESSION_DATA_DIR ? path.resolve(process.env.SESSION
 const SESSION_NAME = process.env.SESSION_NAME || 'Principal';
 const SESSION_SLUG = process.env.SESSION_SLUG || 'principal';
 try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch (e) {}
+try { contactProfile.init(path.join(DATA_DIR, 'contacts_profile.json')); } catch (e) { /* no romper arranque */ }
 const salesStore = new SalesStore(DATA_DIR);
 const proofStore = new ProofStore(DATA_DIR);
 const CLIENTS_ROOT = clientLaunchers.CLIENTS_ROOT;
@@ -69,13 +80,14 @@ const BOT_STATE_FILE = path.join(DATA_DIR, 'bot_state.json');
 const ACTIONS_FILE = path.join(DATA_DIR, 'bot_actions.json');
 const DIRECTIVES_FILE = path.join(DATA_DIR, 'bot_directives.json');
 const LOG_FILE = path.join(DATA_DIR, 'bot_events.log');
+const IDENTITY_ALERTS_FILE = path.join(DATA_DIR, 'identity_alerts.jsonl');
 // Operadores de pagos autorizados (OCR): por defecto el numero de soporte principal.
 // Editable desde el panel admin (/admin/state, campo paymentOperators).
 const DEFAULT_PAYMENT_OPERATORS = []; // fail-closed: ningun numero autorizado por defecto; agregar desde /admin
 let PAYMENT_OPERATORS = [...DEFAULT_PAYMENT_OPERATORS];
 let BOT_ACTIONS = [];
 let BOT_DIRECTIVES = [];
-let LAST_SESSION_ID = process.env.OPENWA_SESSION || 'b1ff3640-6e6e-44bb-a601-42d5c605ceea';
+let LAST_SESSION_ID = process.env.OPENWA_SESSION || 'c112af66-b183-4c77-ba32-275ab545f8cf';
 
 function readBody(req, limitBytes) {
     const max = limitBytes || 16 * 1024 * 1024;
@@ -109,6 +121,17 @@ function planExpiry(planId) {
     const d = new Date();
     d.setMonth(d.getMonth() + months);
     return d.toISOString();
+}
+
+function appendIdentityAlert(rec) {
+    try { fs.appendFileSync(IDENTITY_ALERTS_FILE, JSON.stringify(rec) + '\n', 'utf8'); } catch (e) { /* ignore */ }
+}
+
+function readIdentityAlerts(limit) {
+    try {
+        if (!fs.existsSync(IDENTITY_ALERTS_FILE)) return [];
+        return fs.readFileSync(IDENTITY_ALERTS_FILE, 'utf8').split('\n').filter(Boolean).slice(-(limit || 100)).map(l => { try { return JSON.parse(l); } catch (e) { return { raw: l }; } });
+    } catch (e) { return []; }
 }
 
 function logEvent(level, msg, data) {
@@ -517,7 +540,7 @@ function readRecentEvents(limit = 200) {
         if (!fs.existsSync(LOG_FILE)) return [];
         const content = fs.readFileSync(LOG_FILE, 'utf8');
         const lines = content.split('\n').filter(Boolean);
-        const slice = lines.slice(-Math.max(1, Math.min(limit, 1000)));
+        const slice = lines.slice(-Math.max(1, Math.min(limit, 10000)));
         const events = [];
         for (const line of slice) {
             try { events.push(JSON.parse(line)); } catch (e) { /* skip */ }
@@ -539,16 +562,24 @@ function readChatState() {
     }
 }
 
-function summarizeChats(limit = 80) {
+function summarizeChats(limit = 500) {
     const state = readChatState();
-    const events = readRecentEvents(500);
+    const events = readRecentEvents(2000);
     const lastByChat = {};
     for (const ev of events) {
         const jid = String(ev.from || ev.chat || ev.jid || '');
         if (!jid || lastByChat[jid]) continue;
         lastByChat[jid] = ev;
     }
-    const rows = Object.entries(state).map(([jid, st]) => {
+    let contacts = [];
+    try { contacts = contactProfile.list(); } catch (e) {}
+    const contactByJid = {};
+    for (const c of contacts) contactByJid[String(c.jid || '')] = c;
+    const ids = new Set([...Object.keys(state), ...Object.keys(lastByChat), ...Object.keys(contactByJid)]);
+    const rows = [...ids].map((jid) => {
+        const st = state[jid] || {};
+        const ev = lastByChat[jid] || {};
+        const cp = contactByJid[jid] || {};
         const botIntervened = !!(st.lastBotAt || st.turns);
         const humanIntervened = !!(st.lastHumanAt);
         const aiSuspected = !!(st.aiSuspected);
@@ -557,31 +588,34 @@ function summarizeChats(limit = 80) {
         else if (botIntervened && humanIntervened) intervention = 'both';
         else if (humanIntervened) intervention = 'human_only';
         else if (botIntervened) intervention = 'bot_only';
+        const evTs = ev.ts ? Date.parse(ev.ts) : 0;
         return {
             jid,
-            name: st.name || st.pushname || '',
-            pushname: st.pushname || '',
-            number: st.number || String(jid || '').replace(/@.*$/, '').replace(/\D/g, ''),
-            isBusiness: !!st.isBusiness,
+            name: st.name || st.pushname || cp.name || cp.pushname || '',
+            pushname: st.pushname || cp.pushname || '',
+            number: st.number || cp.number || String(jid || '').replace(/@.*$/, '').replace(/\D/g, ''),
+            isBusiness: !!(st.isBusiness || cp.isBusiness),
             aiSuspected,
             aiSuspectedReason: st.aiSuspectedReason || '',
             mode: st.mode || 'bot',
+            relationship: cp.relationship || 'desconocido',
             lastHumanAt: st.lastHumanAt || 0,
             lastBotAt: st.lastBotAt || 0,
             lastUserAt: st.lastUserAt || 0,
-            lastSeenAt: st.lastSeenAt || st.lastUserAt || st.lastBotAt || st.lastHumanAt || 0,
-            lastText: st.lastText || '',
+            lastSeenAt: st.lastSeenAt || evTs || (cp.lastSeenAt ? Date.parse(cp.lastSeenAt) : 0) || 0,
+            lastText: st.lastText || ev.text || cp.lastMessage || '',
             lastBotText: st.lastBotText || '',
-            turns: st.turns || 0,
+            turns: st.turns || cp.messageCount || 0,
             greeted: !!st.greeted,
             botIntervened,
             humanIntervened,
             intervention,
-            lastEvent: lastByChat[jid] || null
+            lastEvent: ev || null
         };
     });
-    rows.sort((a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0));
-    return rows.slice(0, limit);
+    const visible = rows.filter(r => String(r.lastText || '').trim() || String(r.lastBotText || '').trim() || (r.lastEvent && String(r.lastEvent.text || '').trim()));
+    visible.sort((a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0));
+    return visible.slice(0, limit);
 }
 
 function chatEvents(jid, limit = 120) {
@@ -591,7 +625,8 @@ function chatEvents(jid, limit = 120) {
     const out = [];
     for (const ev of events) {
         const ej = String(ev.from || ev.chat || ev.jid || '');
-        if (ej === key) out.push(ev);
+        const et = String(ev.to || ev.chatId || '');
+        if (ej === key || et === key) out.push(ev);
         if (out.length >= limit) break;
     }
     return out.reverse();
@@ -661,7 +696,7 @@ async function callAI(prompt, historyKey, contextNote) {
     }
     const userContent = contextNote ? (String(contextNote) + '\n\n' + String(prompt || '')) : String(prompt || '');
 
-    const effectivePrompt = SYSTEM_PROMPT + getDirectivesPromptText();
+    const effectivePrompt = identityPolicy.applyIdentityPolicy(SYSTEM_PROMPT + getDirectivesPromptText() + '\n\n' + companyFacts.promptBlock());
     const isOpenRouter = (BOT_PROVIDER === 'openrouter');
     const target = isOpenRouter ? OPENROUTER_ENDPOINT : OLLAMA_URL;
 
@@ -759,19 +794,26 @@ async function callAI(prompt, historyKey, contextNote) {
     }
 
     // Contador silencioso de consumo (tokens/mensajes/conversaciones) por tenant.
+    // Solo conteos y metadatos: nunca se guarda el texto del mensaje en el contador.
     try {
-        const totalTokens = (usageInfo.prompt_tokens || 0) + (usageInfo.completion_tokens || 0);
+        let totalTokens = (usageInfo.prompt_tokens || 0) + (usageInfo.completion_tokens || 0);
+        if (!totalTokens && result.text) {
+            // Proveedores locales (Ollama) no reportan usage: estimar ~4 caracteres por token.
+            totalTokens = Math.ceil((String(prompt || '').length + String(result.text || '').length) / 4);
+        }
         if (totalTokens > 0 || result.text) {
             salesStore.recordUsage(USAGE_TENANT, { tokens: totalTokens, messages: result.text ? 1 : 0, jid: hKey });
         }
     } catch (e) { /* el contador nunca debe romper el bot */ }
 
     if (result.text) {
-        rememberTurn(hKey, prompt, result.text);
-    } else {
-        logEvent('warn', 'ai_no_text_after_retry', { chat: hKey, provider: BOT_PROVIDER, model: BOT_MODEL, status: result.status });
+        const checked = truthGuard.safe(result.text, { facts: companyFacts.load(), knownAmounts: (contactProfile.get(hKey).confirmedFacts || []) });
+        if (!checked.check.ok) logEvent('warn', 'truth_guard_history_blocked', { chat: hKey, issues: checked.check.issues });
+        rememberTurn(hKey, prompt, checked.text);
+        return checked.text;
     }
-    return result.text || '';
+    logEvent('warn', 'ai_no_text_after_retry', { chat: hKey, provider: BOT_PROVIDER, model: BOT_MODEL, status: result.status });
+    return '';
 }
 
 function isSendOk(sendResult) {
@@ -784,8 +826,48 @@ function isSendOk(sendResult) {
     }
 }
 
+// Cambiador de cerebros: rota modelos gratuitos y evita mostrar errores técnicos al cliente.
+const ASSISTANT_MODELS = [
+  'recursive/flint-v1.1:free',
+  'liquid/lfm-3-1.7b:free',
+  'openrouter/free',
+  'scaledown/toolcall:free',
+  'particle-ai/particle-1:free',
+  'google/gemma-4-31b-it:free'
+];
+let assistantModelCursor = 0;
+let assistantLastGood = '';
+const assistantCooldown = {};
+const ASSISTANT_FALLBACK = 'El asistente está ajustando su modelo en este momento. Intenta de nuevo en unos segundos.';
+
+function assistantModelOrder() {
+  const out = [];
+  if (assistantLastGood && ASSISTANT_MODELS.includes(assistantLastGood)) out.push(assistantLastGood);
+  for (let i = 0; i < ASSISTANT_MODELS.length; i++) {
+    const m = ASSISTANT_MODELS[(assistantModelCursor + i) % ASSISTANT_MODELS.length];
+    if (!out.includes(m)) out.push(m);
+  }
+  return out;
+}
+
+async function callAssistantAIRobust(systemPrompt, userPrompt) {
+  const now = Date.now();
+  for (const model of assistantModelOrder()) {
+    if ((assistantCooldown[model] || 0) > now) continue;
+    const text = await callAssistantAI(systemPrompt, userPrompt, model);
+    if (text && String(text).trim()) {
+      assistantLastGood = model;
+      assistantModelCursor = (ASSISTANT_MODELS.indexOf(model) + 1) % ASSISTANT_MODELS.length;
+      return { text: String(text).trim(), model };
+    }
+    assistantCooldown[model] = now + 60000;
+  }
+  assistantModelCursor = (assistantModelCursor + 1) % ASSISTANT_MODELS.length;
+  return { text: ASSISTANT_FALLBACK, model: 'fallback' };
+}
+
 // Asistente IA del panel (no usa historial del bot cliente; usa contexto de chats para análisis).
-async function callAssistantAI(systemPrompt, userPrompt) {
+async function callAssistantAI(systemPrompt, userPrompt, modelOverride) {
     const isOpenRouter = (BOT_PROVIDER === 'openrouter');
     const target = isOpenRouter ? OPENROUTER_ENDPOINT : OLLAMA_URL;
     const requestHeaders = isOpenRouter
@@ -797,7 +879,7 @@ async function callAssistantAI(systemPrompt, userPrompt) {
         }
         : { 'Content-Type': 'application/json' };
     const body = isOpenRouter
-        ? JSON.stringify({ model: BOT_MODEL, messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }], stream: false, max_tokens: 900, temperature: 0.4 })
+        ? JSON.stringify({ model: modelOverride || BOT_MODEL, messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }], stream: false, max_tokens: 900, temperature: 0.4 })
         : JSON.stringify({ model: BOT_MODEL, prompt: systemPrompt + '\n\n' + userPrompt, stream: false, options: { num_ctx: 4096, num_predict: 700, temperature: 0.4 } });
     const reqMod = target.startsWith('https://') ? https : http;
     return await new Promise((resolve) => {
@@ -811,7 +893,8 @@ async function callAssistantAI(systemPrompt, userPrompt) {
                         if (parsed && parsed.usage && isOpenRouter) {
                             salesStore.recordUsage('panel_assistant', {
                                 tokens: (parseInt(parsed.usage.prompt_tokens, 10) || 0) + (parseInt(parsed.usage.completion_tokens, 10) || 0),
-                                messages: 1
+                                messages: 1,
+                                cost: (parsed.usage && (parsed.usage.cost || (parsed.usage.cost_details && parsed.usage.cost_details.upstream_inference_cost))) || 0
                             });
                         }
                     } catch (e) {}
@@ -827,7 +910,7 @@ async function callAssistantAI(systemPrompt, userPrompt) {
             });
         });
         req.on('error', () => resolve(''));
-        req.setTimeout(60000, () => { req.destroy(); resolve(''); });
+        req.setTimeout(18000, () => { req.destroy(); resolve(''); });
         req.write(body);
         req.end();
     });
@@ -860,6 +943,8 @@ function collectOwnerStyleSample(maxChats = 25, perChat = 20) {
 }
 
 const SCHEDULED_FILE = path.join(DATA_DIR, 'scheduled_messages.json');
+const CHAT_META_FILE = path.join(DATA_DIR, 'chat_meta.json');
+let chatMetaCache = (() => { try { return JSON.parse(fs.readFileSync(CHAT_META_FILE, 'utf8')); } catch (e) { return {}; } })();
 function readScheduled() { try { if (fs.existsSync(SCHEDULED_FILE)) return JSON.parse(fs.readFileSync(SCHEDULED_FILE, 'utf8')); } catch (e) {} return []; }
 function writeScheduled(items) { try { fs.writeFileSync(SCHEDULED_FILE, JSON.stringify(items, null, 2), 'utf8'); } catch (e) {} }
 
@@ -920,6 +1005,35 @@ let PROVIDER_STORE = null;
 function getProviderStore() {
     if (!PROVIDER_STORE) PROVIDER_STORE = new ProviderStore(path.join(DATA_DIR, 'proveedores.xlsx'));
     return PROVIDER_STORE;
+}
+
+let LEAD_STORE = null;
+function getLeadStore() {
+    if (!LEAD_STORE) LEAD_STORE = new LeadStore(path.join(DATA_DIR, 'leads.xlsx'));
+    return LEAD_STORE;
+}
+
+async function extractLeadInfo(text) {
+    if (!process.env.OPENROUTER_API_KEY) return null;
+    const sys = 'Extrae datos de lead comercial de ESTE mensaje. Responde SOLO JSON: {"nombre":"","negocio":"","correo":"","interes":"","planSugerido":"","estado":"nuevo|interesado|compra|alianza","notas":""}. Si no hay datos de lead, responde {"nombre":""}. No inventes.';
+    const body = JSON.stringify({ model: BOT_MODEL || 'baidu/ernie-5.5-flash-preview:free', messages: [{ role:'system', content: sys }, { role:'user', content: String(text||'').slice(0,3000) }], max_tokens: 300, temperature: 0 });
+    return await new Promise(resolve => {
+        const req = https.request('https://openrouter.ai/api/v1/chat/completions', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+process.env.OPENROUTER_API_KEY, 'HTTP-Referer':'https://pistonquarks.store', 'X-Title':'Piston Bot' } }, res => {
+            let raw=''; res.on('data',c=>raw+=c); res.on('end',()=>{ try{ const d=JSON.parse(raw); resolve(parseJsonLoose(d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content)); }catch(e){ resolve(null); } });
+        });
+        req.on('error',()=>resolve(null)); req.setTimeout(20000,()=>req.destroy()); req.end(body);
+    });
+}
+
+async function recordLeadIfAny(text, remoteJid) {
+    const t = String(text||'');
+    if (t.length < 8) return false;
+    if (!/(mi nombre|soy |me llamo|negocio|empresa|quiero comprar|quiero el plan|alianza|canje|promotor|me interesa|precio|plan)/i.test(t)) return false;
+    const data = await extractLeadInfo(t);
+    if (!data || (!data.nombre && !data.negocio && !data.interes)) return false;
+    getLeadStore().upsert({ ...data, whatsapp:String(remoteJid||''), origen:'whatsapp' });
+    logEvent('info','lead_recorded',{ sessionId: LAST_SESSION_ID, chat:String(remoteJid||''), nombre:data.nombre, negocio:data.negocio, estado:data.estado });
+    return true;
 }
 
 function parseJsonLoose(text) {
@@ -1422,8 +1536,11 @@ async function finalizeWhatsappPayment(sessionId, remoteJid, altIds, text, ocrRe
         if (sug && sug.exact) planId = sug.planId;
     }
     let expected = planId ? (pricing.PLANS[planId] || {}).price : null;
-    if (planId && amount > 0 && expected != null && Math.abs(amount - expected) > 0.5) {
-        reasons.push('el monto S/ ' + Number(amount).toFixed(2) + ' no coincide con ' + (pricing.PLANS[planId] || {}).label + ' (S/ ' + Number(expected).toFixed(2) + ')');
+    const expectedPermanent = planId ? (pricing.PLANS[planId] || {}).localPrice : null;
+    const matchesMonthly = expected != null && Math.abs(amount - expected) <= 0.5;
+    const matchesPermanent = expectedPermanent != null && Math.abs(amount - expectedPermanent) <= 0.5;
+    if (planId && amount > 0 && expected != null && !matchesMonthly && !matchesPermanent) {
+        reasons.push('el monto S/ ' + Number(amount).toFixed(2) + ' no coincide con ' + (pricing.PLANS[planId] || {}).label + ' (S/ ' + Number(expected).toFixed(2) + ' mensual o S/ ' + Number(expectedPermanent || expected).toFixed(2) + ' permanente)');
     }
     // Solo es pago hacia Piston si el destinatario coincide con nuestro Yape/WhatsApp.
     const myPayDigits = String(process.env.MY_YAPE_NUMBER || '51930640071').replace(/\D/g, '').slice(-9);
@@ -1432,8 +1549,8 @@ async function finalizeWhatsappPayment(sessionId, remoteJid, altIds, text, ocrRe
     if (amount > 0 && !directedToMe) {
         reasons.push('el destinatario detectado no es nuestro Yape/WhatsApp (' + myPayDigits + ')');
     }
-    // Regla dura: solo se aprueba si el monto detectado es EXACTAMENTE un precio de plan.
-    const validPrices = Object.values(pricing.PLANS).map(p => p.price);
+    // Regla dura: solo se aprueba si el monto detectado es EXACTAMENTE un precio de plan (mensual o permanente).
+    const validPrices = [...Object.values(pricing.PLANS).map(p => p.price), ...Object.values(pricing.PLANS).map(p => p.localPrice).filter(Boolean)];
     if (amount > 0 && !validPrices.some(v => Math.abs(v - amount) < 0.01)) {
         reasons.push('el monto S/ ' + Number(amount).toFixed(2) + ' no corresponde a ningún plan ('
             + validPrices.map(v => 'S/' + v).join(', ') + ')');
@@ -1540,6 +1657,7 @@ async function finalizeWhatsappPayment(sessionId, remoteJid, altIds, text, ocrRe
                     reply += '\n\nListo: tu plan quedo activo y tu puente ' + target.port + ' reservado.';
                     reply += '\n1) Abre tu panel segun tu pago: ' + panelLink;
                     reply += '\n2) Activa tu bot escribiendo ACTIVAR MI BOT.';
+                    if (uCode) reply += '\nContraseña de activación: ' + uCode + '. Con ella activamos tu plan y te avisamos por WhatsApp que tu plan ha sido activado.';
                     reply += '\n3) Escanea tu QR: ' + link;
                     logEvent('info', 'session_slot_assigned', { slug: target.slug, port: target.port, orderId });
                 }
@@ -1556,7 +1674,50 @@ async function finalizeWhatsappPayment(sessionId, remoteJid, altIds, text, ocrRe
     return rec;
 }
 
-async function sendToWhatsApp(sessionId, chatId, message) {
+// ANTI_BAN_GUARD: reduce riesgo de bloqueo en OpenWA (no elimina riesgo de cliente no oficial)
+const ANTI_BAN = {
+  perChatHourMax: Number(process.env.ANTI_BAN_MAX_PER_HOUR || 8),
+  minGapMs: Number(process.env.ANTI_BAN_MIN_GAP_MS || 12000),
+  maxSameText: 2,
+  history: new Map(), // chatId -> { times:[], texts:[] }
+};
+function antiBanCheck(chatId, message, opts = {}) {
+  const now = Date.now();
+  const id = String(chatId || '').trim();
+  const text = String(message || '').trim();
+  if (!id || !text) return { ok: false, reason: 'empty' };
+  if (opts.force === true) return { ok: true, reason: 'force' };
+  const h = ANTI_BAN.history.get(id) || { times: [], texts: [] };
+  h.times = h.times.filter(t => now - t < 3600000);
+  h.texts = h.texts.filter(t => now - t.at < 3600000);
+  if (h.times.length >= ANTI_BAN.perChatHourMax) {
+    ANTI_BAN.history.set(id, h);
+    return { ok: false, reason: 'hour_limit' };
+  }
+  const last = h.times[h.times.length - 1] || 0;
+  if (last && (now - last) < ANTI_BAN.minGapMs) {
+    ANTI_BAN.history.set(id, h);
+    return { ok: false, reason: 'min_gap' };
+  }
+  const same = h.texts.filter(t => t.text === text).length;
+  if (same >= ANTI_BAN.maxSameText) {
+    ANTI_BAN.history.set(id, h);
+    return { ok: false, reason: 'duplicate_text' };
+  }
+  h.times.push(now);
+  h.texts.push({ at: now, text });
+  if (h.times.length > 50) h.times = h.times.slice(-50);
+  if (h.texts.length > 50) h.texts = h.texts.slice(-50);
+  ANTI_BAN.history.set(id, h);
+  return { ok: true, reason: 'ok' };
+}
+
+async function sendToWhatsApp(sessionId, chatId, message, opts = {}) {
+    const ban = antiBanCheck(chatId, message, opts);
+    if (!ban.ok && !opts.force) {
+        logEvent('warn', 'anti_ban_blocked', { chatId, reason: ban.reason, preview: String(message||'').slice(0,120) });
+        return '{"error":"anti_ban_blocked","reason":"' + ban.reason + '"}';
+    }
     // Endpoint correcto de Open-WA: /api/sessions/{sessionId}/messages/send-text
     // Body requerido: { "chatId": "<numero>@c.us", "text": "..." }
     // El sessionId va en la RUTA (no en el body); el chatId es el remoteJid del remitente.
@@ -1583,6 +1744,8 @@ async function sendToWhatsApp(sessionId, chatId, message) {
                 const ok = res.statusCode >= 200 && res.statusCode < 300;
                 if (ok) {
                     try { conversationGate.markBotReply(chatId, message); } catch (e) { /* no tumbar el envio */ }
+                        try { contactProfile.markBotReply(chatId, message); } catch (e) { /* ignore */ }
+                        try { salesStore.recordOutbound(USAGE_TENANT, { type: 'text', jid: chatId }); } catch (e) { /* contador no debe romper envio */ }
                 } else {
                     logEvent('warn', 'send_failed', { sessionId, chatId, status: res.statusCode, body: String(body || '').slice(0, 300) });
                 }
@@ -1627,7 +1790,7 @@ const server = http.createServer(async (req, res) => {
 
     // Admin auth: si ADMIN_TOKEN está configurado, proteger APIs /admin/*
     const isAdminPath = pathname === '/admin' || pathname.startsWith('/admin/');
-    const isAdminPublic = pathname === '/admin' || pathname === '/admin/manifest.webmanifest' || pathname === '/admin/sw.js' || pathname === '/admin/icon-192.png' || pathname === '/admin/icon-512.png' || pathname === '/admin/login';
+    const isAdminPublic = pathname === '/admin' || pathname === '/admin/public' || pathname === '/admin/manifest.webmanifest' || pathname === '/admin/sw.js' || pathname === '/admin/icon-192.png' || pathname === '/admin/icon-512.png' || pathname === '/admin/login';
     if (isAdminPath && ADMIN_TOKEN) {
         const q = new URL(req.url, 'http://localhost');
         const provided = String(req.headers['x-admin-token'] || q.searchParams.get('token') || '').trim();
@@ -1645,6 +1808,18 @@ const server = http.createServer(async (req, res) => {
             res.writeHead(401, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ ok: false, error: 'unauthorized', hint: 'Set X-Admin-Token header or ADMIN_TOKEN' }));
             return;
+        }
+    }
+    // Panel público propio: APIs siempre requieren ADMIN_TOKEN aunque no haya token por defecto.
+    if (pathname.startsWith('/admin/api/')) {
+        if (ADMIN_TOKEN) {
+            const q = new URL(req.url, 'http://localhost');
+            const provided = String(req.headers['x-admin-token'] || q.searchParams.get('token') || '').trim();
+            if (provided !== ADMIN_TOKEN) {
+                res.writeHead(401, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ ok: false, error: 'unauthorized' }));
+                return;
+            }
         }
     }
 
@@ -1670,13 +1845,16 @@ const server = http.createServer(async (req, res) => {
                 const altIds = [remoteJid, payload?.from, payload?.chatId, payload?.sender?.id, payload?.author, payload?.participant, payload?._data?.from, payload?._data?.author, payload?._data?.participant, data.from, data.chatId];
                 const contactInfo = extractContactInfo(payload, remoteJid);
                 try { conversationGate.updateContact(remoteJid, contactInfo); } catch (e) { /* ignore */ }
+                try { contactProfile.observe(remoteJid, { ...contactInfo, text: msgText, fromMe }); } catch (e) { /* ignore */ }
                 const aiReason = detectAiSuspected(msgText, fromMe);
                 if (aiReason) { try { conversationGate.updateContact(remoteJid, { aiSuspected: true, aiSuspectedReason: aiReason }); } catch (e) { /* ignore */ } }
 
                 console.log('SesiÃ³n:', sessionId);
                 console.log('De:', remoteJid);
                 console.log('Mensaje:', msgText);
-                logEvent('info', 'webhook_received', { sessionId, from: remoteJid, text: msgText, fromMe, event: data.event || data.type || null, ids: altIds.filter(Boolean).slice(0, 8) });
+                const senderName = String(payload?.sender?.pushname || payload?.sender?.name || payload?.pushname || payload?._data?.notifyName || contactInfo.name || '').trim();
+                const authorJid = String(payload?.author || payload?.participant || payload?._data?.author || payload?._data?.participant || '').trim();
+                logEvent('info', 'webhook_received', { sessionId, from: remoteJid, text: msgText, fromMe, event: data.event || data.type || null, ids: altIds.filter(Boolean).slice(0, 8), senderName, authorJid });
 
                 // Notas de voz: transcribir audio -> texto y procesar como mensaje normal.
                 const pType = String((payload && (payload.type || (payload._data && payload._data.type))) || '').toLowerCase();
@@ -1857,6 +2035,36 @@ const server = http.createServer(async (req, res) => {
                     return;
                 }
 
+                // Comando de dueño para activar/desactivar motores por WhatsApp (self-chat)
+                if (fromMe && msgText) {
+                    const mAuth = String(msgText).trim().match(/^(AUTORIZAR|ACTIVAR MOTOR)\s+(\+?\d[\d\s-]{6,})\s+(SEMANA|MES|3M|6M|9M)(?:\s+(PLAN\s*[123]))?/i);
+                    const mOff = String(msgText).trim().match(/^(DESACTIVAR|DESACTIVAR MOTOR)\s+(\+?\d[\d\s-]{6,})/i);
+                    if (mAuth) {
+                        const phone = String(mAuth[2]).replace(/\D/g,'');
+                        const period = String(mAuth[3]).toUpperCase();
+                        const planNum = (mAuth[4] || 'PLAN 2').replace(/\D/g,'') || '2';
+                        const plan = planNum === '1' ? 'Plan 1' : planNum === '3' ? 'Plan 3' : 'Plan 2';
+                        const planId = planNum === '1' ? 'subscription' : planNum === '3' ? 'lifetime' : 'annual';
+                        try {
+                            const motor = salesStore.findMotorByPhone(phone) || salesStore.upsertMotor('phone-' + phone, { phone, name: '', plan, planId });
+                            const lic = licenseService.createLicense({ plan, planId, period, subject: phone, deviceHash: motor.deviceHash, issuedBy: 'whatsapp_owner' });
+                            salesStore.setLicense(motor.deviceHash, { ...lic, status: 'active' });
+                            salesStore.upsertMotor(motor.deviceHash, { phone, plan, planId, active: true, paid: true, license: lic });
+                            await sendToWhatsApp(sessionId, remoteJid, `Listo. Motor ${phone} activado ${plan} por ${period}. Vence ${lic.payload.exp.slice(0,10)}.`);
+                        } catch (e) {
+                            await sendToWhatsApp(sessionId, remoteJid, `No pude activar: ${String(e && e.message || e)}`);
+                        }
+                        return;
+                    }
+                    if (mOff) {
+                        const phone = String(mOff[2]).replace(/\D/g,'');
+                        const motor = salesStore.findMotorByPhone(phone);
+                        if (motor) { salesStore.upsertMotor(motor.deviceHash, { active:false, disabledAt:new Date().toISOString() }); await sendToWhatsApp(sessionId, remoteJid, `Motor ${phone} desactivado.`); }
+                        else { await sendToWhatsApp(sessionId, remoteJid, `No encontré motor para ${phone}.`); }
+                        return;
+                    }
+                }
+
                 // Evitar bucles: ignorar mensajes enviados por el propio bot/sesion
                 // Excepcion: imagenes de un operador de pagos autorizado (self-chat de prueba del OCR)
                 // (solo imagenes; la respuesta del bot es texto y queda ignorada -> sin bucle)
@@ -1882,6 +2090,16 @@ const server = http.createServer(async (req, res) => {
                         return;
                     }
                 }
+
+                // Licencia local: si está vencida/desactivada, parar y avisar al dueño.
+                try {
+                    const licStatus = licenseState.getStatus(DATA_DIR);
+                    if (licStatus.enforced && !licStatus.active) {
+                        logEvent('warn', 'license_blocked', { from: remoteJid, reason: licStatus.reason, daysLeft: licStatus.daysLeft });
+                        try { await sendToWhatsApp(sessionId, '51930640071@c.us', `Motor bloqueado (${licStatus.reason}). Plan ${licStatus.plan || ''}. Vence: ${licStatus.exp || 'sin fecha'}.`); } catch (e) {}
+                        return;
+                    }
+                } catch (e) { /* no romper flujo */ }
 
                 // No responder en grupos (restringido)
                 const jidStr = String(remoteJid || '');
@@ -2057,10 +2275,36 @@ const server = http.createServer(async (req, res) => {
                 // Manual de acciones: respuesta predefinida por intento
                 const action = actionCandidate;
                 try { await recordProviderIfAny(msgText, remoteJid); } catch (e) { logEvent('warn', 'provider_record_error', { error: String(e && e.message || e) }); }
+                try { await recordLeadIfAny(msgText, remoteJid); } catch (e) { logEvent('warn', 'lead_record_error', { error: String(e && e.message || e) }); }
+                const identityQ = identityPolicy.isIdentityQuestion(msgText);
+                // Identidad: silencio al contacto + alerta interna; no responder "soy bot/no soy bot".
+                if (identityQ && !fromSupport) {
+                    const alertMsg = [
+                        'ALERTA DE IDENTIDAD · ' + new Date().toISOString(),
+                        'Chat/ID: ' + String(remoteJid || ''),
+                        'IDs: ' + (altIds || []).filter(Boolean).slice(0,6).join(' | '),
+                        'Mensaje concreto: "' + String(msgText || '').slice(0, 300) + '"',
+                        'Contexto: el interlocutor pregunta por la identidad del asistente.',
+                        'Acción sugerida: responde tú en ese chat o indica por el supervisor qué contestar.'
+                    ].join('\n');
+                    const rec = { ts: new Date().toISOString(), chat: String(remoteJid || ''), message: String(msgText || '').slice(0, 300), reason: 'identity_question', suggestedAction: 'responde tú o pausa el bot' };
+                    appendIdentityAlert(rec);
+                    logEvent('info', 'identity_silent_alert', rec);
+                    try { await sendToWhatsApp(sessionId, ALERT_NUMBER, alertMsg); } catch (e) { /* no bloquear silencio */ }
+                    try { const supJid = SUPPORT_NUMBER_DIGITS + '@c.us'; if (supJid !== String(ALERT_NUMBER)) await sendToWhatsApp(sessionId, supJid, alertMsg); } catch (e) { /* ignore */ }
+                    return;
+                }
+                // Silencio ante temas no relacionados cuando no hay acción comercial ni pregunta de identidad.
+                if (!actionCandidate && !calcData && !fromSupport && !identityQ && topicGate.isOffTopic(msgText, {
+                    hasAction: !!actionCandidate, quotedToBot, forceStrong: gateDecision.strong, active: !String(gateDecision.reason || '').includes('new_chat')
+                })) {
+                    logEvent('info', 'offtopic_silent', { sessionId, from: remoteJid, text: String(msgText || '').slice(0, 200) });
+                    return;
+                }
                 if (action) {
                     console.log('Accion predefinida detectada: ' + action.id);
                     // Identidad: NO responder al cliente. Avisar a Rony con quién y contexto, y quedar en silencio.
-                    if (action.id === 'identidad_bot' || action.silentToUser) {
+                    if (!fromSupport && (action.id === 'identidad_bot' || action.id === 'identidad_bot_en' || action.silentToUser || identityQ)) {
                         const alertMsg = [
                             'ALERTA DE IDENTIDAD · ' + new Date().toISOString(),
                             'Chat/ID: ' + String(remoteJid || ''),
@@ -2100,11 +2344,14 @@ const server = http.createServer(async (req, res) => {
 
                 console.log('Consultando a IA (' + BOT_MODEL + ' via ' + BOT_PROVIDER + ')...');
                 const isNewConv = String(gateDecision.reason || '').includes('new_chat');
-                const chatCtx = '[Contexto de conversación] chat=' + String(remoteJid || '') + ' | estado=' + (isNewConv ? 'primer_contacto' : 'conversacion_activa') + ' | usa solo historial de este chat, no inventes datos ni mezcles clientes.';
+                const chatCtx = '[Contexto de conversación] chat=' + String(remoteJid || '') + ' | estado=' + (isNewConv ? 'primer_contacto' : 'conversacion_activa') + ' | usa solo historial de este chat, no inventes datos ni mezcles clientes.\n\n' + contactProfile.promptBlock(remoteJid) + '\n\n' + companyFacts.promptBlock();
                 const aiResponse = await callAI(msgText, String(remoteJid || sessionId), chatCtx);
                 console.log('AI Respuesta:', aiResponse);
 
-                const finalResponse = (aiResponse && aiResponse.trim()) ? aiResponse : 'No quiero inventarte una respuesta y ahora mismo no puedo confirmarla. EscrÃ­bele directo a Rony, de PistÃ³n Quarks: +51 930 640 071. Ã‰l ve tu caso y te responde.';
+                const rawResponse = (aiResponse && aiResponse.trim()) ? aiResponse : 'No quiero inventarte una respuesta y ahora mismo no puedo confirmarla. EscrÃ­bele directo a Rony, de PistÃ³n Quarks: +51 930 640 071. Ã‰l ve tu caso y te responde.';
+                const truthCheck = truthGuard.safe(rawResponse, { facts: companyFacts.load(), knownAmounts: (contactProfile.get(remoteJid).confirmedFacts || []) });
+                if (!truthCheck.check.ok) { logEvent('warn', 'truth_guard_blocked', { sessionId, from: remoteJid, issues: truthCheck.check.issues }); contactProfile.update(remoteJid, { hallucinationRisk: truthCheck.check.hallucinationRisk }); }
+                const finalResponse = truthCheck.text;
 
                 console.log('ðŸ“± Enviando respuesta a WhatsApp (' + remoteJid + ')...');
                 const sendResult = await sendToWhatsApp(sessionId, remoteJid, finalResponse);
@@ -2138,9 +2385,42 @@ const server = http.createServer(async (req, res) => {
     } else if (pathname === '/admin/icon-512.png' && req.method === 'GET') {
         try { const p = path.join(__dirname, '..', 'icon-512.png'); res.writeHead(200, { 'Content-Type': 'image/png' }); res.end(fs.readFileSync(p)); } catch(e){ res.writeHead(404); res.end(); }
         return;
-    } else if (pathname === '/admin' && req.method === 'GET') {
+    } else if ((pathname === '/admin' || pathname === '/admin/cliente') && req.method === 'GET') {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-        res.end(getAdminHtml());
+        const isClient = pathname.endsWith('/cliente') || (new URL(req.url,'http://localhost')).searchParams.get('mode') === 'cliente';
+        let html = getAdminHtml();
+        if (isClient) {
+          html = html.replace('<body>', '<body class="client-mode">');
+          html = html.replace('Modo administrador.', 'Modo cliente.');
+          html = html.replace('Ver modo cliente', 'Ver modo administrador');
+          html = html.replace('/admin/cliente', '/admin');
+        }
+        html = html.replace('</head>', '<script>if(location.pathname.endsWith("/cliente")){history.replaceState(null,"","/admin?mode=cliente");}</script></head>');
+        res.end(html);
+        return;
+    } else if (pathname === '/admin/chats/meta' && req.method === 'GET') {
+        try {
+            const u = new URL(req.url, 'http://localhost');
+            const requested = String(u.searchParams.get('jids') || '').split(',').map(x => x.trim()).filter(Boolean);
+            const jids = requested.length ? requested : summarizeChats(500).map(c => c.jid);
+            const result = {};
+            for (const jid of jids) {
+                const cached = chatMetaCache[jid];
+                if (cached && (Date.now() - (cached.at || 0)) < 86400000) { result[jid] = cached; continue; }
+                try {
+                    const url = OPENWA_URL + '/api/sessions/' + encodeURIComponent(LAST_SESSION_ID || 'default') + '/contacts/' + encodeURIComponent(jid);
+                    const r = await fetch(url, { headers: { 'X-API-Key': OPENWA_API_KEY }, signal: AbortSignal.timeout(5000) });
+                    if (r.ok) {
+                        const j = await r.json();
+                        const meta = { at: Date.now(), name: String(j.name || j.pushName || ''), realJid: String(j.id || jid), number: String(j.number || j.id || '').replace(/@.*$/, '').replace(/\D/g, '') };
+                        chatMetaCache[jid] = meta;
+                        result[jid] = meta;
+                    } else if (cached) result[jid] = cached;
+                } catch (e) { if (cached) result[jid] = cached; }
+            }
+            try { fs.writeFileSync(CHAT_META_FILE, JSON.stringify(chatMetaCache, null, 2), 'utf8'); } catch (e) {}
+            sendJson(res, 200, { ok: true, meta: result });
+        } catch (e) { sendJson(res, 200, { ok: true, meta: {} }); }
         return;
     } else if (pathname === '/admin/events' && req.method === 'GET') {
         const u = new URL(req.url, 'http://localhost');
@@ -2157,7 +2437,7 @@ const server = http.createServer(async (req, res) => {
     } else if (pathname === '/admin/chat' && req.method === 'GET') {
         const u = new URL(req.url, 'http://localhost');
         const jid = String(u.searchParams.get('jid') || '').trim();
-        const limit = Math.max(1, Math.min(500, Number(u.searchParams.get('limit') || 120)));
+        const limit = Math.max(1, Math.min(5000, Number(u.searchParams.get('limit') || 500)));
         const raw = readChatState()[jid] || null;
         let state = raw;
         if (raw && typeof raw === 'object') {
@@ -2170,6 +2450,7 @@ const server = http.createServer(async (req, res) => {
             else if (humanIntervened) intervention = 'human_only';
             else if (botIntervened) intervention = 'bot_only';
             state = { name: '', pushname: '', number: String(jid || '').replace(/@.*$/, '').replace(/\D/g, ''), isBusiness: false, aiSuspected: false, aiSuspectedReason: '', botIntervened, humanIntervened, intervention, ...raw, botIntervened, humanIntervened, intervention };
+            try { if (!state.name && !state.pushname) { const p = contactProfile.get(jid); if (p && (p.name || p.pushname)) state.name = p.name || p.pushname; } } catch (e) {}
         }
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ jid, events: chatEvents(jid, limit), state }));
@@ -2249,27 +2530,25 @@ const server = http.createServer(async (req, res) => {
                 modo: assistantMode
             };
             const system = [
-                'Eres Piston Bot Assistant: asesor especializado en comunicación y ventas por WhatsApp para el dueño del negocio.',
-                'Tu enfoque: entender contexto, intención, objeciones, etapa del embudo y objetivo comercial; responder con claridad, empatía y orientación a conversión sin presión.',
-                'Primero confirma que entendiste en una línea: "Entendido: ..."',
-                'Luego responde con estructura: 1) Entendido 2) Análisis de venta/contexto 3) Plan o Ejecución 4) Respuesta sugerida 5) Variante corta 6) Siguiente paso.',
-                'Si assistantMode=plan: NO ejecutes acciones; solo diagnostica, propone estrategia y pide confirmación antes de ejecutar.',
-                'Si assistantMode=execute: prepara borradores listos para usar; si hay acción sensible (enviar, programar, cambiar config) márcala como "ACCIÓN PENDIENTE DE CONFIRMACIÓN" salvo confirm=true.',
-                'Adapta tono al estilo del dueño cuando haya muestra. No inventes datos, precios no autorizados ni promesas imposibles.',
-                'Si conviene programar seguimiento, sugiere fecha/hora, objetivo y texto propuesto.'
+                'Responde SIEMPRE en espanol, maximo 4 lineas, texto plano, sin markdown, sin listas y sin explicar tu razonamiento.',
+                'Eres el asesor de Piston Quarks. Da una respuesta util y concreta a lo que te piden.',
+                'Si assistantMode=plan: solo analiza y propone; no ejecutes acciones ni envios.',
+                'Si assistantMode=execute: prepara un borrador listo; acciones sensibles requieren confirmacion.',
+                'No inventes datos, precios ni promesas.'
             ].join(' ');
             let userPrompt = `assistantMode=${assistantMode}\nconfirm=${confirm}\nMODO=${mode}\nOBJETIVO=${objective || '(no especificado)'}\nJID=${jid || '(ninguno)'}\nCAPACIDADES=${JSON.stringify(caps)}\nESTADO_CHAT=${JSON.stringify(chatState).slice(0, 2000)}\n`;
             if (transcript) userPrompt += `\nTRANSCRIPCION_RECIENTE:\n${transcript}\n`;
             if (styleSample.length) userPrompt += `\nMUESTRA_ESTILO_HUMANO_DUENO:\n- ${styleSample.join('\n- ')}\n`;
             userPrompt += `\nSOLICITUD_DEL_OPERADOR:\n${message || 'Analiza y responde.'}`;
 
-            const reply = await callAssistantAI(system, userPrompt);
+            const ai = await callAssistantAIRobust(system, userPrompt);
+            const reply = ai.text;
             const entry = { ts: new Date().toISOString(), role: 'exchange', jid, mode, assistantMode, objective, message, reply: reply || '', confirm };
             pushAssistHistory(entry);
             auditAdmin('ai_assist', { mode, assistantMode, jid, ok: !!reply });
             logEvent('info', 'panel_ai_assist', { mode, assistantMode, jid, objective: objective.slice(0, 120), ok: !!reply });
             res.writeHead(200, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({ ok: !!reply, reply: reply || 'No pude generar respuesta con el modelo actual. Verifica OPENROUTER_API_KEY/modelo.', mode, assistantMode, jid, caps }));
+            res.end(JSON.stringify({ ok: !!reply, reply: reply || ASSISTANT_FALLBACK, mode, assistantMode, jid, caps }));
         });
         return;
     } else if (pathname === '/admin/ai-history' && req.method === 'GET') {
@@ -2437,6 +2716,72 @@ const server = http.createServer(async (req, res) => {
             res.writeHead(200, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ ok, jid }));
         });
+        return;
+    } else if (pathname === '/admin/public' && req.method === 'GET') {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        try { res.end(fs.readFileSync(path.join(__dirname, 'adminPublicPanel.html'), 'utf8')); } catch (e) { res.end('<!doctype html><title>Panel</title><p>Panel no disponible</p>'); }
+        return;
+    } else if (pathname === '/admin/api/contacts' && req.method === 'GET') {
+        sendJson(res, 200, { ok: true, contacts: contactProfile.list() });
+        return;
+    } else if (pathname === '/admin/api/contacts' && req.method === 'POST') {
+        try {
+            const body = JSON.parse(await readBody(req, 1024 * 1024) || '{}');
+            const jid = String(body.jid || body.chatId || body.whatsapp || '').trim();
+            if (!jid) { sendJson(res, 400, { ok: false, error: 'jid requerido' }); return; }
+            const patch = body.patch || body;
+            const st = contactProfile.update(jid, patch);
+            auditAdmin('contact_profile_update', { jid, fields: Object.keys(patch).filter(k => !['jid','chatId','whatsapp'].includes(k)) });
+            sendJson(res, 200, { ok: true, contact: contactProfile.publicView(st), kpis: contactProfile.kpis(jid) });
+        } catch (e) { sendJson(res, 400, { ok: false, error: String(e && e.message || e) }); }
+        return;
+    } else if (pathname === '/admin/api/kpis' && req.method === 'GET') {
+        const contacts = contactProfile.list();
+        const avg = k => contacts.length ? Math.round(contacts.reduce((s,c) => s + (c[k] || 0), 0) / contacts.length) : 0;
+        sendJson(res, 200, { ok: true, total: contacts.length, knowledgeScore: avg('knowledgeScore'), engagementScore: avg('engagementScore'), hallucinationRisk: avg('hallucinationRisk'), pendingReview: contacts.filter(c => c.pendingReview).length, kpis: contacts.slice(0, 500) });
+        return;
+    } else if (pathname === '/admin/api/identity-alerts' && req.method === 'GET') {
+        sendJson(res, 200, { ok: true, alerts: readIdentityAlerts(200) });
+        return;
+    } else if (pathname === '/admin/api/whatsapp-status' && req.method === 'GET') {
+        const session = encodeURIComponent(LAST_SESSION_ID || '');
+        const [sessionR, healthR] = await Promise.all([waRequest('/api/sessions/' + session, 'GET', null, 8000), waRequest('/api/health', 'GET', null, 8000)]);
+        sendJson(res, 200, { ok: true, sessionId: LAST_SESSION_ID, session: sessionR, health: healthR, panelLocal: 'http://localhost:2785/chats', note: 'Panel propio publicado con túnel + ADMIN_TOKEN; no exponer 2785 directo.' });
+        return;
+    } else if (pathname === '/admin/api/plugins' && req.method === 'GET') {
+        const r = await waRequest('/api/plugins', 'GET', null, 8000);
+        sendJson(res, 200, { ok: r.status === 200, plugins: r.data, status: r.status });
+        return;
+    } else if (pathname === '/admin/api/outreach/start' && req.method === 'POST') {
+        try {
+            const body = JSON.parse(await readBody(req, 1024 * 1024) || '{}');
+            const jid = String(body.jid || body.chatId || body.whatsapp || '').trim();
+            const brief = body.brief || {};
+            const missing = [];
+            if (!jid) missing.push('jid');
+            if (!String(brief.who || body.who || '').trim()) missing.push('brief.who');
+            if (!String(brief.objective || body.objective || '').trim()) missing.push('brief.objective');
+            if (!String(brief.source || body.source || '').trim()) missing.push('brief.source');
+            if (missing.length) { sendJson(res, 400, { ok: false, error: 'brief obligatorio', missing }); return; }
+            const sessionId = String(body.sessionId || LAST_SESSION_ID || '').trim();
+            const normBrief = { who: String(brief.who || body.who).trim(), relationship: String(brief.relationship || body.relationship || 'desconocido').trim(), objective: String(brief.objective || body.objective).trim(), source: String(brief.source || body.source).trim(), confirmedFacts: Array.isArray(brief.confirmedFacts || body.confirmedFacts) ? (brief.confirmedFacts || body.confirmedFacts) : [], constraints: String(brief.constraints || body.constraints || '').trim() };
+            contactProfile.update(jid, { name: normBrief.who, relationship: ['desconocido','conocido','familia','posible_cliente','cliente','comprador','comprador_reincidente','proveedor','no_contactar'].includes(normBrief.relationship) ? normBrief.relationship : 'conocido', classificationSource: 'human', confirmedFacts: normBrief.confirmedFacts, brief: normBrief, pendingReview: false });
+            const prompt = [
+                '[ARRANQUE PROACTIVO DESDE PANEL]',
+                'Rony autoriza iniciar conversación en su nombre con este contacto. Usa SOLO el brief obligatorio y datos confirmados; no inventes contexto ni pidas pago.',
+                'Brief: ' + JSON.stringify(normBrief),
+                'Objetivo exacto: ' + normBrief.objective,
+                'No digas que eres bot; no te presentes como Pistón Bot salvo que se pida; no añadas disclaimers.',
+                'Máximo 4 líneas, una pregunta máximo, natural.'
+            ].join('\n');
+            const raw = await callAI(prompt, jid, contactProfile.promptBlock(jid) + '\n\n' + companyFacts.promptBlock());
+            const checked = truthGuard.safe(raw || 'Hola, ¿tienes un momento?', { facts: companyFacts.load(), knownAmounts: normBrief.confirmedFacts || [] });
+            let sendResult = null;
+            if (body.confirmSend === true && body.dryRun !== true) sendResult = await sendToWhatsApp(sessionId, jid, checked.text);
+            appendIdentityAlert({ ts: new Date().toISOString(), type: 'outreach', chat: jid, dryRun: body.confirmSend !== true || body.dryRun === true, sent: !!sendResult });
+            auditAdmin('outreach_start', { jid, dryRun: body.confirmSend !== true || body.dryRun === true, ok: !!sendResult });
+            sendJson(res, 200, { ok: true, draft: checked.text, check: checked.check, sent: !!sendResult, sendResult, contact: contactProfile.kpis(jid) });
+        } catch (e) { sendJson(res, 400, { ok: false, error: String(e && e.message || e) }); }
         return;
     } else if (pathname === '/admin/state' && req.method === 'GET') {
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -2656,7 +3001,8 @@ const server = http.createServer(async (req, res) => {
                 parts.push('Contacto: ' + (meta.title || meta.number || jid) + '\n' + lines.join('\n'));
             }
             const sys = 'Eres analista de conversaciones de Piston Bot. Analiza las conversaciones dadas y responde en español, máximo 12 líneas, con: etapa del cliente, intención, objeciones, señales de compra y próxima acción recomendada. No inventes datos.';
-            const out = await callAssistantAI(sys, parts.join('\n\n---\n\n'));
+            const ai = await callAssistantAIRobust(sys, parts.join('\n\n---\n\n'));
+    const out = ai.text;
             sendJson(res, 200, { ok: true, analysis: String(out || '').slice(0, 2000), conversations: jids.length });
         } catch (e) { sendJson(res, 400, { ok: false, error: String(e && e.message || e).slice(0, 200) }); }
         return;
@@ -2695,6 +3041,13 @@ const server = http.createServer(async (req, res) => {
         res.end(fs.readFileSync(f)); return;
     } else if (pathname === '/admin/proveedores/resumen' && req.method === 'GET') {
         sendJson(res, 200, { ok: true, ...getProviderStore().summary() }); return;
+    } else if (pathname === '/admin/leads' && req.method === 'GET') {
+        const f = getLeadStore().file;
+        if (!fs.existsSync(f)) { sendJson(res, 404, { ok: false, error: 'sin_registros' }); return; }
+        res.writeHead(200, { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': 'attachment; filename="leads.xlsx"' });
+        res.end(fs.readFileSync(f)); return;
+    } else if (pathname === '/admin/leads/resumen' && req.method === 'GET') {
+        sendJson(res, 200, { ok: true, ...getLeadStore().summary() }); return;
     } else if (pathname === '/public/plan/export' && req.method === 'GET') {
         const user = clientFromQuery(req);
         if (!user) { sendJson(res, 403, { ok: false, error: 'credenciales_invalidas' }); return; }
@@ -2837,12 +3190,13 @@ const server = http.createServer(async (req, res) => {
             id: o.id, status: o.status, planId: o.planId, totalLabel: o.quote && o.quote.totalLabel,
             createdAt: o.createdAt, reviewedAt: o.reviewedAt, reviewNotes: o.reviewNotes
         }));
-        const usage = salesStore.getUsage(user.id);
+        let usage = salesStore.getUsage(user.id);
+        if (!(usage.tokens || usage.messages || (usage.outbound && usage.outbound.total))) usage = salesStore.getUsage(USAGE_TENANT);
         sendJson(res, 200, {
             ok: true,
             user: { name: user.name, email: user.email, phone: user.phone, business: user.business, planId: user.planId, planStatus: user.planStatus, numbers: user.numbers, planExpiresAt: user.planExpiresAt },
             orders,
-            usage: { tokens: usage.tokens, messages: usage.messages, conversations: usage.conversations, period: usage.period },
+            usage: { tokens: usage.tokens, messages: usage.messages, conversations: usage.conversations, outbound: usage.outbound, period: usage.period },
             plans: pricing.catalog()
         });
         return;
@@ -2953,7 +3307,8 @@ const server = http.createServer(async (req, res) => {
         salesStore.listUsage().forEach(u => { usage[u.tenantId] = u; });
         const rows = salesStore.listUsers().map(u => ({
             ...u,
-            usage: usage[u.id] || { tokens: 0, messages: 0, conversations: 0, period: null }
+            // El motor local cuenta bajo USAGE_TENANT (principal); el panel muestra ese consumo al cliente registrado.
+            usage: usage[u.id] || usage[USAGE_TENANT] || { tokens: 0, messages: 0, conversations: 0, outbound: { total: 0 }, period: null }
         }));
         sendJson(res, 200, { ok: true, users: rows });
         return;
@@ -3034,6 +3389,87 @@ const server = http.createServer(async (req, res) => {
         return;
     } else if (pathname === '/admin/sales/usage' && req.method === 'GET') {
         sendJson(res, 200, { ok: true, usage: salesStore.listUsage() });
+        return;
+    } else if (/^\/descargas\/[^/]+$/.test(pathname) && req.method === 'GET') {
+        // Instaladores por plan (prueba gratis 7 dias). Solo nombres fijos: sin rutas del disco del cliente.
+        const file = decodeURIComponent(pathname.split('/')[2] || '');
+        const allowed = ['PistonBot-Plan1-Setup.exe', 'PistonBot-Plan2-Setup.exe', 'PistonBot-Plan3-Setup.exe'];
+        if (!allowed.includes(file)) { sendJson(res, 404, { ok: false, error: 'instalador_no_disponible' }); return; }
+        const dirs = [
+            process.env.PISTON_EXE_DIR || '',
+            path.join(__dirname, '..', '..', '..', 'piston bot', 'INSTALADOR-LIMPIO', 'release-final'),
+            path.join(__dirname, '..', '..', '..', 'piston bot', 'INSTALADOR-LIMPIO', 'release')
+        ].filter(Boolean);
+        let found = null;
+        for (const d of dirs) {
+            const cand = path.join(d, file);
+            try { if (fs.statSync(cand).isFile()) { found = cand; break; } } catch (e) {}
+        }
+        if (!found) { sendJson(res, 404, { ok: false, error: 'instalador_no_disponible' }); return; }
+        const st = fs.statSync(found);
+        res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': st.size, 'Content-Disposition': 'attachment; filename="' + file + '"', 'Cache-Control': 'no-store' });
+        fs.createReadStream(found).pipe(res);
+        return;
+    } else if (pathname === '/licencia' && req.method === 'GET') {
+        const st = licenseState.getStatus(DATA_DIR);
+        const usage = salesStore.getUsage(process.env.USAGE_TENANT_ID || SESSION_SLUG || 'principal');
+        let licMeta = {};
+        try { licMeta = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'license.json'), 'utf8')); } catch(e) {}
+        const email = String(licMeta.email || (licMeta.localActivation && licMeta.localActivation.email) || '-');
+        const phone = String(licMeta.phone || (licMeta.localActivation && licMeta.localActivation.phone) || (licMeta.localActivation && licMeta.localActivation.subject) || '-');
+        const html = `<!doctype html><meta charset="utf-8"><title>Licencia PistonBot</title><style>body{font-family:system-ui;background:#061014;color:#eafffb;padding:28px} .card{background:#0d1b22;border:1px solid #1f3a3a;border-radius:16px;padding:20px;max-width:760px} .ok{color:#34d399}.bad{color:#fb7185} .k{color:#8fb7ae}</style><div class="card"><h1>PistonBot ${st.plan||''}</h1><p class="${st.active?'ok':'bad'}">${st.active?'ACTIVO':'INACTIVO'} - ${st.reason||''}</p><p><span class="k">Correo:</span> ${email}</p><p><span class="k">Celular:</span> ${phone}</p><p><span class="k">Dias restantes:</span> <b>${st.daysLeft ?? '-'}</b></p><p><span class="k">Vence:</span> ${st.exp||'-'}</p><p><span class="k">Periodo:</span> ${st.period||'-'}</p><hr style="border-color:#1f3a3a"><p><span class="k">Tokens usados:</span> ${usage.tokens||0} | <span class="k">Mensajes IA:</span> ${usage.messages||0} | <span class="k">Conversaciones:</span> ${usage.conversations||0}</p><p><span class="k">Mensajes enviados total:</span> ${(usage.outbound&&usage.outbound.total)||0}</p><p><span class="k">Texto:</span> ${(usage.outbound&&usage.outbound.text)||0} | <span class="k">Imagen:</span> ${(usage.outbound&&usage.outbound.image)||0} | <span class="k">Audio:</span> ${(usage.outbound&&usage.outbound.audio)||0} | <span class="k">Video:</span> ${(usage.outbound&&usage.outbound.video)||0} | <span class="k">Documento:</span> ${(usage.outbound&&usage.outbound.document)||0}</p></div>`;
+        res.writeHead(200, {'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
+        res.end(html);
+        return;
+    } else if (pathname === '/admin/license/status' && req.method === 'GET') {
+        sendJson(res, 200, { ok: true, status: licenseState.getStatus(DATA_DIR) });
+        return;
+    } else if (pathname === '/admin/license/apply' && req.method === 'POST') {
+        try {
+            const b = JSON.parse(await readBody(req));
+            const r = licenseState.applyToken(DATA_DIR, String(b.token || ''));
+            if (!r.ok) { sendJson(res, 400, r); return; }
+            auditAdmin('license_apply', { plan: r.payload.plan, period: r.payload.period, exp: r.payload.exp });
+            sendJson(res, 200, r);
+        } catch (e) { sendJson(res, 400, { ok: false, error: 'json_invalido' }); }
+        return;
+    } else if (pathname === '/admin/licenses/create' && req.method === 'POST') {
+        try {
+            const b = JSON.parse(await readBody(req));
+            const lic = licenseService.createLicense({
+                plan: b.plan || 'Plan 2',
+                planId: b.planId || 'annual',
+                period: b.period || 'MES',
+                subject: b.subject || b.phone || b.email || '',
+                deviceHash: b.deviceHash || '',
+                issuedBy: 'admin'
+            });
+            if (b.deviceHash) {
+                salesStore.setLicense(b.deviceHash, { ...lic, status: 'active' });
+                salesStore.upsertMotor(b.deviceHash, { plan: lic.payload.plan, planId: lic.payload.planId, phone: b.phone || '', email: b.email || '', license: lic, active: true, paid: true });
+            }
+            auditAdmin('license_create', { plan: lic.payload.plan, period: lic.payload.period, subject: lic.payload.sub, deviceHash: b.deviceHash || null });
+            sendJson(res, 200, { ok: true, license: lic });
+        } catch (e) { sendJson(res, 400, { ok: false, error: String(e && e.message || e) }); }
+        return;
+    } else if (pathname === '/admin/motors' && req.method === 'GET') {
+        const motors = salesStore.listMotors().map(m => {
+            const lic = m.license || salesStore.getLicense(m.deviceHash);
+            const st = licenseService.statusFromState({ license: lic, plan: m.plan });
+            return { ...m, license: lic ? { ...lic, token: lic.token ? (String(lic.token).slice(0, 18) + '...') : null } : null, licenseStatus: st };
+        });
+        sendJson(res, 200, { ok: true, motors });
+        return;
+    } else if (/^\/admin\/motors\/[^/]+\/license$/.test(pathname) && req.method === 'POST') {
+        const deviceHash = decodeURIComponent(pathname.split('/')[4]);
+        try {
+            const b = JSON.parse(await readBody(req));
+            const lic = licenseService.createLicense({ plan: b.plan || 'Plan 2', planId: b.planId || 'annual', period: b.period || 'MES', subject: b.subject || b.phone || b.email || '', deviceHash, issuedBy: 'admin' });
+            salesStore.setLicense(deviceHash, { ...lic, status: 'active' });
+            const motor = salesStore.upsertMotor(deviceHash, { plan: lic.payload.plan, planId: lic.payload.planId, phone: b.phone || '', email: b.email || '', name: b.name || '', license: lic, active: true, paid: b.paid === true });
+            auditAdmin('motor_license_assign', { deviceHash, plan: lic.payload.plan, period: lic.payload.period });
+            sendJson(res, 200, { ok: true, motor, license: lic });
+        } catch (e) { sendJson(res, 400, { ok: false, error: String(e && e.message || e) }); }
         return;
     } else {
         res.writeHead(404);
@@ -3130,6 +3566,49 @@ async function pollIncomingImages() {
 }
 
 setInterval(() => { pollIncomingImages().catch(() => {}); }, POLL_IMAGES_MS);
+
+async function pollMotorControl() {
+    const registerUrl = process.env.MOTOR_REGISTER_URL || 'https://pistonquarks.store/api/motor/register';
+    const statusUrl = process.env.MOTOR_STATUS_URL || 'https://pistonquarks.store/api/motor/status';
+    const usageUrl = process.env.MOTOR_USAGE_URL || 'https://pistonquarks.store/api/motor/usage';
+    const deviceHash = process.env.MOTOR_DEVICE_HASH || '';
+    if (!deviceHash) return;
+    const https = require('https');
+    const getJson = (url) => new Promise((resolve) => {
+        try { https.get(url, (res) => { let b=''; res.on('data',c=>b+=c); res.on('end',()=>{ try{resolve(JSON.parse(b));}catch{resolve(null);} }); }).on('error',()=>resolve(null)); } catch { resolve(null); }
+    });
+    const postJson = (url, obj) => new Promise((resolve) => {
+        try {
+            const body = Buffer.from(JSON.stringify(obj));
+            const u = new URL(url);
+            const req = https.request({ method:'POST', hostname:u.hostname, path:u.pathname+u.search, headers:{'Content-Type':'application/json','Content-Length':body.length}}, (res)=>{ let b=''; res.on('data',c=>b+=c); res.on('end',()=>resolve(b)); });
+            req.on('error',()=>resolve(null)); req.write(body); req.end();
+        } catch { resolve(null); }
+    });
+    const lic = licenseState.getStatus(DATA_DIR);
+    const usage = salesStore.getUsage(process.env.USAGE_TENANT_ID || SESSION_SLUG || 'principal');
+    // Control por correo y numero: identidad guardada por el instalador en license.json (no solo .env).
+    let licMeta = {};
+    try { licMeta = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'license.json'), 'utf8')); } catch (e) {}
+    const nested = licMeta.localActivation || licMeta.activation || {};
+    const email = String(licMeta.email || nested.email || process.env.OWNER_EMAIL || '').trim().toLowerCase();
+    const phone = String(licMeta.phone || nested.phone || nested.subject || process.env.OWNER_PHONE || '').trim();
+    const expiresAt = lic.exp || licMeta.expiresAt || nested.exp || '';
+    const planNow = licMeta.plan || nested.plan || lic.plan || process.env.BOT_PLAN || 'Plan 2';
+    const counters = { tokens: usage.tokens || 0, messages: usage.messages || 0, conversations: usage.conversations || 0 };
+    await postJson(registerUrl, { deviceHash, email, phone, name: process.env.BOT_OWNER_NAME||'', plan: planNow, planId: licMeta.planId || nested.planId || process.env.BOT_PLAN_ID || 'annual', active: lic.active !== false && licMeta.disabled !== true, paid: true, expiresAt, ...counters, appVersion: '1.1.0', hostname: require('os').hostname(), platform: process.platform });
+    // Totales absolutos del periodo: el servidor REEMPLAZA (no suma) para no inflar al reenviar cada minuto.
+    await postJson(usageUrl, { deviceHash, email, phone, plan: planNow, expiresAt, ...counters, total: (usage.outbound&&usage.outbound.total)||0, text: (usage.outbound&&usage.outbound.text)||0, image:(usage.outbound&&usage.outbound.image)||0, audio:(usage.outbound&&usage.outbound.audio)||0, video:(usage.outbound&&usage.outbound.video)||0, document:(usage.outbound&&usage.outbound.document)||0, other:(usage.outbound&&usage.outbound.other)||0 });
+    const status = await getJson(statusUrl + '?deviceHash=' + encodeURIComponent(deviceHash));
+    const cmd = status && status.command;
+    if (cmd && cmd.licenseToken) {
+        try { licenseState.applyToken(DATA_DIR, cmd.licenseToken); logEvent('info','motor_command_applied',{deviceHash,action:cmd.action}); } catch(e) {}
+    } else if (cmd && cmd.action === 'deactivate') {
+        try { licenseState.deactivate(DATA_DIR, 'DESACTIVADO_REMOTO'); } catch(e) {}
+    }
+}
+setInterval(() => { pollMotorControl().catch(() => {}); }, 60000);
+setTimeout(() => { pollMotorControl().catch(() => {}); }, 5000);
 
 server.listen(PORT, ADMIN_BIND, () => {
     console.log('ðŸš€ Puente Piston Quarks activo en puerto ' + PORT);

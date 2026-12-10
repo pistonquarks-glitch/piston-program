@@ -1,77 +1,97 @@
-// Catálogo Piston Quarks · Black Friday 2026-11-27
-// Promo solo para los 20 primeros clientes; luego vuelven los precios regulares.
+// Catalogo Piston Quarks - Plan 1/2/3 vigente 2026-12-10
+// Suscripcion S/300/700/1300 mensual. Licencia permanente S/4000/12000/15000.
+// Plan 1: 500 respuestas pregrabadas/mes (catalogo hasta 50 productos).
+// Plan 2: 1000 mensajes pensados/mes + 1,000,000 tokens/mes.
+// Plan 3: 3000 mensajes pensados/mes + 3,000,000 tokens/mes + OCR inteligente.
+// Permanente: mensajes/OCR sin limite propio; tokens incluidos segun plan (no acumulables).
 const PROMO = {
-  active: true,
-  name: 'Black Friday',
-  date: '2026-11-27',
-  seatsTotal: 20,
+  active: false,
+  name: 'Precio vigente',
+  date: '2026-12-07',
+  seatsTotal: 0,
   seatsUsed: 0,
   logicTreesFreePerClient: 50,
-  note: 'Promo de hoy. Después de los 20 primeros vuelven los precios regulares.'
+  note: 'Plan 1 S/300/mes o S/4000 permanente; Plan 2 S/700/mes o S/12000 permanente; Plan 3 S/1300/mes o S/15000 permanente. Plan 1: 500 respuestas/mes. Plan 2: 1000 mensajes pensados + 1M tokens/mes. Plan 3: 3000 mensajes pensados + 3M tokens/mes + OCR. Permanente: sin limite propio de mensajes/OCR; tokens incluidos por plan, no acumulables.'
 };
 
 const PLANS = {
   automatizadas: {
     id: 'automatizadas',
-    label: 'Respuestas Automatizadas',
+    label: 'Plan 1 · Arranque',
     kind: 'subscription',
-    price: 15,
-    regularPrice: 100,
-    discountPercent: 85,
-    promo: true,
+    price: 300,
+    regularPrice: 300,
+    localPrice: 4000,
+    discountPercent: 0,
+    promo: false,
     durationMonths: 1,
     promoMinimumMonths: 1,
-    tokensPerMonth: 1000000,
-    messagesPerMonth: 1000,
+    tokensPerMonth: 0,
+    messagesPerMonth: 500,
+    localMessagesPerMonth: null,
+    catalogProductsMonthly: 50,
+    permanentTokensPerMonth: 0,
+    permanentTokenMonths: 0,
     includedNumbers: 1,
     extraNumberDiscount: 0.10,
     features: [
-      'Flujo de respuestas por gatillos',
+      '500 respuestas pregrabadas/mes desde tu catálogo (hasta 50 productos)',
+      'Flujo de respuestas por gatillos y catálogo',
       'Panel propio + directivas',
       '1 número WhatsApp',
-      'Sin OCR ni cerebro'
+      'Permanente: productos ampliados y respuestas sin límite propio, solo Meta'
     ]
   },
   cerebro_sin_ocr: {
     id: 'cerebro_sin_ocr',
-    label: 'Cerebro IA sin OCR',
+    label: 'Plan 2 · Cerebro IA',
     kind: 'subscription',
-    price: 50,
-    regularPrice: 400,
-    discountPercent: 87.5,
-    promo: true,
+    price: 700,
+    regularPrice: 700,
+    localPrice: 12000,
+    discountPercent: 0,
+    promo: false,
     durationMonths: 1,
-    promoMinimumMonths: 6,
-    tokensPerMonth: 2000000,
+    promoMinimumMonths: 1,
+    tokensPerMonth: 1000000,
     messagesPerMonth: 1000, nonCumulative: true,
+    localMessagesPerMonth: null,
+    permanentTokensPerMonth: 5000000,
+    permanentTokenMonths: 6,
     includedNumbers: 1,
     extraNumberDiscount: 0.10,
     features: [
-      'IA personalizada por conversación',
-      '50 árboles de lógica gratis',
-      'Panel + directivas + programados',
-      'Sin lector de comprobantes'
+      '1,000 mensajes pensados/mes + 1,000,000 tokens/mes',
+      'Antes de responder lee la memoria, entiende el contexto y anota',
+      'Registra pedidos y detecta clientes nuevos',
+      '50 árboles de lógica gratis · Panel + directivas + programados',
+      'Permanente: mensajes pensados sin límite propio + 5,000,000 tokens/mes por 6 meses'
     ]
   },
   cerebro_ocr: {
     id: 'cerebro_ocr',
-    label: 'Cerebro IA con OCR y reportes',
+    label: 'Plan 3 · Control',
     kind: 'subscription',
-    price: 120,
-    regularPrice: 600,
-    discountPercent: 80,
-    promo: true,
+    price: 1300,
+    regularPrice: 1300,
+    localPrice: 15000,
+    discountPercent: 0,
+    promo: false,
     durationMonths: 1,
-    promoMinimumMonths: 6,
+    promoMinimumMonths: 1,
     tokensPerMonth: 3000000,
-    messagesPerMonth: 1000, nonCumulative: true,
+    messagesPerMonth: 3000, nonCumulative: true,
+    localMessagesPerMonth: null,
+    permanentTokensPerMonth: 5000000,
+    permanentTokenMonths: 8,
     includedNumbers: 1,
     extraNumberDiscount: 0.10,
     features: [
-      'Todo lo del cerebro sin OCR',
-      'OCR de comprobantes Yape/Plin/banco',
-      'Reportes de entrantes y salientes',
-      'Dashboard de pagos y consumo'
+      'Todo lo del Plan 2: 3,000 mensajes pensados/mes + 3,000,000 tokens/mes',
+      'OCR inteligente de imágenes: boletas, direcciones y productos',
+      'Control de ingresos y egresos por WhatsApp (Yape/Plin/banco)',
+      'Reportes de entrantes/salientes y dashboard de pagos y consumo',
+      'Permanente: OCR y mensajes pensados sin límite propio + 5,000,000 tokens/mes por 8 meses'
     ]
   },
   // Legacy: se conservan para no romper pagos anteriores.
@@ -182,6 +202,9 @@ function quote(planId, extraNumbers, addonIds = []) {
     baseLabel: money(base),
     regularPrice: plan.regularPrice,
     regularPriceLabel: money(plan.regularPrice),
+    localPrice: plan.localPrice || null,
+    localPriceLabel: plan.localPrice ? money(plan.localPrice) : null,
+    localMessagesPerMonth: plan.localMessagesPerMonth === undefined ? null : plan.localMessagesPerMonth,
     extraUnit,
     extraUnitLabel: money(extraUnit),
     extras,
@@ -209,7 +232,7 @@ function quote(planId, extraNumbers, addonIds = []) {
 function catalog() {
   return {
     promo: { ...PROMO, remaining: Math.max(0, PROMO.seatsTotal - PROMO.seatsUsed) },
-    plans: Object.values(PLANS).filter(p => p.promo || p.id === 'subscription').map(p => ({
+    plans: Object.values(PLANS).filter(p => p.promo || ['automatizadas', 'cerebro_sin_ocr', 'cerebro_ocr', 'subscription'].includes(p.id)).map(p => ({
       id: p.id,
       label: p.label,
       kind: p.kind,
@@ -217,6 +240,10 @@ function catalog() {
       priceLabel: money(p.price),
       regularPrice: p.regularPrice,
       regularPriceLabel: money(p.regularPrice),
+      localPrice: p.localPrice || null,
+      localPriceLabel: p.localPrice ? money(p.localPrice) : null,
+      messagesPerMonth: p.messagesPerMonth || null,
+      localMessagesPerMonth: p.localMessagesPerMonth === undefined ? null : p.localMessagesPerMonth,
       discountPercent: p.discountPercent,
       discountLabel: p.discountPercent ? pct(p.discountPercent) + ' dto.' : '',
       promo: p.promo,
@@ -224,6 +251,9 @@ function catalog() {
       promoMinimumMonths: p.promoMinimumMonths || null,
       tokensPerMonth: p.tokensPerMonth,
       messagesPerMonth: p.messagesPerMonth,
+      catalogProductsMonthly: p.catalogProductsMonthly || null,
+      permanentTokensPerMonth: p.permanentTokensPerMonth || 0,
+      permanentTokenMonths: p.permanentTokenMonths || 0,
       nonCumulative: !!p.nonCumulative,
       includedNumbers: p.includedNumbers,
       extraNumberDiscount: p.extraNumberDiscount,
@@ -242,6 +272,8 @@ function suggestPlanByAmount(amount) {
   const n = Number(amount);
   if (!Number.isFinite(n) || n <= 0) return null;
   const list = catalog().plans;
+  const perm = list.find(p => p.localPrice && Math.abs(p.localPrice - n) <= 0.02);
+  if (perm) return { planId: perm.id, expected: perm.localPrice, detected: n, diff: 0, exact: true, tolerance: 0.02, kind: 'permanent' };
   const candidates = list.map(p => ({ planId: p.id, diff: Math.abs(p.price - n), price: p.price }));
   candidates.sort((a, b) => a.diff - b.diff);
   const best = candidates[0];

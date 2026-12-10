@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Piston Panel - Bot WhatsApp</title>
 <link rel="manifest" href="/admin/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#0b1220">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -20,9 +21,9 @@
     --ok:#34d399; --warn:#f59e0b; --bad:#f87171; --blue:#60a5fa;
     --radius:16px; --shadow:0 16px 40px rgba(0,0,0,.22);
   }
-  html[data-theme="whatsapp"]{--accent:#25D366;--accent2:#128C7E;--line:rgba(37,211,102,.26);--line-strong:rgba(37,211,102,.6)}
-  html[data-theme="manzana"]{--accent:#8db600;--accent2:#50c878;--line:rgba(141,182,0,.26)}
-  html[data-theme="esmeralda"]{--accent:#50c878;--accent2:#8db600}
+  html[data-theme="whatsapp"]{--accent:#25D366;--accent2:#128C7E;--line:rgba(37,211,102,.24);--line-strong:rgba(37,211,102,.55);--bg:#0a1410;--bg-2:#0f1f18;--panel:#101c18;--panel-soft:#142622;--text:#e8f7ef;--muted:#9ab7a8}
+  html[data-theme="claro"]{--accent:#2f7d6b;--accent2:#5aa9e6;--line:rgba(47,125,107,.18);--line-strong:rgba(90,169,230,.45);--bg:#f4f8fb;--bg-2:#eaf2f7;--panel:#ffffff;--panel-soft:#f3f8fb;--text:#18222d;--muted:#5f7282;--shadow:0 14px 30px rgba(24,34,45,.08)}
+  html[data-theme="grafito"]{--accent:#c7a86a;--accent2:#8f8f8f;--line:rgba(199,168,106,.22);--line-strong:rgba(199,168,106,.5);--bg:#0b0d10;--bg-2:#14171b;--panel:#15181d;--panel-soft:#1b1f26;--text:#f2efe8;--muted:#a8a39a}
   .plan-badge{display:inline-block;padding:5px 11px;border-radius:999px;background:rgba(37,211,102,.12);border:1px solid rgba(37,211,102,.35);color:#b7ffd0;font-size:11px;font-weight:800;margin-right:10px}
   .theme-sel{background:#0b2420;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:11px}
   *{box-sizing:border-box}
@@ -91,7 +92,7 @@
   .msg{max-width:76%;padding:9px 12px;border-radius:12px;margin:7px 0;font-size:12.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;
     align-self:flex-start;box-shadow:0 4px 12px rgba(0,0,0,.16)}
   .msg.in{background:#f2fff8;color:#0b2a24;border:1px solid rgba(255,255,255,.7);border-bottom-left-radius:3px}
-  .msg.out{align-self:flex-end;background:#d9fdd3;color:#073b2f;border:1px solid rgba(80,200,152,.25);border-bottom-right-radius:3px}
+  .msg.out{align-self:flex-end;background:#FADA5E;color:#2a2206;border:1px solid rgba(80,200,152,.25);border-bottom-right-radius:3px}
   .msg .t{display:block;color:rgba(7,59,47,.55);font-size:9.5px;margin-top:5px;text-align:right}
   .composer{display:grid;grid-template-columns:1fr auto;gap:9px;margin-top:10px}
   input,textarea,select{width:100%;background:rgba(6,20,17,.85);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;outline:none}
@@ -122,7 +123,7 @@
     .grid,.two{grid-template-columns:1fr}.msgs{height:44vh}.composer{grid-template-columns:1fr}.btn{width:100%}.toolbar .btn{width:auto}
   }
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-</style>
+.admin-only{} body.client-mode .admin-only{display:none!important} body.client-mode #panel-instalacion{display:none!important} .mode-banner{padding:8px 10px;background:#122033;border-bottom:1px solid #1f2937;color:#9dc7be;font-size:12px}</style>
 </head>
 <body>
 <div id="clientLogin" class="card" style="display:none;max-width:520px;margin:22px auto">
@@ -141,11 +142,11 @@
     <nav class="nav">
       <button data-panel="dashboard" class="active">Dashboard</button>
       <button data-panel="chats">Conversaciones</button>
-      <button data-panel="directives">Directivas</button>
-      <button data-panel="payments">Pagos</button>
-      <button data-panel="sales">Ventas / Planes</button>
-      <button data-panel="sessions">Sesiones cliente</button>
-      <button data-panel="analytics">Ingresos / Escaneos</button>
+      <button data-panel="directives" class="admin-only">Directivas</button>
+      <button data-panel="payments" data-plan-min="2">Pagos</button>
+      <button data-panel="sales" data-plan-min="3">Ventas / Planes</button>
+      <button data-panel="sessions" data-plan-min="3">Sesiones cliente</button>
+      <button data-panel="analytics" data-plan-min="3">Ingresos / Escaneos</button>
       <button data-panel="arboles">Árboles</button>
       <button data-panel="instalacion">Instalación</button>
       <button data-panel="cuenta">Cuenta</button>
@@ -159,11 +160,7 @@
         <p id="subtitle">Estado general del bot y acceso rápido.</p>
       </div>
       <span id="planBadge" class="plan-badge" style="display:none">Sin plan</span>
-      <select class="theme-sel" onchange="document.documentElement.dataset.theme=this.value" aria-label="Color del panel">
-        <option value="esmeralda">Verde esmeralda</option>
-        <option value="manzana">Verde manzana</option>
-        <option value="whatsapp">Verde WhatsApp</option>
-      </select>
+      
       <div class="pill"><span class="dot"></span><span id="statusPill">Conectado al bridge</span></div>
     </div>
 
@@ -192,6 +189,7 @@
         <div id="respBuckets" class="small muted" style="margin-bottom:12px"></div>
         <div id="respList" class="list" style="max-height:320px"><div class="empty">Cargando...</div></div>
       </div>
+      <div class="admin-only">
       <div class="card" style="margin-bottom:16px">
         <div class="toolbar"><strong>WhatsApp automatizado</strong></div>
         <p class="small muted">Demo y contratación de Pistón Auto desde la web/PWA.</p>
@@ -208,8 +206,8 @@
                 <div class="field"><label>Puerto</label><input id="sesPort" type="number" placeholder="2015"></div>
                 <div class="field"><label>Slug (auto si vacío)</label><input id="sesSlug" placeholder="ventas-2"></div>
               </div>
-              <div class="field"><label>Open-WA URL</label><input id="sesWaUrl" placeholder="http://127.0.0.1:2785"></div>
-              <div class="field"><label>Open-WA Session ID</label><input id="sesWaSession" placeholder="session id"></div>
+              <div class="field"><label>URL del servicio</label><input id="sesWaUrl" placeholder="http://127.0.0.1:2785"></div>
+              <div class="field"><label>ID de sesión</label><input id="sesWaSession" placeholder="session id"></div>
               <div class="two">
                 <div class="field"><label>Proveedor</label><input id="sesProvider" placeholder="openrouter"></div>
                 <div class="field"><label>Modelo</label><input id="sesModel" placeholder="baidu/ernie-4.5-21b-a3b"></div>
@@ -225,58 +223,43 @@
           </div>
         </div>
       </div>
+      </div>
     </section>
 
     <section id="panel-chats" class="panel">
       <div class="card" style="margin-bottom:16px">
         <div class="toolbar">
-          <div><strong>Asistente IA de Ventas WhatsApp (Piston Bot)</strong><div class="small muted">Asesor especializado en comunicación y ventas por WhatsApp. Modo Plan/Ejecución, confirmación de entendido, historial y delegación de objetivos. No ejecuta acciones sensibles sin tu confirmación.</div></div>
+          <div><strong>Asistente IA de Ventas</strong><div class="small muted" id="aiPlanNote">Modo Plan · responde solo a conversaciones autorizadas.</div></div>
           <div class="toolbar" style="margin:0">
-            <select id="assistantMode" style="width:auto;padding:8px"><option value="plan">Modo Plan</option><option value="execute">Modo Ejecución</option></select>
             <span class="badge bot" id="assistantModeBadge">PLAN</span>
+            <select id="assistantMode" style="width:auto;padding:8px"><option value="plan">Modo Plan</option><option value="execute">Modo Ejecución</option></select>
           </div>
         </div>
-        <div class="two">
-          <div>
-            <div class="field"><label>Objetivo / instrucción para la IA</label><textarea id="aiObjective" style="min-height:80px" placeholder="Ej: Estudia la conversación con este número y dime qué responder para cerrar la venta del plan 299 sin sonar insistente."></textarea></div>
-            <div class="field"><label>Mensaje directo a la IA</label><textarea id="aiPrompt" style="min-height:80px" placeholder="Ej: Analiza este chat, confirma que entendiste y dame un plan antes de ejecutar."></textarea></div>
-            <div class="toolbar">
-              <button class="btn" onclick="sendAiAssist('chat')">Enviar a IA</button>
-              <button class="btn ghost" onclick="sendAiAssist('chat', true)">Enviar y confirmar entendido</button>
-              <button class="btn ghost" onclick="studyCurrentChat()">Estudiar chat seleccionado</button>
-            </div>
-            <div class="toolbar">
-              <button class="btn ghost" onclick="suggestReplyObjective()">Sugerir respuesta</button>
-              <button class="btn ghost" onclick="studyStyleOne()">Aprender estilo (chat)</button>
-              <button class="btn ghost" onclick="studyStyleMassive()">Aprender estilo masivo</button>
-            </div>
-            <div class="card" style="margin-top:10px;padding:12px;background:rgba(0,0,0,.12)">
-              <div class="small muted" style="margin-bottom:6px"><strong style="color:var(--text)">Delegar / Programar mensaje</strong> (guardado local; bridge envía cuando llega la hora)</div>
-              <div class="two">
-                <div class="field"><label>Fecha y hora</label><input id="schedAt" type="datetime-local"></div>
-                <div class="field"><label>Chat/JID destino</label><input id="schedJid" placeholder="Se llena con chat seleccionado"></div>
-              </div>
-              <div class="field"><label>Mensaje a programar</label><textarea id="schedText" style="min-height:60px" placeholder="Texto que se enviará..."></textarea></div>
-              <div class="toolbar"><button class="btn ghost" onclick="scheduleMessage()">Guardar programado</button><button class="btn ghost" onclick="loadScheduled()">Ver programados</button></div>
-              <div id="schedStatus" class="small muted" style="margin-top:8px"></div>
-            </div>
-          </div>
-          <div>
-            <div class="field"><label>Respuesta del asistente IA</label><pre id="aiReply" style="height:260px;max-height:260px">Aquí aparecerá el análisis, confirmación de entendido, plan o borrador...</pre></div>
-            <div class="toolbar">
-              <button class="btn ghost" onclick="useAiAsReply()">Usar como respuesta manual</button>
-              <button class="btn ghost" onclick="copyAiReply()">Copiar</button>
-              <button class="btn ghost" onclick="loadAiHistory()">Ver historial</button>
-              <button class="btn danger" onclick="clearAiHistory()">Borrar historial IA</button>
-            </div>
-            <div class="card" style="padding:12px;background:rgba(0,0,0,.12);margin-bottom:10px">
-              <div class="small muted"><strong style="color:var(--text)">Capacidades Piston Bot Assistant</strong></div>
-              <div class="small muted" id="aiCaps">Puede: analizar chats, diagnosticar venta, sugerir respuestas, extraer estilo, planificar seguimientos, preparar borradores y programaciones. No ejecuta acciones sensibles sin confirmación.</div>
-            </div>
-            <div id="aiHistoryBox" class="small muted"></div>
-            <div id="scheduledList" class="small muted"></div>
-          </div>
+        <div id="aiChat" class="msgs" style="height:280px;margin-top:10px"><div class="msg in">Escribe una instrucción o pregunta para el asistente.</div></div>
+        <div class="composer" style="margin-top:8px">
+          <input id="aiPrompt" placeholder="Escribe aquí para la IA..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendAiAssist('chat')}">
+          <button class="btn" onclick="sendAiAssist('chat')">Enviar a IA</button>
         </div>
+        <div class="toolbar" style="margin-top:10px">
+          <button class="btn ghost" onclick="sendAiAssist('chat', true)">Confirmar entendido</button>
+          <button class="btn ghost" onclick="studyCurrentChat()">Estudiar chat</button>
+          <button class="btn ghost" onclick="suggestReplyObjective()">Sugerir respuesta</button>
+          <button class="btn ghost" onclick="studyStyleOne()">Aprender estilo</button>
+          <button class="btn ghost" onclick="studyStyleMassive()">Estilo masivo</button>
+        </div>
+        <div class="card" style="margin-top:12px;padding:12px;background:rgba(0,0,0,.12)">
+          <div class="small muted" style="margin-bottom:6px"><strong style="color:var(--text)">Programar mensaje</strong></div>
+          <div class="two">
+            <div class="field"><label>Fecha y hora</label><input id="schedAt" type="datetime-local"></div>
+            <div class="field"><label>Chat/JID destino</label><input id="schedJid" placeholder="Se llena con chat seleccionado"></div>
+          </div>
+          <div class="field"><label>Mensaje a programar</label><textarea id="schedText" style="min-height:60px" placeholder="Texto que se enviará..."></textarea></div>
+          <div class="toolbar"><button class="btn ghost" onclick="scheduleMessage()">Guardar programado</button><button class="btn ghost" onclick="loadScheduled()">Ver programados</button><button class="btn ghost" onclick="useAiAsReply()">Usar respuesta sugerida</button><button class="btn ghost" onclick="showAiHistoryInChat()">Ver historial</button>
+          <button class="btn ghost" onclick="clearAiHistory()">Borrar historial</button></div>
+          <div id="schedStatus" class="small muted" style="margin-top:8px"></div>
+          <div id="scheduledList" class="small muted"></div>
+        </div>
+        <div id="aiReply" class="small muted" style="display:none"></div>
       </div>
       <div class="row">
         <div class="card">
@@ -292,19 +275,19 @@
         <div class="card">
           <div class="toolbar">
             <div><strong id="chatTitle">Selecciona un chat</strong><div class="small muted" id="chatMeta">Aquí verás el historial y podrás responder manualmente.</div></div>
-            <button class="btn ghost" onclick="refreshCurrentChat()">Actualizar</button>
+            <button class="btn ghost" onclick="refreshCurrentChat()">Actualizar</button><button class="btn ghost" onclick="loadMoreMessages()">Más mensajes</button>
           </div>
           <div class="msgs" id="msgs"><div class="empty">Sin chat seleccionado.</div></div>
           <div class="composer">
             <input id="replyText" placeholder="Escribe una respuesta manual para este chat..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendReply()}" >
             <button class="btn" onclick="sendReply()">Enviar</button>
           </div>
-          <div class="small muted" style="margin-top:8px">El envío usa la sesión Open-WA actual del bridge. Usa este panel en vez de Open WA para responder manualmente.</div>
+          
         </div>
       </div>
     </section>
 
-    <section id="panel-directives" class="panel">
+    <section id="panel-directives" class="panel admin-only">
       <div class="two">
         <div class="card">
           <div class="toolbar"><strong>Directivas activas</strong><button class="btn ghost" onclick="loadDirectives()">Actualizar</button><button class="btn danger" onclick="clearDirectives()">Borrar todas</button></div>
@@ -339,13 +322,15 @@
         <div id="salesOrders"><div class="empty">Cargando...</div></div>
       </div>
       <div class="card">
-        <div class="toolbar"><strong>Usuarios y planes</strong><button class="btn ghost" onclick="loadSales()">Actualizar</button></div>
+        <div class="toolbar"><strong>Usuarios y planes — control por correo y número</strong><button class="btn ghost" onclick="loadSales()">Actualizar</button></div>
+        <div class="field" style="margin-bottom:10px"><label>Buscar cliente por correo o número de celular</label><input id="salesSearch" placeholder="ej: cliente@correo.com o 51999..." oninput="filterSalesUsers(this.value)"></div>
+        <p class="small muted">Solo conteos (tokens y mensajes enviados). No se muestra el contenido de los mensajes del cliente.</p>
         <div id="salesUsers"><div class="empty">Cargando...</div></div>
       </div>
       <div id="salesDetail" class="card" style="margin-top:16px;display:none"></div>
     </section>
 
-    <section id="panel-sessions" class="panel">
+    <section id="panel-sessions" class="panel admin-only">
       <div class="card" style="margin-bottom:16px">
         <div class="toolbar"><strong>Conversaciones aisladas por cliente</strong><button class="btn" onclick="setupSessions()">Crear/actualizar carpetas y lanzadores</button><button class="btn ghost" onclick="fix20128()">Reparar lanzador 20128</button><button class="btn ghost" onclick="loadSessions()">Actualizar</button></div>
         <p class="small muted">Cada cliente tiene su carpeta y su conversación OpenCode separada. Nomenclatura: número · nombre · plan · rubro. Las directivas secretas y la pizarra de alertas viajan en la carpeta.</p>
@@ -363,7 +348,7 @@
       </div>
     </section>
 
-    <section id="panel-analytics" class="panel">
+    <section id="panel-analytics" class="panel admin-only">
       <div class="grid">
         <div class="card stat"><div class="k">Escaneos OCR</div><div class="v" id="anScans">—</div></div>
         <div class="card stat"><div class="k">A otros destinos</div><div class="v" id="anOther">—</div></div>
@@ -392,7 +377,7 @@
         <div style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0">
           <a id="installQr" class="btn" href="#" target="_blank" rel="noopener">Abrir mi QR</a>
           <a id="installWa" class="btn" href="https://wa.me/51930640071" target="_blank" rel="noopener">Activar mi bot</a>
-          <a id="installHelp" class="btn ghost" href="https://wa.me/51930640071" target="_blank" rel="noopener">Ayuda</a>
+          <a id="installHelp" class="btn ghost" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20necesito%20ayuda%20con%20mi%20Piston%20Bot.%20Mi%20plan%20es%20____%20y%20mi%20problema%20es%20____" target="_blank" rel="noopener">Ayuda</a>
         </div>
         <p class="small muted" id="installQrText"></p>
         <ol class="small muted"><li>Descarga la app para tu dispositivo.</li><li>Abre tu QR y escanea desde WhatsApp en Dispositivos vinculados.</li><li>Escribe ACTIVAR MI BOT para encender tu puente.</li></ol>
@@ -402,9 +387,15 @@
 
 <section id="panel-cuenta" class="panel">
       <div class="card">
-        <h2>Mi cuenta</h2>
-        <p class="small muted">Acceso del cliente a sus planes, consumo y chats.</p>
-        <a class="btn" href="/mi-cuenta" target="_blank" rel="noopener">Abrir Mi Cuenta</a>
+        <div class="toolbar"><strong>Mi cuenta</strong><button class="btn ghost" onclick="loadAccountUsage()">Actualizar</button></div>
+        <p class="small muted">Consumo de tu plan y actividad del bot.</p>
+        <div class="grid" style="margin-top:10px">
+          <div class="card stat"><div class="k">Tokens usados</div><div class="v" id="accTokens">-</div><div class="s">Consumo registrado</div></div>
+          <div class="card stat"><div class="k">Mensajes enviados</div><div class="v" id="accMsgs">-</div><div class="s">Salida del bot</div></div>
+          <div class="card stat"><div class="k">Costo USD</div><div class="v" id="accCost">-</div><div class="s">Consumo estimado</div></div>
+          <div class="card stat"><div class="k">Programados</div><div class="v" id="accSched">-</div><div class="s">Pendientes de envío</div></div>
+        </div>
+        <div id="accStatus" class="small muted" style="margin-top:10px"></div>
       </div>
     </section>
 
@@ -420,15 +411,28 @@
           <div class="field"><label>Keywords (una por línea)</label><textarea id="cfgKeywords"></textarea></div>
           <div class="field"><label>Operadores de pago autorizados (una por línea)</label><textarea id="cfgOps"></textarea></div>
         </div>
-        <div id="cfgStatus" class="small muted"></div>
+        <div class="field" style="margin-top:10px"><label>Tema visual</label><select id="cfgTheme" onchange="setTheme(this.value)" style="max-width:260px">
+  <option value="">Oscuro Piston</option>
+  <option value="grafito">Grafito lujo</option>
+  <option value="whatsapp">Verde WhatsApp</option>
+  <option value="claro">Claro azul</option>
+</select></div>
+<div id="cfgStatus" class="small muted"></div>
       </div>
     </section>
   </main>
 </div>
 <script>
 let currentChat = '';
+let currentSendJid = '';
 let chatsCache = [];
+let chatLimit = 500;
+let chatsTimer=null;
+function startChatsAutoRefresh(){ stopChatsAutoRefresh(); chatsTimer=setInterval(()=>{ const active=document.getElementById('panel-chats'); if(active && active.classList.contains('active')){ loadChats(); if(currentChat) openChat(currentChat,true); } }, 10000); }
+function stopChatsAutoRefresh(){ if(chatsTimer){ clearInterval(chatsTimer); chatsTimer=null; } }
 const $ = (id) => document.getElementById(id);
+function setTheme(v){ if(v) document.documentElement.dataset.theme=v; else delete document.documentElement.dataset.theme; localStorage.setItem('piston_theme', v||''); const sel=$('cfgTheme'); if(sel) sel.value=v||''; }
+setTheme(localStorage.getItem('piston_theme')||'');
 const fmtTs = (ts) => { if(!ts) return '—'; const d=new Date(Number(ts)||ts); return isNaN(d)?String(ts):d.toLocaleString(); };
 const esc = (s='') => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -442,13 +446,14 @@ document.querySelectorAll('.nav button').forEach(btn=>{
     const titles = {instalacion:['Instalación','Descarga la app, activa tu bot y escanea tu QR.'],dashboard:['Dashboard','Estado general del bot y acceso rápido.'],chats:['Conversaciones','Lee chats y responde manualmente desde tu panel.'],directives:['Directivas','Reglas operativas que el bot debe seguir.'],payments:['Pagos','Comprobantes y verificaciones registradas.'],sales:['Ventas / Planes','Usuarios, pedidos, comprobantes OCR y asignación de planes.'],sessions:['Sesiones cliente','Carpetas aisladas, lanzadores OpenCode, pizarra y alertas de seguridad.'],analytics:['Ingresos / Escaneos','Métricas de OCR, pagos aprobados y Google Sheets.'],arboles:['Árboles','50 árboles de lógica por cliente con etapas atención, interés, deseo y acción.'],cuenta:['Cuenta','Acceso del cliente a planes, consumo y chats.'],config:['Configuración','Prompt, modelo, keywords y operadores.']};
     $('title').textContent=titles[p][0]; $('subtitle').textContent=titles[p][1];
     if(p==='dashboard'){loadDashboard();}
-    if(p==='chats'){loadChats();}
+    if(p==='chats'){loadChats(); startChatsAutoRefresh();} else { stopChatsAutoRefresh(); }
     if(p==='directives'){loadDirectives();}
     if(p==='payments'){loadPayments();}
     if(p==='sales'){loadSales();}
     if(p==='sessions'){loadSessions();}
     if(p==='analytics'){loadAnalytics();}
     if(p==='arboles'){loadTrees();}
+    if(p==='cuenta'){loadAccountUsage();}
     if(p==='dashboard'){loadDashboardResponses();}
     if(p==='config'){loadConfig();}
   });
@@ -532,78 +537,110 @@ function interventionInfo(c){
 function fmtPhone(num){
   const d = String(num || '').replace(/\D/g, '');
   if (!d) return '';
-  const local = d.startsWith('51') && d.length > 9 ? d.slice(2) : d;
-  const grouped = local.replace(/(\d{3})(?=\d)/g, '$1 ');
-  return '+51 ' + grouped;
+  let local = d;
+  if (d.startsWith('51') && d.length === 11) local = d.slice(2);
+  if (/^\d{9}$/.test(local)) return '+51 ' + local.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3');
+  return '+' + d;
 }
 function contactTitle(c){
   const raw = String((c && (c.name || c.pushname)) || '').trim();
   if (raw) return raw;
+  const jid = String((c && c.jid) || '');
+  if (jid.endsWith('@g.us')) return 'Grupo';
+  if (jid.endsWith('@newsletter')) return 'Canal';
+  if (jid.endsWith('@lid')) return 'Contacto sin nombre';
   const num = String((c && c.number) || '').replace(/\D/g, '');
-  if (num) { const f = fmtPhone(num); if (f) return f; }
+  if (num) return fmtPhone(num) || num;
   return 'Contacto';
 }
 function contactSub(c){
-  // Nombre del contacto arriba; un único número debajo solo si no hay nombre.
-  const raw = String((c && (c.name || c.pushname)) || '').trim();
-  if (raw) return String((c && c.number) || '').replace(/\D/g, '');
-  const num = String((c && c.number) || '').replace(/\D/g, '');
-  if (num) { const f = fmtPhone(num); return f; }
   return '';
 }
-async function loadChats(){
-  const d = await api('/admin/chats?limit=120');
-  chatsCache = d.chats || [];
-  const box = $('chatList');
+
+function renderChatList(){
+  const box=$('chatList');
+  if(!box) return;
   if(!chatsCache.length){ box.innerHTML='<div class="empty">No hay chats todavía.</div>'; return; }
   box.innerHTML = chatsCache.map(c=>{
     const active = c.jid===currentChat?'active':'';
-    const it = interventionInfo(c);
-    const mode = c.mode==='human'?'<span class="badge human">humano</span>':'<span class="badge bot">bot</span>';
-    const ai = c.aiSuspected ? `<span class="badge" style="color:#f87171;border-color:rgba(248,113,113,.35)">IA</span>` : '';
-    return `<div class="chat-item ${active} ${it.cls}" onclick="openChat('${esc(c.jid)}')">
-      <div class="jid ${it.cls}">${esc(contactTitle(c))}</div>
-      <div class="sub">${esc(contactSub(c))}</div>
-      <div class="meta"><span class="status-pill"><span class="status-dot ${it.dot}"></span>${esc(it.label)}</span>${mode}${ai}</div>
-      <div class="meta"><span>${esc(fmtTs(c.lastSeenAt))}</span></div>
-      <div class="preview">${esc(chatPreview(c))}</div>
+    const title = contactTitle(c);
+    const sub = contactSub(c);
+    const preview = chatPreview(c);
+    return `<div class="chat-item ${active}" onclick="openChat('${esc(c.jid)}')">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+        <div class="jid">${esc(title)}</div>
+        <div class="small muted" style="white-space:nowrap;font-size:11px">${esc(fmtTs(c.lastSeenAt))}</div>
+      </div>
+      ${sub ? `<div class="sub">${esc(sub)}</div>` : ''}
+      <div class="preview" style="margin-top:4px">${esc(preview)}</div>
     </div>`;
   }).join('');
+}
+async function loadChats(){
+  const d = await api('/admin/chats?limit=500');
+  chatsCache = d.chats || [];
+  renderChatList();
+  try{
+    const m = await api('/admin/chats/meta');
+    const meta = (m && m.meta) || {};
+    let changed=false;
+    chatsCache.forEach(c=>{ const x=meta[c.jid]; if(x){ if(x.name && (!c.name || c.name==='Grupo' || c.name==='Canal')){ c.name=x.name; changed=true; } if(x.realJid && x.realJid!==c.jid){ c.realJid=x.realJid; changed=true; } } });
+    if(changed) renderChatList();
+  }catch(e){}
   if(currentChat) openChat(currentChat, true);
 }
 
 function renderMessages(events, state){
   if(!events.length){ $('msgs').innerHTML='<div class="empty">No hay eventos para este chat.</div>'; return; }
   const rows = [];
+  const seen = new Set();
+  const jid = currentChat || '';
+  const sentMsgs = ['ai_sent','action_sent','calc_huanuco_sent','panel_send','human_alert_sent','scheduled_send'];
+  const add = (dir, text, ts, label, sender) => {
+    if (sender && dir === 'in') text = sender + ': ' + text;
+    const t = String(text || '').trim();
+    if (!t) return;
+    const time = Date.parse(ts || '') || 0;
+    const key = dir + '|' + t.slice(0,240) + '|' + Math.floor(time / 5000);
+    if (seen.has(key)) return;
+    seen.add(key);
+    rows.push({ dir, text: t, ts, label });
+  };
   for(const ev of events){
-    if(ev.msg==='webhook_received' && ev.text){ rows.push({dir:'in', text:ev.text, ts:ev.ts, label:'Cliente'}); }
-    if((ev.msg==='ai_sent'||ev.msg==='action_sent'||ev.msg==='calc_huanuco_sent'||ev.msg==='panel_send' || ev.msg==='human_alert_sent') && (ev.reply||ev.text)){
-      rows.push({dir:'out', text:ev.reply||ev.text, ts:ev.ts, label:'Bot'});
-    }
-    if(ev.msg==='human_alert'){ rows.push({dir:'out', text:'[ALERTA INTERNA] '+(ev.reason||'')+' '+(ev.text||''), ts:ev.ts, label:'sistema'}); }
+    const from = String(ev.from || ev.chat || ev.jid || '');
+    const to = String(ev.to || ev.chatId || ev.jid || '');
+    if(ev.msg==='human_alert'){ add('out', '[ALERTA INTERNA] '+(ev.reason||'')+' '+(ev.text||''), ev.ts, 'sistema'); continue; }
+    if(ev.text && from===jid){ add('in', ev.text, ev.ts, 'Cliente', ev.senderName || ''); continue; }
+    if((sentMsgs.includes(ev.msg) || to===jid) && (ev.reply||ev.text) && from!==jid){ add('out', ev.reply||ev.text, ev.ts, 'Bot'); continue; }
+    if(ev.text && from && from!==jid && to===jid){ add('out', ev.text, ev.ts, 'Bot'); }
   }
-  if(!rows.length){ $('msgs').innerHTML='<pre>'+esc(JSON.stringify(events.slice(-30),null,2))+'</pre>'; return; }
-  $('msgs').innerHTML = rows.map(m=>`<div class="msg ${m.dir}">${esc(m.text)}<span class="t">${esc(fmtTs(m.ts))} · ${esc(m.label||'')}</span></div>`).join('');
+  if(!rows.length){ $('msgs').innerHTML='<div class="empty">No hay historial visible para este chat todavA-a. Puedes escribir un mensaje manual abajo.</div>'; return; }
+  rows.sort((a,b)=>String(a.ts||'').localeCompare(String(b.ts||'')));
+  $('msgs').innerHTML = rows.map(m=>`<div class="msg ${m.dir}">${esc(m.text)}<span class="t">${esc(fmtTs(m.ts))}</span></div>`).join('');
   $('msgs').scrollTop = $('msgs').scrollHeight;
 }
 
 async function openChat(jid, silent){
   currentChat = jid;
-  if ($('schedJid')) $('schedJid').value = jid;
+  const rc = chatsCache.find(c=>c.jid===jid);
+  currentSendJid = (rc && rc.realJid) || jid;
+  if ($('schedJid')) $('schedJid').value = currentSendJid;
   $('chatTitle').textContent = 'Cargando...';
-  const d = await api('/admin/chat?jid='+encodeURIComponent(jid)+'&limit=150');
+  const d = await api('/admin/chat?jid='+encodeURIComponent(jid)+'&limit='+chatLimit);
   const st = d.state || {};
   const c = { ...st, jid, name: st.name||st.pushname||'', number: st.number||String(jid).replace(/@.*$/,'').replace(/\D/g,'') };
   const it = interventionInfo(c);
   $('chatTitle').innerHTML = `<span class="${it.cls}">${esc(contactTitle(c))}</span>`;
-  const metaBits = [
-    `<span class="status-pill"><span class="status-dot ${it.dot}"></span>${esc(it.label)}</span>`,
-    'último: '+esc(fmtTs(st.lastSeenAt||st.lastUserAt))
-  ];
-  $('chatMeta').innerHTML = metaBits.filter(Boolean).join(' · ');
+  const realNum = String((c && c.realJid) || '').replace(/@.*/, '').replace(/\D/g,'') || (/^\d+@c\.us$/.test(String(c.jid||'')) ? String(c.jid).replace(/@.*/,'') : '');
+  const numLabel = realNum ? fmtPhone(realNum) : (String(c.jid||'').endsWith('@g.us') ? 'Grupo' : '');
+  $('chatMeta').textContent = numLabel;
   renderMessages(d.events||[], st);
   if(!silent) loadChats();
   document.querySelectorAll('.chat-item').forEach(el=>el.classList.toggle('active', el.getAttribute('onclick')?.includes(jid)));
+}
+async function loadMoreMessages(){
+  chatLimit = Math.min(5000, chatLimit + 500);
+  if(currentChat) await openChat(currentChat, true);
 }
 async function refreshCurrentChat(){ if(currentChat) openChat(currentChat, true); }
 
@@ -612,7 +649,7 @@ async function sendReply(){
   if(!currentChat){ alert('Selecciona un chat primero.'); return; }
   if(!text) return;
   $('replyText').value='';
-  const r = await api('/admin/send', {method:'POST', body:JSON.stringify({chatId:currentChat, text})});
+  const r = await api('/admin/send', {method:'POST', body:JSON.stringify({chatId:currentSendJid||currentChat, text})});
   if(!r.ok){ alert('No se pudo enviar: '+(r.error||r.result||'error')); }
   await openChat(currentChat, true);
   loadChats();
@@ -667,15 +704,56 @@ async function saveConfig(){
   if(r.ok) loadDashboard();
 }
 
+async function loadAccountUsage(){
+  try{
+    const [lic, sched] = await Promise.all([api('/admin/license/status').catch(()=>({})), api('/admin/scheduled').catch(()=>({items:[]}) )]);
+    const st = lic.status || lic.license || lic || {};
+    const usage = st.usage || (st.state && st.state.usage) || {};
+    $('accTokens').textContent = (usage.tokens ?? usage.totalTokens ?? 0);
+    $('accMsgs').textContent = (usage.messages ?? usage.totalMessages ?? (usage.outbound && usage.outbound.total) ?? 0);
+    const pending = (sched.items||[]).filter(x=>x.status==='pending').length;
+    $('accCost').textContent = '$' + (Number(usage.cost || st.cost || 0)).toFixed(6);
+    $('accStatus').textContent = 'Plan ' + (st.plan||'-') + ' · ' + (st.active?'Activo':'Inactivo') + ' · vence ' + (st.exp||'-');
+  }catch(e){ $('accStatus').textContent='No se pudo cargar el consumo.'; }
+}
+
+async function checkLicenseStatus(){
+  try{ const d = await api('/admin/license/status'); const st=d.status||d.license||d; $('licStatus').textContent = (st.active?'ACTIVO':'INACTIVO') + ' - Plan ' + (st.plan||'-') + ' - vence ' + (st.exp||'-') + ' - ' + (st.reason||''); }
+  catch(e){ $('licStatus').textContent = 'Error: '+e.message; }
+}
+async function enforceLicenseGate(){
+  try{
+    const r = await fetch('/admin/license/status'); const j = await r.json();
+    const st = (j && (j.status || j.license)) || j || {};
+    const isClient = new URLSearchParams(location.search).get('mode')==='cliente' || document.body.classList.contains('client-mode');
+    if(isClient && st && st.active === false){
+      const banner = document.getElementById('modeBanner');
+      if(banner){ banner.style.background='#3a1111'; banner.style.color='#fecaca'; banner.innerHTML = 'Licencia vencida o inactiva. Plan ' + (st.plan||'-') + '. Activa una clave válida en Configuración para continuar.'; }
+    }
+  }catch(e){}
+}
+async function applyLicenseKey(){
+  const token = ($('licKey').value||'').trim();
+  if(!token){ $('licStatus').textContent='Pega una clave primero.'; return; }
+  try{
+    const r = await api('/admin/license/apply',{method:'POST', body:JSON.stringify({token})});
+    $('licStatus').textContent = r.ok ? ('Licencia activada: Plan '+((r.payload&&r.payload.plan)||'')) : ('Error: '+(r.error||'no válida'));
+    if(r.ok){ await applyPlanGate(); await enforceLicenseGate(); }
+  }catch(e){ $('licStatus').textContent='Error: '+e.message; }
+}
+
 async function sendAiAssist(mode='chat', confirm=false) {
   const message = $('aiPrompt').value.trim();
-  const objective = $('aiObjective').value.trim();
+  const objective = '';
   const assistantMode = $('assistantMode') ? $('assistantMode').value : 'plan';
   if (!message && !objective) { alert('Escribe una instrucción u objetivo para la IA.'); return; }
-  $('aiReply').textContent = assistantMode === 'plan' ? 'Analizando en Modo Plan...' : 'Preparando ejecución...';
+  const chat=$('aiChat'); if(chat && chat.children.length===1 && chat.textContent.includes('Escribe una instrucc')) chat.innerHTML='';
+  pushAiChat('in', message);
+  pushAiChat('out', 'Analizando...');
   const r = await api('/admin/ai-assist', {method:'POST', body:JSON.stringify({message, objective, jid: currentChat, mode, assistantMode, confirm})});
-  $('aiReply').textContent = r.reply || r.error || 'Sin respuesta.';
-  if (r.caps) $('aiCaps').textContent = 'Puede: ' + (r.caps.puede||[]).join(', ') + '. Sin confirmación: ' + (r.caps.no_puede_sin_confirmacion||[]).join(', ') + '. Modo: ' + (r.assistantMode||assistantMode).toUpperCase();
+  const out = $('aiChat'); if(out && out.lastElementChild && out.lastElementChild.textContent==='Analizando...') out.lastElementChild.remove();
+  pushAiChat('out', r.reply || r.error || 'Sin respuesta.');
+  if (r.caps && $('aiCaps')) $('aiCaps').textContent = 'Puede: ' + (r.caps.puede||[]).join(', ') + '. Sin confirmación: ' + (r.caps.no_puede_sin_confirmacion||[]).join(', ') + '. Modo: ' + (r.assistantMode||assistantMode).toUpperCase();
   loadAiHistory();
 }
 
@@ -686,8 +764,7 @@ async function studyCurrentChat() {
 }
 async function suggestReplyObjective() {
   if (!currentChat) { alert('Selecciona un chat primero.'); return; }
-  const objective = $('aiObjective').value.trim() || 'Responder de forma clara, humana y avanzar al siguiente paso comercial sin presionar.';
-  $('aiObjective').value = objective;
+  const objective = 'Responder de forma clara, humana y avanzar al siguiente paso comercial sin presionar.';
   $('aiPrompt').value = 'Con base en la conversación seleccionada y el objetivo, dame el mejor borrador de respuesta.';
   return sendAiAssist('suggest_reply');
 }
@@ -700,8 +777,13 @@ async function studyStyleMassive() {
   $('aiPrompt').value = 'Analiza de forma masiva las conversaciones disponibles y extrae el estilo de comunicación del dueño: tono, palabras frecuentes, conectores, muletillas, emojis, ritmo, forma de preguntar, manejar objeciones y cerrar. Dame una guía de estilo operativa.';
   return sendAiAssist('style_massive');
 }
+function pushAiChat(dir, text){
+  const box=$('aiChat'); if(!box) return;
+  const d=document.createElement('div'); d.className='msg '+dir; d.textContent=String(text||'');
+  box.appendChild(d); box.scrollTop=box.scrollHeight;
+}
 function useAiAsReply() {
-  const txt = $('aiReply').textContent || '';
+  const box=$('aiChat'); const txt = box ? Array.from(box.children).map(x=>x.textContent).filter(Boolean).slice(-1)[0] || '' : '';
   const m = txt.match(/respuesta sugerida\s*:?\s*([\s\S]*?)(?:\n\s*\d\)|\n\s*variante|$)/i);
   $('replyText').value = (m ? m[1].trim() : txt.trim()).slice(0, 2000);
   $('replyText').focus();
@@ -713,21 +795,32 @@ async function copyAiReply() {
 async function loadAiHistory() {
   const r = await api('/admin/ai-history');
   const msgs = (r.messages||[]).slice(-8).reverse();
-  if (!msgs.length) { $('aiHistoryBox').innerHTML = '<div class="small muted">Sin historial de asistente.</div>'; return; }
-  $('aiHistoryBox').innerHTML = '<div style="margin-top:8px"><strong>Historial reciente IA</strong>' + msgs.map(m=>`
+  if (!msgs.length) { if($('aiHistoryBox')) $('aiHistoryBox').innerHTML = '<div class="small muted">Sin historial de asistente.</div>'; return; }
+  if($('aiHistoryBox')) $('aiHistoryBox').innerHTML = '<div style="margin-top:8px"><strong>Historial reciente IA</strong>' + msgs.map(m=>`
     <div class="chat-item" style="cursor:default;margin-top:6px">
       <div class="meta"><span class="badge">${esc(m.assistantMode||'plan')}</span><span>${esc(fmtTs(m.ts))}</span><span>${esc(m.jid||'')}</span></div>
       <div class="sub">${esc((m.message||'').slice(0,120))}</div>
       <div class="preview" style="white-space:normal">${esc((m.reply||'').slice(0,180))}</div>
     </div>`).join('') + '</div>';
 }
+async function showAiHistoryInChat(){
+  const r = await api('/admin/ai-history');
+  const msgs = (r.messages||[]).slice(-20);
+  const box = $('aiChat'); if(!box) return;
+  if(!msgs.length){ box.innerHTML='<div class="msg in">Sin historial previo.</div>'; return; }
+  box.innerHTML='';
+  msgs.forEach(m=>{
+    if(m.message) pushAiChat('in', m.message);
+    if(m.reply) pushAiChat('out', m.reply);
+  });
+}
 async function clearAiHistory() {
   await api('/admin/ai-history/clear', {method:'POST'});
   loadAiHistory();
-  $('aiReply').textContent = 'Historial borrado. Aquí aparecerá el análisis...';
+    const out=$('aiChat'); if(out) out.innerHTML='<div class="msg in">Historial borrado.</div>';
 }
 async function scheduleMessage() {
-  const jid = $('schedJid').value.trim() || currentChat;
+  const jid = $('schedJid').value.trim() || currentSendJid || currentChat;
   const text = $('schedText').value.trim();
   const at = $('schedAt').value;
   if (!jid || !text || !at) { $('schedStatus').textContent = 'Falta chat/JID, mensaje o fecha/hora.'; return; }
@@ -815,6 +908,16 @@ function salesPill(st){
   const v=map[st]||['',st||'—'];
   return '<span class="badge '+v[0]+'">'+v[1]+'</span>';
 }
+let salesUsersCache = [];
+function filterSalesUsers(q){
+  const needle = String(q||'').trim().toLowerCase();
+  const digits = needle.replace(/\D/g,'');
+  document.querySelectorAll('#salesUsers tbody tr').forEach(tr=>{
+    const t = String(tr.textContent||'').toLowerCase();
+    const ok = !needle || t.includes(needle) || (digits && t.replace(/\D/g,'').includes(digits));
+    tr.style.display = ok ? '' : 'none';
+  });
+}
 async function loadSales(){
   try{
     const [ov,od,us,pl]=await Promise.all([
@@ -841,14 +944,15 @@ async function loadSales(){
     }).join('')+'</tbody></table>' : '<div class="empty">No hay pedidos todavía.</div>';
 
     const users=us.users||[];
-    $('salesUsers').innerHTML = users.length ? '<table><thead><tr><th>Cliente</th><th>Plan</th><th>Estado</th><th>Números</th><th>tokens / mensajes</th><th>Mover a plan</th></tr></thead><tbody>'+users.map(u=>{
+    salesUsersCache = users;
+    $('salesUsers').innerHTML = users.length ? '<table><thead><tr><th>Cliente</th><th>Plan</th><th>Estado</th><th>Números</th><th>tokens / mensajes IA / enviados</th><th>Mover a plan</th></tr></thead><tbody>'+users.map(u=>{
       const opts='<option value="">— sin plan —</option>'+salesPlans.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===u.planId?'selected':'')+'>'+esc(p.label)+' · '+p.priceLabel+'</option>').join('');
       return '<tr>'
-        +'<td>'+esc(u.name||'')+'<div class="small muted">'+esc(u.email||'')+' · código '+esc(u.accessCode||'')+'</div></td>'
+        +'<td>'+esc(u.name||'')+'<div class="small muted">'+esc(u.email||'')+'<div class="small muted">Cel: '+esc(u.phone||'-')+'</div><div class="small muted">'+' · código '+esc(u.accessCode||'')+'</div></td>'
         +'<td>'+esc(u.planId||'—')+'</td>'
         +'<td>'+esc(u.planStatus||'—')+(u.planExpiresAt?'<div class="small muted">hasta '+new Date(u.planExpiresAt).toLocaleDateString('es-PE')+'</div>':'')+'</td>'
         +'<td>'+esc(u.numbers||0)+'</td>'
-        +'<td class="small">'+Number(u.usage&&u.usage.tokens||0).toLocaleString('es-PE')+' / '+Number(u.usage&&u.usage.messages||0).toLocaleString('es-PE')+'</td>'
+        +'<td class="small">'+Number(u.usage&&u.usage.tokens||0).toLocaleString('es-PE')+' / '+Number(u.usage&&u.usage.messages||0).toLocaleString('es-PE')+' / '+Number((u.usage&&u.usage.outbound&&u.usage.outbound.total)||0).toLocaleString('es-PE')+'</td>'
         +'<td><select id="pl_'+esc(u.id)+'" style="min-width:170px">'+opts+'</select><button class="btn ghost" onclick="changePlan(\''+esc(u.id)+'\')">Aplicar</button></td>'
         +'</tr>';
     }).join('')+'</tbody></table>' : '<div class="empty">No hay usuarios registrados.</div>';
@@ -1001,6 +1105,26 @@ async function loadTrees(){
   }catch(e){ $('treesList').innerHTML='<div class="empty">Error cargando árboles.</div>'; }
 }
 
+
+async function applyPlanGate(){
+  try{
+    const isClient = new URLSearchParams(location.search).get('mode')==='cliente' || location.pathname.endsWith('/cliente') || document.body.classList.contains('client-mode');
+    const r = await fetch('/admin/license/status'); const j = await r.json();
+    const st = (j && (j.status || j.license)) || j || {};
+    const planNum = Number(String(st.plan||'').replace(/[^0-9]/g,'')) || 1;
+    document.querySelectorAll('[data-plan-min]').forEach(el=>{
+      const min = Number(el.dataset.planMin||1);
+      const show = !isClient || planNum >= min;
+      el.style.display = show ? '' : 'none';
+    });
+    const note=$('aiPlanNote'); if(note && isClient){ note.textContent = 'Plan ' + planNum + ' · ' + (planNum===1 ? 'Plan 1: solo mensajes mecánicos, sin IA.' : 'IA disponible según tu plan.'); }
+    if(isClient){
+      const banner = document.getElementById('modeBanner');
+      if(banner) banner.innerHTML = 'Modo cliente. Plan activo: Plan ' + planNum + '. <a href="/admin" style="color:#7fffe1">Ir a modo administrador</a>';
+    }
+  }catch(e){ }
+}
+applyPlanGate();
 
 async function initClientMode(){
   if(!IS_CLIENT) return;

@@ -1,0 +1,73 @@
+{
+  "company": {
+    "name": "Piston Quarks EIRL",
+    "owner": "Rony",
+    "ownerRole": "CEO",
+    "location": "Huánuco / Lima, Perú",
+    "supportWhatsApp": "+51 930 640 071",
+    "supervisorWhatsApp": "+51928059006",
+    "website": "https://pistonquarks.store",
+    "languagePolicy": "detectar idioma y responder en ese idioma"
+  },
+  "products": [
+    "Piston Bot",
+    "Pistón Bot",
+    "Piston Auto",
+    "Pistón Auto",
+    "Piston POS",
+    "Pistón POS",
+    "Piston POS Inventory",
+    "Pistón POS Inventory",
+    "POS Universal",
+    "Piston Commerce",
+    "Pistón Commerce",
+    "Sistemca",
+    "Sistema Came",
+    "Piston Music",
+    "Pistón Music",
+    "Rompe Idiomas",
+    "Piston Studio",
+    "Pistón Studio",
+    "Piston Visual",
+    "Pistón Visual",
+    "Guionizador",
+    "OpenCode",
+    "Cerebro IA",
+    "Piston Driver",
+    "Pistón Driver",
+    "Gema POS Inventory",
+    "Gema Presencia Digital",
+    "Gema Viralización",
+    "Gema Ingeniería Conversacional",
+    "Gema IA Creativa",
+    "Gema Guionización",
+    "Gema Digitalización",
+    "Gema Automatización"
+  ],
+  "prices": [
+    { "product": "Plan 1 suscripción", "amount": "S/300/mes", "note": "500 respuestas/mes (catalogo hasta 50 productos); local pago único S/4,000; local sin límite propio, solo Meta" },
+    { "product": "Plan 2 suscripción", "amount": "S/700/mes", "note": "1,000 mensajes pensados/mes + 1M tokens; local pago único S/12,000; local sin límite propio, solo Meta" },
+    { "product": "Plan 3 suscripción", "amount": "S/1,300/mes", "note": "3,000 mensajes pensados/mes + 3M tokens + OCR; local pago único S/15,000; local sin límite propio, solo Meta" },
+    { "product": "Plan 1 local", "amount": "S/4,000 pago único", "note": "sin límite propio de mensajes; solo límites/restricciones de Meta; IA/API aparte" },
+    { "product": "Plan 2 local", "amount": "S/12,000 pago único", "note": "sin límite propio de mensajes; solo límites/restricciones de Meta; IA/API aparte" },
+    { "product": "Plan 3 local", "amount": "S/15,000 pago único", "note": "sin límite propio de mensajes; solo límites/restricciones de Meta; IA/API aparte" }
+  ],
+  "links": {
+    "pistonBot": "https://pistonquarks.store/piston-bot",
+    "pistonMusic": "https://pistonquarks.store/piston-music/",
+    "store": "https://pistonquarks.store",
+    "flyers": "/assets/flyers/"
+  },
+  "unknown": [
+    "cualquier precio no listado aquí",
+    "plazos no confirmados",
+    "integraciones no listadas",
+    "casos de éxito no documentados",
+    "datos personales de otros clientes",
+    "acciones ya realizadas no confirmadas"
+  ],
+  "turingBaseline": {
+    "goal": "naturalidad, coherencia, memoria, no invención, identidad segura, silencio en temas ajenos",
+    "notGoal": "garantizar que nadie detecte automatización ni mentir si preguntan directamente"
+  }
+}

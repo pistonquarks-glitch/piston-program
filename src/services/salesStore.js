@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const DEFAULT = { version: 1, users: [], orders: [], usage: {} };
+const DEFAULT = { version: 1, users: [], orders: [], usage: {}, licenses: {}, motors: {} };
 
 function newId(prefix) {
   return prefix + '_' + Date.now().toString(36) + '_' + crypto.randomBytes(4).toString('hex');
@@ -84,6 +84,13 @@ class SalesStore {
 
   getUser(id) { return this.data.users.find(u => u.id === id) || null; }
 
+  // Control por correo y numero: busca al cliente por cualquiera de los dos datos.
+  findUserByEmailOrPhone(identifier) {
+    const byEmail = this.findUserByEmail(identifier);
+    if (byEmail) return byEmail;
+    return this.findUserByPhone(identifier);
+  }
+
   assignPlan(userId, patch) {
     const u = this.getUser(userId);
     if (!u) return null;
@@ -152,16 +159,19 @@ class SalesStore {
         messages: 0,
         conversations: 0,
         jids: [],
+        outbound: { total: 0, text: 0, image: 0, audio: 0, video: 0, document: 0, other: 0 },
         updatedAt: new Date().toISOString()
       };
     }
     const u = this.data.usage[key];
+    if (!u.outbound) u.outbound = { total: 0, text: 0, image: 0, audio: 0, video: 0, document: 0, other: 0 };
     if (u.period !== this._currentPeriod()) {
       u.period = this._currentPeriod();
       u.tokens = 0;
       u.messages = 0;
       u.conversations = 0;
       u.jids = [];
+      u.outbound = { total: 0, text: 0, image: 0, audio: 0, video: 0, document: 0, other: 0 };
     }
     return u;
   }
@@ -171,10 +181,28 @@ class SalesStore {
     return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0');
   }
 
-  recordUsage(tenantId, { tokens = 0, messages = 0, jid = '' } = {}) {
+  recordUsage(tenantId, { tokens = 0, messages = 0, jid = '', cost = 0 } = {}) {
     const u = this._usageFor(tenantId);
     u.tokens += Math.max(0, parseInt(tokens, 10) || 0);
     u.messages += Math.max(0, parseInt(messages, 10) || 0);
+    u.cost = Math.round(((Number(u.cost) || 0) + (Number(cost) || 0)) * 1000000) / 1000000;
+    if (jid) {
+      const j = String(jid);
+      if (!u.jids.includes(j)) {
+        u.jids.push(j);
+        u.conversations = u.jids.length;
+      }
+    }
+    u.updatedAt = new Date().toISOString();
+    this.save();
+    return u;
+  }
+
+  recordOutbound(tenantId, { type = 'text', jid = '' } = {}) {
+    const u = this._usageFor(tenantId);
+    const t = ['text', 'image', 'audio', 'video', 'document'].includes(type) ? type : 'other';
+    u.outbound.total = (u.outbound.total || 0) + 1;
+    u.outbound[t] = (u.outbound[t] || 0) + 1;
     if (jid) {
       const j = String(jid);
       if (!u.jids.includes(j)) {
@@ -189,6 +217,40 @@ class SalesStore {
 
   getUsage(tenantId) { return this._usageFor(tenantId); }
   listUsage() { return Object.values(this.data.usage); }
+
+  _ensureMaps() {
+    if (!this.data.licenses || typeof this.data.licenses !== 'object') this.data.licenses = {};
+    if (!this.data.motors || typeof this.data.motors !== 'object') this.data.motors = {};
+  }
+
+  upsertMotor(deviceHash, patch = {}) {
+    this._ensureMaps();
+    const id = String(deviceHash || '').trim();
+    if (!id) return null;
+    const prev = this.data.motors[id] || { deviceHash: id, createdAt: new Date().toISOString(), usage: { total:0,text:0,image:0,audio:0,video:0,document:0,other:0 } };
+    const next = { ...prev, ...patch, deviceHash: id, updatedAt: new Date().toISOString() };
+    if (patch.usage && prev.usage) next.usage = { ...prev.usage, ...patch.usage };
+    this.data.motors[id] = next;
+    this.save();
+    return next;
+  }
+  getMotor(deviceHash) { this._ensureMaps(); return this.data.motors[String(deviceHash||'').trim()] || null; }
+  listMotors() { this._ensureMaps(); return Object.values(this.data.motors); }
+  findMotorByPhone(phone) {
+    const p = String(phone||'').replace(/\D/g,'');
+    return this.listMotors().find(m => String(m.phone||'').replace(/\D/g,'').endsWith(p) || p.endsWith(String(m.phone||'').replace(/\D/g,'')));
+  }
+
+  setLicense(deviceHash, license) {
+    this._ensureMaps();
+    const id = String(deviceHash || '').trim();
+    if (!id) return null;
+    this.data.licenses[id] = { ...license, deviceHash: id, updatedAt: new Date().toISOString() };
+    this.save();
+    return this.data.licenses[id];
+  }
+  getLicense(deviceHash) { this._ensureMaps(); return this.data.licenses[String(deviceHash||'').trim()] || null; }
+  listLicenses() { this._ensureMaps(); return Object.values(this.data.licenses); }
 }
 
 module.exports = { SalesStore, newId, normEmail };

@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://pistonquarks.store/piston-bot">
   <meta property="og:image" content="https://pistonquarks.store/assets/personajes/piston-humanoide-base.svg">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Piston Bot","applicationCategory":"BusinessApplication","operatingSystem":"Web, Android, Windows","description":"Automatización de WhatsApp con IA, validación de comprobantes, panel por plan y vinculación sin cámara.","url":"https://pistonquarks.store/piston-bot","offers":[{"@type":"Offer","price":"15","priceCurrency":"PEN","name":"Respuestas automáticas"},{"@type":"Offer","price":"50","priceCurrency":"PEN","name":"Cerebro IA sin OCR"},{"@type":"Offer","price":"120","priceCurrency":"PEN","name":"Cerebro IA con OCR"},{"@type":"Offer","price":"50","priceCurrency":"PEN","name":"Reportes gráficos"},{"@type":"Offer","price":"70","priceCurrency":"PEN","name":"CRM"}],"provider":{"@type":"Organization","name":"Piston Quarks"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Puedo probar Piston Bot antes de pagar?","acceptedAnswer":{"@type":"Answer","text":"Sí. El simulador con IA está disponible 24/7 en la nube y funciona con tu negocio antes de cualquier pago."}},{"@type":"Question","name":"¿Cuánto cuesta el cerebro en la nube?","acceptedAnswer":{"@type":"Answer","text":"El Cerebro IA en el servidor gestionado de Piston es una suscripción mensual: S/49,90 sin OCR y S/119,90 con OCR. Incluye mantenimiento, actualizaciones y respaldo, y no requiere instalar nada en el celular."}},{"@type":"Question","name":"¿Qué implica la privacidad máxima en mi PC?","acceptedAnswer":{"@type":"Answer","text":"La implementación de WhatsApp con IA en tu PC cuesta S/1,999,90 por pago único y el consumo de IA y API se factura aparte. Sí hay instalación y configuración en tu equipo: tú eres el servidor, con PC encendida, internet estable y sesión activa; mantenimiento y actualizaciones corren por tu cuenta."}}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Piston Bot","applicationCategory":"BusinessApplication","operatingSystem":"Web, Android, Windows","description":"Automatización de WhatsApp con IA, validación de comprobantes, panel por plan y vinculación sin cámara.","url":"https://pistonquarks.store/piston-bot","offers":[{"@type":"Offer","price":"300","priceCurrency":"PEN","name":"Plan 1 · Suscripción S/300/mes · Local S/4,000 · 1,000 mensajes"},{"@type":"Offer","price":"700","priceCurrency":"PEN","name":"Plan 2 · Suscripción S/700/mes · Local S/12,000 · 5,000 mensajes"},{"@type":"Offer","price":"1300","priceCurrency":"PEN","name":"Plan 3 · Suscripción S/1,300/mes · Local S/15,000 · 8,000 mensajes"}],"provider":{"@type":"Organization","name":"Piston Quarks"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Puedo probar Piston Bot antes de pagar?","acceptedAnswer":{"@type":"Answer","text":"Sí. El simulador con IA está disponible 24/7 en la nube y funciona con tu negocio antes de cualquier pago."}},{"@type":"Question","name":"¿Cuánto cuesta el cerebro en la nube?","acceptedAnswer":{"@type":"Answer","text":"Plan 1 S/300/mes y 500 respuestas; Plan 2 S/700/mes y 1,000 mensajes pensados (+1M tokens); Plan 3 S/1,300/mes y 3,000 mensajes pensados (+3M tokens + OCR). En implementación local: Plan 1 S/3,000, Plan 2 S/8,000, Plan 3 S/15,000. En local no hay límite propio de mensajes, solo los límites de Meta; debes cumplir sus políticas y límites anti-spam, sin mensajes no solicitados, sin evasión, con número y sesión vinculados, PC encendida, internet estable y mantenimiento propio."}},{"@type":"Question","name":"¿Qué implica la privacidad máxima en mi PC?","acceptedAnswer":{"@type":"Answer","text":"La implementación local descarga el software en tu equipo. Plan 1 S/3,000, Plan 2 S/8,000, Plan 3 S/15,000 pago único; consumo IA/API aparte. No hay límite propio de mensajes, solo los límites de Meta; cumple sus políticas y anti-spam, sin evadir restricciones. Tú eres el servidor."}}]}]}</script>
   <link rel="icon" href="/assets/logo-neon.png">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <style>
@@ -52,6 +52,7 @@
     .split .card p{color:var(--muted);font-size:.94rem}
     .price-tag{font-family:JetBrains Mono,monospace;font-size:1.5rem;font-weight:700;color:var(--gold)}
     .old{text-decoration:line-through;color:#7f9c93;font-size:.9rem}
+    .dec{font-size:.62em;vertical-align:baseline;font-weight:inherit}
     .off{font-size:.78rem;color:#041a13;background:var(--gold);padding:3px 9px;border-radius:999px;font-weight:800;margin-left:6px}
     .warn{font-size:.86rem;color:#fde68a;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);padding:12px 14px;border-radius:9px;margin-top:14px}
     .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
@@ -112,81 +113,73 @@
         <a class="btn btn-primary btn-big" href="/piston-bot-simulator">Probar mi bot con IA gratis</a>
         <a class="btn btn-ghost" href="#como-funciona">Ver cómo funciona</a>
       </div>
-      <p class="hint">Sin código. Vinculas con código o QR, sin instalar nada en el celular. La prueba funciona incluso con tu PC apagada.</p>
+      <p class="hint">Sin código. En la nube vinculas con código o QR, sin instalar nada en tu celular. La prueba funciona incluso con tu PC apagada.</p>
     </div>
     <div class="stream">
-      <div><h3>Demo real: entrenar, descargar, conectar y abrir el panel</h3><video controls playsinline preload="none" poster="/videos/posters/whatsapp-ia-peru.jpg"><source src="/videos/whatsapp-ia-peru.mp4" type="video/mp4">Tu navegador no muestra vídeo. <a href="/videos/whatsapp-ia-peru.mp4">Descárgalo aquí</a>.</video></div>
+      <div><h3>Demo: nube sin descargas y privacidad máxima en tu PC</h3><video controls playsinline preload="none" poster="/videos/posters/whatsapp-ia-peru.jpg"><source src="/videos/whatsapp-ia-peru.mp4" type="video/mp4">Tu navegador no muestra vídeo. <a href="/videos/whatsapp-ia-peru.mp4">Descárgalo aquí</a>.</video></div>
       <div class="side">
         <h3>Lo que vas a ver, en orden</h3>
-        <div class="chip"><b>1. Entrenas</b> tu bot con 3 preguntas reales de tu negocio.</div>
-        <div class="chip"><b>2. Descargas</b> el paquete y vinculas con código o QR.</div>
-        <div class="chip"><b>3. Entras</b> al panel y lo dejas respondiendo.</div>
+        <div class="chip"><b>1. Nube Piston</b> entrenas tu bot y lo vinculas con código o QR, sin descargar nada para empezar.</div>
+        <div class="chip"><b>2. Privacidad máxima</b> si quieres control total, descargas el software de control y monitoreo de WhatsApp Web con IA en tu PC.</div>
+        <div class="chip"><b>3. Entras</b> al panel y lo dejas respondiendo con los precios vigentes.</div>
         <a class="btn btn-primary" href="/piston-bot-simulator">Abrir simulador</a>
       </div>
     </div>
   </section>
 
   <section class="section" id="infraestructura">
-    <h2>Dónde corre Piston Bot</h2>
+    <h2>Donde corre Piston Bot</h2>
     <p class="sub">Dos formas de usar el mismo producto. Elige según tu prioridad: comodidad o control total de tus datos.</p>
     <div class="split">
       <div class="card">
         <h3>Primero: cerebro IA en la nube Piston</h3>
-        <p><strong>Suscripción mensual.</strong> El Cerebro IA sin OCR cuesta S/49,90 al mes y el Cerebro IA con OCR cuesta S/119,90 al mes. Corre en nuestro servidor de forma segura y gestionada: nosotros hacemos el mantenimiento, las actualizaciones y el respaldo. No instalas nada en tu celular; solo vinculas tu WhatsApp con un código de 8 dígitos o con QR y empiezas a atender.</p>
-        <p class="hint">Recomendado si quieres olvidarte del servidor. La web, las guías y el simulador están disponibles 24/7 aunque tu PC esté apagada.</p>
+        <p><strong>Suscripción mensual, sin descargar nada para empezar.</strong> Corre en nuestro servidor de forma segura y gestionada: nosotros hacemos el mantenimiento, las actualizaciones y el respaldo. Vinculas tu WhatsApp con un código de 8 dígitos o con QR y empiezas a atender.</p>
+        <p style="color:var(--gold);font-weight:800;margin:10px 0">Suscripción mensual con límite de mensajes por plan.</p>
+        <p><span class="price-tag">S/ 300/mes</span> Plan 1 · 500 respuestas pregrabadas · licencia permanente S/ 4,000</p>
+        <p><span class="price-tag">S/ 700/mes</span> Plan 2 · 1,000 mensajes pensados + 1M tokens · licencia permanente S/ 12,000</p>
+        <p><span class="price-tag">S/ 1,300/mes</span> Plan 3 · 3,000 mensajes pensados + 3M tokens + OCR · licencia permanente S/ 15,000</p>
+        <p class="hint">Recomendado si quieres empezar rápido. La web, las guías y el simulador están disponibles 24/7 aunque tu PC esté apagada.</p>
       </div>
       <div class="card">
-        <h3>Después: el mismo servicio con privacidad máxima en tu PC</h3>
-        <p>Si te preocupa la privacidad, implementamos el mismo WhatsApp con IA en tu propio equipo: tus conversaciones y datos se quedan en tu casa u oficina. La implementación es de pago único; el consumo de IA y API se factura aparte según tu uso. Aquí no hay enlace mágico: sí hay instalación y configuración en tu PC, y tú eres el servidor.</p>
-        <p style="color:var(--gold);font-weight:800">Precios de infarto por Black Friday, por tiempo limitado.</p>
-        <p><span class="old">S/ 3,000</span> <span class="price-tag">S/ 1,199,90</span><span class="off">-60%</span><br><small>Árboles de decisión e implementación local</small></p>
-        <p><span class="old">S/ 6,000</span> <span class="price-tag">S/ 1,999,90</span><span class="off">-67%</span><br><small>WhatsApp + IA en tu PC propia</small></p>
-        <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20la%20implementaci%C3%B3n%20en%20mi%20PC%20propia%20de%20WhatsApp%20con%20IA%20%28Black%20Friday%20S%2F1999%29.%20Expl%C3%ADquenme%20los%20requisitos%20antes%20de%20pagar.">Consultar implementación local</a>
-        <div class="warn">Ser servidor propio significa: PC encendida de forma continua, internet estable, sesión de WhatsApp vinculada y activa, actualizaciones y mantenimiento a tu cargo. Si el equipo se apaga o se corta la red, el bot deja de responder hasta que lo restaures. Nosotros te entregamos la implementación; la operación diaria depende de ti.</div>
+        <h3>Después: privacidad máxima en tu PC</h3>
+        <p><strong>Aquí sí descargas el software.</strong> Si te preocupa la privacidad, implementamos el mismo WhatsApp con IA en tu propio equipo: descargas el software de control y monitoreo de WhatsApp Web con IA desde tu propia PC. Tus conversaciones y datos se quedan en tu casa u oficina.</p>
+        <p style="color:var(--gold);font-weight:800;margin:10px 0">Licencia permanente: mensajes y OCR sin limite propio segun plan (sujeto a Meta). Tokens incluidos no acumulables: Plan 2 5,000,000/mes por 6 meses; Plan 3 5,000,000/mes por 8 meses.</p>
+        <p><span class="price-tag">S/ 4,000</span> Plan 1 licencia permanente</p><p><span class="price-tag">S/ 12,000</span> Plan 2 licencia permanente</p><p><span class="price-tag">S/ 15,000</span> Plan 3 licencia permanente</p>
+        <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20implementaci%C3%B3n%20local%20Plan%201%2C%202%20o%203.%20Necesito%20precios%20y%20activaci%C3%B3n.">Consultar implementación local</a>
+        <div class="warn">Ser servidor propio significa: PC encendida de forma continua, internet estable, sesión de WhatsApp vinculada y activa, actualizaciones y mantenimiento a tu cargo. Si el equipo se apaga o se corta la red, el bot deja de responder hasta que lo restaures.</div>
       </div>
     </div>
   </section>
 
   <section class="section" id="como-funciona">
     <h2>Cómo funciona</h2>
-    <p class="sub">Primero pruebas, luego decides. Sin pagos anticipados ni tramites antes de ver el bot respondiendo.</p>
+    <p class="sub">Primero pruebas, luego decides. Sin pagos anticipados ni trámites antes de ver el bot respondiendo.</p>
     <div class="steps">
       <div class="step"><div class="n">1</div><h4>Prueba gratis</h4><p>Entra al simulador con IA y entrena a tu bot con tu negocio.</p></div>
       <div class="step"><div class="n">2</div><h4>Elige plan y modalidad</h4><p>Nube gestionada o implementación en tu PC, según tu prioridad.</p></div>
       <div class="step"><div class="n">3</div><h4>Paga y envía comprobante</h4><p>Por Plin/Yape o transferencia; adjuntas la constancia por WhatsApp.</p></div>
-      <div class="step"><div class="n">4</div><h4>Activa tu bot</h4><p>Si elegiste nube, recibes tu panel y vinculas WhatsApp con código o QR, sin instalar nada en el celular. Si elegiste PC propia, instalamos y configuramos el programa en tu equipo.</p></div>
+      <div class="step"><div class="n">4</div><h4>Activa tu bot</h4><p>Si elegiste nube, recibes tu panel y vinculas WhatsApp con código o QR. Si elegiste PC propia, descargas el instalador, ingresas tu clave y el panel queda listo para escanear.</p></div>
     </div>
   </section>
 
   <section class="section" id="planes">
     <h2>Planes Piston Bot</h2>
-    <p class="sub">Precios Black Friday para los 20 primeros clientes. Te confirmamos por WhatsApp el monto exacto y el precio de renovación antes de activar tu bot. Cada botón abre WhatsApp con tu producto ya escrito.</p>
+    <p class="sub">Suscripción mensual o licencia permanente. Panel seguro por HTTPS con acceso controlado. Cada botón abre WhatsApp con tu producto ya escrito.</p>
     <div class="levels">
-      <div class="level">
-        <h3>Nivel 1 · Arranque</h3>
-        <div class="product"><div class="name">Respuestas automáticas</div><div class="price">S/ 14,90 <small>/ primer mes</small></div><p>Respuestas por gatillos, panel propio y un número. Para empezar a ordenar tus consultas.</p><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20contratar%20Piston%20Bot%20-%20Respuestas%20autom%C3%A1ticas%20%28plan%20automatizadas%2C%20Black%20Friday%20S%2F15%29.%20Quiero%20que%20me%20guien%20para%20pagar%20y%20activar%20mi%20bot.">Elegir</a></div>
-      </div>
-      <div class="level featured">
-        <h3>Nivel 2 · Cerebro IA</h3>
-        <div class="product"><div class="name">Cerebro IA sin OCR</div><div class="price">S/ 49,90 <small>/ primer mes</small></div><p>IA que entiende preguntas, flujos listos y seguimiento de conversaciones.</p><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20contratar%20Piston%20Bot%20-%20Cerebro%20IA%20sin%20OCR%20%28plan%20cerebro_sin_ocr%2C%20Black%20Friday%20S%2F50%29.%20Quiero%20que%20me%20guien%20para%20pagar%20y%20activar%20mi%20bot.">Elegir</a></div>
-        <div class="product"><div class="name">Cerebro IA con OCR</div><div class="price">S/ 119,90 <small>/ primer mes</small></div><p>Todo lo anterior más revisión automática de comprobantes Yape/Plin y reportes.</p><a class="btn btn-primary" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20contratar%20Piston%20Bot%20-%20Cerebro%20IA%20con%20OCR%20%28plan%20cerebro_ocr%2C%20Black%20Friday%20S%2F120%29.%20Quiero%20que%20me%20guien%20para%20pagar%20y%20activar%20mi%20bot.">Elegir</a></div>
-      </div>
-      <div class="level">
-        <h3>Nivel 3 · Control y seguimiento</h3>
-        <div class="product"><div class="name">Reportes gráficos</div><div class="price">S/ 49,90 <small>/ primer mes</small></div><p>Panel con entrantes, salientes, pagos y consumo.</p><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20contratar%20Piston%20Bot%20-%20Reportes%20gr%C3%A1ficos%20%28plan%20reportes_graficos%2C%20Black%20Friday%20S%2F50%29.%20Quiero%20que%20me%20guien%20para%20pagar%20y%20activar%20mi%20bot.">Elegir</a></div>
-        <div class="product"><div class="name">CRM</div><div class="price">S/ 69,90 <small>/ primer mes</small></div><p>Clientes, pedidos y seguimiento comercial en un solo lugar.</p><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20contratar%20Piston%20Bot%20-%20CRM%20%28plan%20crm%2C%20Black%20Friday%20S%2F70%29.%20Quiero%20que%20me%20guien%20para%20pagar%20y%20activar%20mi%20bot.">Elegir</a></div>
-      </div>
+      <div class="level"><h3>Plan 1 · Arranque</h3><p><b>Suscripción S/ 300/mes</b> · 500 respuestas pregrabadas/mes</p><p><b>Licencia permanente S/ 4,000</b> · respuestas de catalogo sin limite propio</p><p>Respuestas pregrabadas, directivas, panel propio y vinculación QR/código.</p><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20Plan%201%20S%2F300%20suscripci%C3%B3n%20o%20S%2F4000%20licencia%20permanente.">Elegir Plan 1</a> <a class="btn btn-ghost" href="/descargar-plan1">Descargar prueba gratis 7 dias</a></div>
+      <div class="level featured"><h3>Plan 2 · Cerebro IA</h3><p><b>Suscripción S/ 700/mes</b> · 1,000 mensajes pensados/mes + 1M tokens</p><p><b>Licencia permanente S/ 12,000</b> · 5,000,000 tokens/mes por 6 meses incluidos</p><p>IA, ventas, pagos, seguimiento, OCR opcional y reportes.</p><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20Plan%202%20S%2F700%20suscripci%C3%B3n%20o%20S%2F12000%20licencia%20permanente.">Elegir Plan 2</a> <a class="btn btn-ghost" href="/descargar-plan2">Descargar prueba gratis 7 dias</a></div>
+      <div class="level"><h3>Plan 3 · Control</h3><p><b>Suscripción S/ 1,300/mes</b> · 3,000 mensajes pensados/mes + 3M tokens + OCR</p><p><b>Licencia permanente S/ 15,000</b> · 5,000,000 tokens/mes por 8 meses incluidos</p><p>Ingresos/egresos, gráficas, Excel/CSV, Sheets, CRM e integraciones.</p><a class="btn btn-primary" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20Plan%203%20S%2F1300%20suscripci%C3%B3n%20o%20S%2F15000%20licencia%20permanente.">Elegir Plan 3</a> <a class="btn btn-ghost" href="/descargar-plan3">Descargar prueba gratis 7 dias</a></div>
     </div>
-    <div class="card" style="margin-top:16px"><h3>Sobre los 1,000 mensajes del Cerebro IA</h3><p>En una calificación típica se usan entre 10 y 15 mensajes por prospecto: preguntar, enviar opciones, resolver dudas y agendar. Por eso 1,000 mensajes al mes equivalen aproximadamente a <strong>80 a 100 prospectos atendidos</strong>. No se acumulan de un mes a otro, pero puedes recargar cuando lo necesites y te mostramos el consumo en tu panel.</p></div>
+    <div class="card" style="margin-top:16px"><h3>Reglas de uso y cumplimiento</h3><p><b>Suscripción nube:</b> mensajes limitados por plan. <b>Licencia permanente:</b> el bot corre en tu PC y los mensajes dependen de tu operación y de las políticas vigentes de Meta/WhatsApp. Piston Bot funciona con consentimiento, solo responde conversaciones entrantes o autorizadas, respeta STOP, privacidad, calidad del número y las políticas comerciales de Meta. El cliente se compromete a no usar el sistema para spam, fraude, suplantación, hackeos ni acciones que violen estas reglas.</p></div>
   </section>
 
-  <section class="section" id="paneles">
+<section class="section" id="paneles">
     <h2>Qué incluye cada plan</h2>
     <p class="sub">Vídeos reales del panel de cada plan para que sepas exactamente qué estás contratando. El bot llega preconfigurado: solo pones tus datos, vinculas WhatsApp y entras al panel.</p>
     <div class="levels">
       <div class="level"><h3>Plan 1 · Arranque</h3><video controls playsinline preload="none" poster="/videos/posters/panel-plan1.jpg"><source src="/videos/panel-plan1.mp4" type="video/mp4">Tu navegador no muestra vídeo. <a href="/videos/panel-plan1.mp4">Descárgalo aquí</a>.</video><p>Resumen, 50 árboles de decisión, directivas, conversaciones e instalación con descargas y vinculación.</p></div>
-      <div class="level featured"><h3>Plan 2 · Cerebro IA</h3><video controls playsinline preload="none" poster="/videos/posters/panel-plan2.jpg"><source src="/videos/panel-plan2.mp4" type="video/mp4">Tu navegador no muestra vídeo. <a href="/videos/panel-plan2.mp4">Descárgalo aquí</a>.</video><p>Ventas dirigidas, pagos recibidos, análisis de conversaciones e instalación. 1,000 mensajes al mes.</p></div>
-      <div class="level"><h3>Plan 3 · Control</h3><video controls playsinline preload="none" poster="/videos/posters/panel-plan3.jpg"><source src="/videos/panel-plan3.mp4" type="video/mp4">Tu navegador no muestra vídeo. <a href="/videos/panel-plan3.mp4">Descárgalo aquí</a>.</video><p>Ingresos y egresos con gráficas, integraciones Excel/CSV y Sheets, CRM y gráficas, e instalación.</p></div>
+      <div class="level featured"><h3>Plan 2 · Cerebro IA</h3><video controls playsinline preload="none" poster="/videos/posters/panel-plan2.jpg"><source src="/videos/panel-plan2.mp4" type="video/mp4">Tu navegador no muestra vídeo. <a href="/videos/panel-plan2.mp4">Descárgalo aquí</a>.</video><p>Ventas dirigidas, pagos recibidos, análisis de conversaciones e instalación. 1,000 mensajes pensados al mes.</p></div>
+      <div class="level"><h3>Plan 3 · Control</h3><video controls playsinline preload="none" poster="/videos/posters/panel-plan3.jpg"><source src="/videos/panel-plan3.mp4" type="video/mp4">Tu navegador no muestra vídeo. <a href="/videos/panel-plan3.mp4">Descárgalo aquí</a>.</video><p>Ingresos y egresos con gráficas, integraciones Excel/CSV y Sheets, CRM y gráficas, e instalación. 3,000 mensajes pensados al mes.</p></div>
     </div>
     <p class="hint" style="color:var(--muted)">Las pantallas mostradas son una vista de ejemplo del panel con datos ilustrativos.</p>
   </section>
@@ -205,19 +198,14 @@
     </div>
   </section>
 
-  <section class="section" id="black-friday">
-    <h2>Black Friday de esta semana: antes y ahora</h2>
-    <p class="sub">Precios tachados con el descuento porcentual aplicado durante toda esta semana, solo para los 20 primeros clientes.</p>
-    <div class="card"><p><span class="old">S/ 299</span> → <b>S/ 14,90</b> (-95%) respuestas automáticas · <span class="old">S/ 750</span> → <b>S/ 49,90</b> (-93%) Cerebro IA sin OCR · <span class="old">S/ 1,699</span> → <b>S/ 119,90</b> (-93%) Cerebro IA con OCR · <span class="old">S/ 2,499</span> → <b>S/ 1,999,90</b> (-20%) IA en PC propia.</p><p class="small">Además: reportes S/49,90 y CRM S/69,90 al mes; árboles en PC S/1,199,90 pago único.</p></div>
-  </section>
-
+  <!-- Precios unicos: Plan 1 S/300/S/4,000 (500 respuestas); Plan 2 S/700/S/12,000 (1,000 pensados + 1M tokens; permanente 5M tokens x6m); Plan 3 S/1,300/S/15,000 (3,000 pensados + 3M tokens + OCR; permanente 5M tokens x8m). -->
   <section class="section" id="faq">
     <h2>Preguntas frecuentes</h2>
     <div class="faq">
       <details><summary>¿Puedo probar antes de pagar?</summary><p>Sí. El simulador con IA funciona 24/7 en la nube, sin pago y con tu propia información de negocio. Recién cuando veas que responde bien eliges plan.</p></details>
-      <details><summary>¿La suscripción mensual del cerebro en la nube es segura?</summary><p>Sí. El Cerebro IA se ejecuta en el servidor gestionado de Piston: S/49,90 al mes sin OCR y S/119,90 al mes con OCR. Incluye mantenimiento, actualizaciones y respaldo; tus conversaciones se manejan en ese entorno.</p></details>
-      <details><summary>¿Necesito instalar algo en mi celular?</summary><p>En la modalidad nube no: vinculas tu número con un código de 8 dígitos o con QR desde el panel y no se instala nada en el teléfono. En la modalidad de PC propia sí instalamos y configuramos el programa en tu equipo, porque tú eres el servidor.</p></details>
-      <details><summary>¿Qué pasa si me quedo sin mensajes?</summary><p>Puedes recargar en cualquier momento. El panel muestra cuántos mensajes llevas usados y cuántos te quedan.</p></details>
+      <details><summary>¿Cuánto cuestan los planes?</summary><p>Plan 1: suscripción S/300/mes y 500 respuestas, local S/4,000; Plan 2: suscripción S/700/mes y 1,000 mensajes pensados (+1M tokens), local S/12,000; Plan 3: suscripción S/1,300/mes y 3,000 mensajes pensados (+3M tokens + OCR), local S/15,000. En local no hay límite propio de mensajes, solo límites de Meta; cumple sus políticas y anti-spam. Consumo IA/API aparte.</p></details>
+      <details><summary>¿Necesito descargar algo para empezar?</summary><p>Para empezar en la nube, no: vinculas tu número con un código de 8 dígitos o con QR y no descargas nada en tu celular. Si eliges privacidad máxima en tu PC, ahí sí descargas el software de control y monitoreo de WhatsApp Web con IA en tu propio equipo.</p></details>
+      <details><summary>¿Qué pasa si me quedo sin mensajes?</summary><p>En suscripción, el panel muestra usados/restantes y puedes cambiar de plan; en local no hay límite propio, pero si Meta limita tu cuenta no hay forma honesta de sortearlo.</p></details>
       <details><summary>¿Dónde están mis conversaciones?</summary><p>En la modalidad nube gestionada, Piston administra el servicio. En la implementación en tu PC propia, las conversaciones y los datos permanecen en tu equipo; por eso esa modalidad requiere que tu PC funcione como servidor.</p></details>
       <details><summary>¿Puedo cambiar de plan después?</summary><p>Sí. Escríbenos por WhatsApp y ajustamos tu plan o añadimos reportes y CRM según lo que necesites.</p></details>
     </div>
@@ -226,7 +214,7 @@
   <section class="section" id="pago">
     <h2>Zona de pago</h2>
     <p class="sub">Usa esta sección solo después de probar y elegir plan. Confirma tus datos y envía el comprobante por WhatsApp para validar la activación.</p>
-    <div class="card" style="margin-bottom:14px"><p><strong>Plan seleccionado:</strong> <span id="planSel">Piston Bot - Automáticas</span></p></div>
+    <div class="card" style="margin-bottom:14px"><p><strong>Plan seleccionado:</strong> <span id="planSel">Respuestas automáticas o mecánicas</span></p></div>
     <div class="paygrid">
       <div class="card pay"><div class="lbl">Plin / Yape</div><div class="num">930 640 071</div><div class="small">A nombre de Cristian Valverde</div></div>
       <div class="card pay"><div class="lbl">Interbank · Cuenta Simple Soles</div><div class="num">898 3510803100</div><div class="small">CCI: 00389801351080310040</div></div>
@@ -238,16 +226,41 @@
     </div>
   </section>
 
+  <section class="section" id="seguridad-activacion">
+    <h2>No vemos tus conversaciones. Tu negocio sigue siendo tuyo.</h2>
+    <p class="sub">Piston Bot es solo el canal que responde por ti con IA. Tus datos, conversaciones y plan están separados por usuario. No mezclamos información entre clientes y no hay acceso directo a tus conversaciones privadas.</p>
+    <div class="paygrid">
+      <div class="card"><h3>Qué sí protegemos</h3><p class="sub">Cada usuario tiene sus propios datos y su plan. Solo la cuenta con acceso al panel puede ver tus conversaciones. La información se usa para responder en tu chat, no se revela a otros clientes.</p></div>
+      <div class="card"><h3>Qué es escanear el QR</h3><p class="sub">El QR vincula tu número a una sesión de WhatsApp. No muestra tus conversaciones en nuestra pantalla. No necesitas cámara si prefieres el código de 8 dígitos. Escanear el QR no da acceso a tu panel.</p></div>
+      <div class="card"><h3>Funciones por plan</h3><p class="sub">Todas las funciones se ven, pero se activan según tu plan. Si falta algo, verás sus beneficios y un botón para subir o activar por WhatsApp. El Plan 3 incluye todas las funciones activables.</p></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Cómo pagar y activar, paso a paso</h3>
+      <ol style="margin:8px 0 0 18px;padding:0">
+        <li><b>Prueba</b> tu bot gratis y elige tu plan.</li>
+        <li><b>Paga</b> con los datos de abajo.</li>
+        <li><b>Envía por WhatsApp</b> al +51 930 640 071 tu comprobante, nombre, plan, correo y número.</li>
+        <li><b>Te verificamos</b> que el comprobante sea válido y vaya al destino oficial. Si falta un dato o hay duda, te lo pedimos o lo revisamos. Revisión al +51 930 640 071.</li>
+        <li><b>Te enviamos</b> tu contraseña de activación por WhatsApp.</li>
+        <li><b>Activamos</b> tu plan y te avisamos que tu plan ha sido activado.</li>
+      </ol>
+    </div>
+    <div class="card pay" style="margin-top:16px"><div class="lbl">Mis datos de pago</div>
+      <p class="sub">Plin / Yape 930 640 071 a nombre de Cristian Valverde. Interbank Cuenta Simple Soles 898 3510803100. CCI 00389801351080310040. WhatsApp +51 930 640 071. Piston Quarks.</p>
+      <a id="waActivar" class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20ya%20pagu%C3%A9%2C%20env%C3%ADo%20mi%20comprobante.%20Nombre%3A%20.%20Plan%3A%20.%20Correo%3A%20.%20N%C3%BAmero%3A%20.%20Quiero%20activar%20mi%20plan.">Enviar comprobante y pedir activación por WhatsApp</a>
+    </div>
+  </section>
+
   <section class="final">
     <h2>Prueba primero. Decide después.</h2>
     <p>Entra al simulador, entrena tu bot con tu negocio y ve cómo responde en menos de 3 minutos.</p>
     <a class="btn btn-primary btn-big" href="/piston-bot-simulator">Probar mi bot con IA gratis</a>
   </section>
 
-  <footer>Piston Quarks · Piston Bot — automatización de WhatsApp con IA, nube gestionada o implementación en tu PC.</footer>
+  <footer>Piston Quarks · Piston Bot — automatización de WhatsApp con IA. Nube sin descargas para empezar o software de control en tu PC para privacidad máxima.</footer>
 </div>
 <script>
-  let plan = 'Piston Bot - Automáticas';
+  let plan = 'Plan 1 · Respuestas automáticas o mecánicas (S/300/mes suscripción o S/4,000 licencia permanente)';
   const WHATSAPP = 'https://wa.me/51930640071?text=';
   function selectPlan(p){ plan = p; const el = document.getElementById('planSel'); if(el) el.textContent = p; updateWa(); }
   function updateWa(){
@@ -259,5 +272,11 @@
   });
   updateWa();
 </script>
-</body>
+
+<section id="politicas-antibaneo" style="max-width:1100px;margin:28px auto;padding:24px;border:1px solid #1f3a3a;border-radius:18px;background:#0b171c;color:#d8f3ee">
+  <h2 style="margin:0 0 10px 0;color:#7fffe1">Políticas de uso seguro, antibloqueo y privacidad</h2>
+  <p style="margin:0 0 10px 0">Piston Bot opera con controles de cumplimiento: responde conversaciones entrantes o autorizadas, respeta STOP, aplica límites de ritmo, evita repeticiones y bloquea prácticas de spam o envíos masivos.</p>
+  <p style="margin:0 0 10px 0">Está prohibido usar el sistema para spam, fraude, suplantación, hackeo, evasión de controles o cualquier acción que viole las políticas de Meta/WhatsApp. Si el cliente incumple estas reglas o modifica el programa, la responsabilidad será del cliente.</p>
+  <p style="margin:0">Piston Quarks garantiza que el software aplica estos controles de funcionamiento seguro dentro del producto. <a href="/piston-bot-politicas" style="color:#7fffe1">Ver políticas completas</a>.</p>
+</section></body>
 </html>

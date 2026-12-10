@@ -9,28 +9,45 @@ routes = [
   { pattern = "pistonquarks.store/piston-bot-sitemap.xml", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "pistonquarks.store/sitemap.xml", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "pistonquarks.store/robots.txt", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
-  { pattern = "pistonquarks.store/importaciones*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
-  { pattern = "pistonquarks.store/energia*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
+  # /importaciones* se sirve directo de pistonquarks.store; se quito el snapshot Piston Bot.  { pattern = "pistonquarks.store/energia*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "pistonquarks.store/assets/logo-neon.png", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "pistonquarks.store/assets/personajes*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "pistonquarks.store/assets/flyers*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
+  { pattern = "pistonquarks.store/assets/contratos*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "pistonquarks.store/flyers-carrusel*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
+  { pattern = "pistonquarks.store/alianzas-piston-bot*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
+  { pattern = "pistonquarks.store/registro-piston-bot*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
+  { pattern = "pistonquarks.store/panel-registro*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "pistonquarks.store/videos*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "pistonquarks.store/pistonbot-indexnow-20261127a1b2c3d4.txt", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "pistonquarks.store/blog*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "pistonquarks.store/api/simulator*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
+  { pattern = "pistonquarks.store/api/registro*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
+  { pattern = "pistonquarks.store/api/motor*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
+  { pattern = "pistonquarks.store/api/license*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "pistonquarks.store/panel-plan*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "pistonquarks.store/mi-panel*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "pistonquarks.store/panel-cliente*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "pistonquarks.store/instalacion*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "pistonquarks.store/setup*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "pistonquarks.store/public/*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
-  { pattern = "pistonquarks.store/admin*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" }
+  { pattern = "pistonquarks.store/admin*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
+  { pattern = "pistonquarks.store/descargar-plan1*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
+  { pattern = "pistonquarks.store/descargar-plan2*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
+  { pattern = "pistonquarks.store/descargar-plan3*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" }
 ]
 
 [[env.production.kv_namespaces]]
 binding = "PISTON_SIM"
 id = "ae479db471f54993928bc0f4a30ea1a6"
+
+[[env.production.durable_objects.bindings]]
+name = "LICENSE_DO"
+class_name = "LicenseDO"
+
+[[env.production.migrations]]
+tag = "v1-license-do"
+new_sqlite_classes = ["LicenseDO"]
 
 [env.production.vars]
 ORIGIN = "https://wa.pistonquarks.store"

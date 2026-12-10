@@ -13,12 +13,22 @@ function json(data, status = 200) {
   });
 }
 
+const BF_BAR = '';
+
 async function asset(env, request, pathname) {
   const u = new URL(request.url);
   const bust = String(pathname).match(/[^?]+\.([a-z0-9]+)$/i);
   u.pathname = pathname;
   if (!bust) u.searchParams.set('v', '20261201');
   const res = await env.ASSETS.fetch(new Request(u.toString(), request));
+  const ct = String(res.headers.get('content-type') || '');
+  if (ct.includes('text/html')) {
+    let html = await res.text();
+    if (html.includes('<body')) html = html.replace(/<body([^>]*)>/i, `<body$1>${BF_BAR}`);
+    const out = new Response(html, res);
+    out.headers.set('Cache-Control', 'no-store');
+    return out;
+  }
   const out = new Response(res.body, res);
   if (!bust) out.headers.set('Cache-Control', 'no-store');
   return out;
@@ -101,6 +111,45 @@ function configKey(email, code) {
   return String(email || '').trim().toLowerCase() + '|' + String(code || '').trim().toUpperCase();
 }
 
+export class LicenseDO {
+  constructor(state, env) { this.state = state; this.env = env; }
+  async fetch(request) {
+    const url = new URL(request.url);
+    const p = url.pathname;
+    if (p === '/create' && request.method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const key = String(b.key || '').trim().toUpperCase();
+      if (!key) return json({ ok:false, error:'falta_key' }, 400);
+      const existing = await this.state.storage.get('key:' + key);
+      if (existing) return json({ ok:false, error:'ya_existe' }, 409);
+      const rec = { key, kind: String(b.kind||'install'), plan: String(b.plan||'Plan 2'), planId: String(b.planId||'annual'), period: String(b.period||'MES'), days: parseInt(b.days||30,10)||30, status: 'new', createdAt: new Date().toISOString(), createdBy: String(b.by||'panel'), note: String(b.note||''), phone: String(b.phone||''), email: String(b.email||'') };
+      await this.state.storage.put('key:' + key, rec);
+      return json({ ok:true, key: rec });
+    }
+    if (p === '/claim' && request.method === 'POST') {
+      const b = await request.json().catch(() => ({}));
+      const key = String(b.key || '').trim().toUpperCase();
+      const deviceHash = String(b.deviceHash || '').trim();
+      if (!key || !deviceHash) return json({ ok:false, error:'faltan_datos' }, 400);
+      const rec = await this.state.storage.get('key:' + key);
+      if (!rec) return json({ ok:false, error:'clave_no_existe' }, 404);
+      if (rec.status === 'used') {
+        if (rec.deviceHash === deviceHash) return json({ ok:true, reused:true, key: rec });
+        return json({ ok:false, error:'clave_ya_usada', usedAt: rec.usedAt }, 409);
+      }
+      rec.status = 'used'; rec.deviceHash = deviceHash; rec.usedAt = new Date().toISOString(); rec.phone = rec.phone || String(b.phone||''); rec.email = rec.email || String(b.email||'');
+      await this.state.storage.put('key:' + key, rec);
+      return json({ ok:true, reused:false, key: rec });
+    }
+    if (p === '/status' && request.method === 'GET') {
+      const key = String(url.searchParams.get('key') || '').trim().toUpperCase();
+      const rec = await this.state.storage.get('key:' + key);
+      return json({ ok:true, key: rec || null });
+    }
+    return json({ ok:false, error:'not_found' }, 404);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -134,6 +183,186 @@ export default {
         return json(raw ? { ok: true, config: JSON.parse(raw) } : { ok: false, error: 'sin_config' });
       }
 
+      // --- Alianzas / registro ---
+      if (p === '/alianzas-piston-bot') return asset(env, request, '/alianzas-piston-bot.html');
+      if (p === '/registro-piston-bot') return asset(env, request, '/registro-piston-bot.html');
+      if ((p === '/api/registro/cliente' || p === '/api/registro/promotor') && request.method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        const tipo = p.endsWith('/promotor') ? 'promotor' : 'cliente';
+        const rec = { ...b, tipo, ts: b.ts || new Date().toISOString() };
+        const id = Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+        await env.PISTON_SIM.put('REG:' + tipo + ':' + id, JSON.stringify(rec));
+        return json({ ok: true, id });
+      }
+      if (p === '/api/registro/list' && request.method === 'GET') {
+        const code = url.searchParams.get('code') || '';
+        if (code !== (env.REGISTRO_CODE || 'piston2026')) return json({ ok:false, error:'unauthorized' }, 401);
+        const tipo = url.searchParams.get('tipo') || '';
+        const prefix = tipo ? 'REG:' + tipo + ':' : 'REG:';
+        const list = await env.PISTON_SIM.list({ prefix, limit: 500 });
+        const items = [];
+        for (const k of list.keys) {
+          const raw = await env.PISTON_SIM.get(k.name);
+          if (raw) try { items.push({ id: k.name, ...JSON.parse(raw) }); } catch(e) {}
+        }
+        items.sort((a,b)=>String(b.ts||'').localeCompare(String(a.ts||'')));
+        return json({ ok:true, items });
+      }
+      if (p === '/panel-registro') return asset(env, request, '/panel-registro.html');
+
+      // --- Claves de instalación/activación (un solo uso, DO) ---
+      if (p === '/api/license/create' && request.method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        const code = String(b.code || url.searchParams.get('code') || '');
+        if (code !== (env.REGISTRO_CODE || 'piston2026')) return json({ ok:false, error:'unauthorized' }, 401);
+        const id = env.LICENSE_DO.idFromName('piston-keys');
+        const stub = env.LICENSE_DO.get(id);
+        return stub.fetch(new Request('https://do/create', { method:'POST', body: JSON.stringify(b) }));
+      }
+      if (p === '/api/license/claim' && request.method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        const id = env.LICENSE_DO.idFromName('piston-keys');
+        const stub = env.LICENSE_DO.get(id);
+        return stub.fetch(new Request('https://do/claim', { method:'POST', body: JSON.stringify(b) }));
+      }
+      if (p === '/api/license/status' && request.method === 'GET') {
+        const key = url.searchParams.get('key') || '';
+        const id = env.LICENSE_DO.idFromName('piston-keys');
+        const stub = env.LICENSE_DO.get(id);
+        return stub.fetch(new Request('https://do/status?key=' + encodeURIComponent(key)));
+      }
+
+      // --- Registro de motores instalados (huella + uso) ---
+      if (p === '/api/motor/register' && request.method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        const deviceHash = String(b.deviceHash || '').trim().slice(0, 128);
+        if (!deviceHash) return json({ ok: false, error: 'falta_device_hash' }, 400);
+        const key = 'MOTOR:' + deviceHash;
+        const prevRaw = await env.PISTON_SIM.get(key);
+        const prev = prevRaw ? JSON.parse(prevRaw) : {};
+        const rec = {
+          ...prev,
+          deviceHash,
+          email: String(b.email || prev.email || '').trim().toLowerCase(),
+          phone: String(b.phone || prev.phone || '').trim(),
+          name: String(b.name || prev.name || '').trim(),
+          plan: String(b.plan || prev.plan || '').trim(),
+          planId: String(b.planId || prev.planId || '').trim(),
+          keyHint: String(b.keyHint || prev.keyHint || '').trim(),
+          active: b.active !== false,
+          paid: b.paid === true ? true : !!prev.paid,
+          appVersion: String(b.appVersion || prev.appVersion || '').trim(),
+          hostname: String(b.hostname || prev.hostname || '').trim(),
+          platform: String(b.platform || prev.platform || '').trim(),
+          expiresAt: String(b.expiresAt || prev.expiresAt || '').trim(),
+          tokens: b.tokens !== undefined ? Math.max(0, parseInt(b.tokens, 10) || 0) : (prev.tokens || 0),
+          messages: b.messages !== undefined ? Math.max(0, parseInt(b.messages, 10) || 0) : (prev.messages || 0),
+          conversations: b.conversations !== undefined ? Math.max(0, parseInt(b.conversations, 10) || 0) : (prev.conversations || 0),
+          usage: prev.usage || { total: 0, text: 0, image: 0, audio: 0, video: 0, document: 0, other: 0 },
+          createdAt: prev.createdAt || new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          lastSeenAt: new Date().toISOString()
+        };
+        await env.PISTON_SIM.put(key, JSON.stringify(rec));
+        return json({ ok: true, id: deviceHash, plan: rec.plan });
+      }
+      if (p === '/api/motor/usage' && request.method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        const deviceHash = String(b.deviceHash || '').trim().slice(0, 128);
+        if (!deviceHash) return json({ ok: false, error: 'falta_device_hash' }, 400);
+        const key = 'MOTOR:' + deviceHash;
+        const prevRaw = await env.PISTON_SIM.get(key);
+        const prev = prevRaw ? JSON.parse(prevRaw) : { deviceHash, createdAt: new Date().toISOString(), usage: { total: 0, text: 0, image: 0, audio: 0, video: 0, document: 0, other: 0 } };
+        const u = prev.usage || { total: 0, text: 0, image: 0, audio: 0, video: 0, document: 0, other: 0 };
+        // El motor envia TOTALES absolutos del periodo cada minuto: se REEMPLAZA, no se suma.
+        // (Sumar inflaba los conteos en cada sondeo.)
+        const setAbs = (k, n) => { if (n !== undefined && n !== null && n !== '') u[k] = Math.max(0, parseInt(n,10)||0); };
+        setAbs('total', b.total);
+        setAbs('text', b.text);
+        setAbs('image', b.image);
+        setAbs('audio', b.audio);
+        setAbs('video', b.video);
+        setAbs('document', b.document);
+        setAbs('other', b.other);
+        prev.usage = u;
+        if (b.tokens !== undefined) prev.tokens = Math.max(0, parseInt(b.tokens,10)||0);
+        if (b.messages !== undefined) prev.messages = Math.max(0, parseInt(b.messages,10)||0);
+        if (b.conversations !== undefined) prev.conversations = Math.max(0, parseInt(b.conversations,10)||0);
+        if (b.expiresAt) prev.expiresAt = String(b.expiresAt).trim();
+        prev.lastSeenAt = new Date().toISOString();
+        prev.updatedAt = new Date().toISOString();
+        if (b.email) prev.email = String(b.email).trim().toLowerCase();
+        if (b.phone) prev.phone = String(b.phone).trim();
+        if (b.plan) prev.plan = String(b.plan).trim();
+        await env.PISTON_SIM.put(key, JSON.stringify(prev));
+        return json({ ok: true, usage: u });
+      }
+      if (p === '/api/motor/list' && request.method === 'GET') {
+        const code = url.searchParams.get('code') || '';
+        if (code !== (env.REGISTRO_CODE || 'piston2026')) return json({ ok:false, error:'unauthorized' }, 401);
+        const list = await env.PISTON_SIM.list({ prefix: 'MOTOR:', limit: 500 });
+        const items = [];
+        for (const k of list.keys) {
+          const raw = await env.PISTON_SIM.get(k.name);
+          if (raw) try { items.push(JSON.parse(raw)); } catch(e) {}
+        }
+        items.sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
+        if (url.searchParams.get('format') === 'csv') {
+          const cols = ['updatedAt','name','email','phone','plan','planId','active','paid','expiresAt','tokens','messages','conversations','deviceHash','total','text','image','audio','video','document','other','lastSeenAt'];
+          const esc = v => '"' + String(v ?? '').replace(/"/g,'""') + '"';
+          const rows = [cols.join(',')].concat(items.map(m => cols.map(c => {
+            if (['total','text','image','audio','video','document','other'].includes(c)) return esc((m.usage||{})[c]||0);
+            return esc(m[c]);
+          }).join(',')));
+          return new Response(rows.join('\n'), { headers: { 'Content-Type':'text/csv; charset=utf-8', 'Content-Disposition':'attachment; filename="motores_pistonbot.csv"', 'Cache-Control':'no-store' } });
+        }
+        return json({ ok:true, items });
+      }
+      if (p === '/api/motor/update' && request.method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        const code = String(b.code || url.searchParams.get('code') || '');
+        if (code !== (env.REGISTRO_CODE || 'piston2026')) return json({ ok:false, error:'unauthorized' }, 401);
+        const deviceHash = String(b.deviceHash || '').trim();
+        if (!deviceHash) return json({ ok:false, error:'falta_device_hash' }, 400);
+        const key = 'MOTOR:' + deviceHash;
+        const prevRaw = await env.PISTON_SIM.get(key);
+        const prev = prevRaw ? JSON.parse(prevRaw) : { deviceHash, createdAt: new Date().toISOString() };
+        if (b.name !== undefined) prev.name = String(b.name || '').trim();
+        if (b.email !== undefined) prev.email = String(b.email || '').trim().toLowerCase();
+        if (b.phone !== undefined) prev.phone = String(b.phone || '').trim();
+        if (b.plan !== undefined) prev.plan = String(b.plan || '').trim();
+        if (b.planId !== undefined) prev.planId = String(b.planId || '').trim();
+        if (b.status !== undefined) prev.status = String(b.status || '').trim();
+        if (b.active !== undefined) prev.active = !!b.active;
+        prev.updatedAt = new Date().toISOString();
+        await env.PISTON_SIM.put(key, JSON.stringify(prev));
+        return json({ ok:true, motor: prev });
+      }
+      if (p === '/api/motor/status' && request.method === 'GET') {
+        const deviceHash = String(url.searchParams.get('deviceHash') || '').trim();
+        if (!deviceHash) return json({ ok:false, error:'falta_device_hash' }, 400);
+        const raw = await env.PISTON_SIM.get('MOTOR:' + deviceHash);
+        const motor = raw ? JSON.parse(raw) : null;
+        const orderRaw = await env.PISTON_SIM.get('MOTORCMD:' + deviceHash);
+        const command = orderRaw ? JSON.parse(orderRaw) : null;
+        return json({ ok:true, motor, command });
+      }
+      if (p === '/api/motor/command' && request.method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        const code = String(b.code || url.searchParams.get('code') || '');
+        if (code !== (env.REGISTRO_CODE || 'piston2026')) return json({ ok:false, error:'unauthorized' }, 401);
+        const deviceHash = String(b.deviceHash || '').trim();
+        if (!deviceHash) return json({ ok:false, error:'falta_device_hash' }, 400);
+        const cmd = { deviceHash, action: String(b.action || 'activate'), plan: String(b.plan||'Plan 2'), planId: String(b.planId||'annual'), period: String(b.period||'MES'), days: b.days || null, licenseToken: String(b.licenseToken||''), by: String(b.by||'panel'), at: new Date().toISOString() };
+        await env.PISTON_SIM.put('MOTORCMD:' + deviceHash, JSON.stringify(cmd));
+        const prevRaw = await env.PISTON_SIM.get('MOTOR:' + deviceHash);
+        const prev = prevRaw ? JSON.parse(prevRaw) : { deviceHash, createdAt: new Date().toISOString() };
+        prev.pendingCommand = cmd;
+        prev.updatedAt = new Date().toISOString();
+        await env.PISTON_SIM.put('MOTOR:' + deviceHash, JSON.stringify(prev));
+        return json({ ok:true, command: cmd });
+      }
+
       // --- Mi panel: enruta al panel del plan pagado ---
       if (p === '/mi-panel' || p === '/panel-cliente') {
         const email = url.searchParams.get('email') || '';
@@ -149,12 +378,35 @@ export default {
         return Response.redirect(dest.toString(), 302);
       }
 
+      // --- Descarga de instaladores por plan (prueba gratis 7 dias, servido por el puente) ---
+      const DL = { '/descargar-plan1': 'PistonBot-Plan1-Setup.exe', '/descargar-plan2': 'PistonBot-Plan2-Setup.exe', '/descargar-plan3': 'PistonBot-Plan3-Setup.exe' };
+      if (DL[p]) {
+        const dest = new URL('/descargas/' + DL[p] + '?v=110', env.ORIGIN || ORIGIN_FALLBACK);
+        try { return await proxy(env, new Request(dest, request)); }
+        catch (e) { return json({ ok: false, error: 'instalador_no_disponible' }, 503); }
+      }
+
       // --- Paginas estaticas (no dependen de la laptop) ---
-      if (p === '/piston-bot') return asset(env, request, '/piston-bot.html');
-      if (p === '/importaciones/') return asset(env, request, '/importaciones.html');
+      // Links tipo https://pistonquarks.store/piston-bot/<usuario> abren panel propio vía Cloudflare; no exponen IP local.
+      if (p === '/piston-bot' || p === '/piston-bot/') return asset(env, request, '/piston-bot.html');
+      if (p === '/piston-bot-planes' || p === '/piston-bot-planes/') return asset(env, request, '/piston-bot-planes.html');
+    if (p === '/piston-bot-politicas' || p === '/piston-bot-politicas/') return asset(env, request, '/piston-bot-politicas.html');
+      if (p.startsWith('/piston-bot/panel') || (p.startsWith('/piston-bot/') && !p.slice('/piston-bot/'.length).includes('.') && !p.slice('/piston-bot/'.length).includes('/piston-bot-simulator'))) {
+        const raw = p.startsWith('/piston-bot/panel') ? p.slice('/piston-bot/panel'.length) : p.slice('/piston-bot/'.length);
+        const user = String(raw || '').replace(/^\/+/, '').split('/')[0];
+        if (user && !/^[a-z0-9._@+-]{1,64}$/i.test(decodeURIComponent(user))) return json({ ok: false, error: 'usuario_invalido' }, 400);
+        const dest = new URL('/admin/public', url.origin);
+        if (user) dest.searchParams.set('panelUser', decodeURIComponent(user));
+        const search = new URL(request.url).searchParams;
+        for (const [k, v] of search.entries()) if (k !== 'panelUser') dest.searchParams.set(k, v);
+        try { return await proxy(env, new Request(dest, request)); }
+        catch (e) { return json({ ok: false, error: 'puente_apagado' }, 503); }
+      }
+      // /importaciones* la sirve la propia pistonquarks.store (no se sombrea aqui)
       if (p === '/energia/') return asset(env, request, '/energia.html');
       if (p === '/piston-bot-simulator') return asset(env, request, '/piston-bot-simulator.html');
       if (p === '/flyers-carrusel') return asset(env, request, '/flyers-carrusel.html');
+      if (p === '/assets/contratos' || p === '/assets/contratos/') return asset(env, request, '/assets/contratos/index.html');
       // Blog Piston Bot: rutas limpias sin .html
       if (p === '/blogPISTONBOT' || p === '/blogPISTONBOT/') return asset(env, request, '/blogPISTONBOT/index.html');
       if (p.startsWith('/blogPISTONBOT/')) {
