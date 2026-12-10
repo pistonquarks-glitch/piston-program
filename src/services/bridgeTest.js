@@ -3452,6 +3452,26 @@ const server = http.createServer(async (req, res) => {
             sendJson(res, 200, { ok: true, license: lic });
         } catch (e) { sendJson(res, 400, { ok: false, error: String(e && e.message || e) }); }
         return;
+    } else if (pathname === '/admin/remote-motors' && req.method === 'GET') {
+        // Registros de instaladores en pistonquarks.store (correo/numero/plan/consumo). Solo conteos, sin contenido.
+        try {
+            const code = process.env.REGISTRO_CODE || 'piston2026';
+            const payload = await new Promise((resolve, reject) => {
+                const req = https.get('https://pistonquarks.store/api/motor/list?code=' + encodeURIComponent(code), (res) => {
+                    let b = ''; res.on('data', c => b += c); res.on('end', () => { try { resolve(JSON.parse(b)); } catch(e) { reject(e); } });
+                });
+                req.on('error', reject);
+                req.setTimeout(15000, () => req.destroy(new Error('timeout')));
+            });
+            const items = (payload.items || []).map(m => ({
+                email: m.email || '', phone: m.phone || '', name: m.name || '', plan: m.plan || '', planId: m.planId || '',
+                active: m.active !== false, paid: m.paid === true, expiresAt: m.expiresAt || '',
+                tokens: m.tokens || 0, messages: m.messages || 0, conversations: m.conversations || 0,
+                sent: (m.usage && m.usage.total) || 0, createdAt: m.createdAt || '', lastSeenAt: m.lastSeenAt || ''
+            }));
+            sendJson(res, 200, { ok: payload.ok !== false, motors: items });
+        } catch (e) { sendJson(res, 502, { ok: false, error: String(e && e.message || e).slice(0, 200), motors: [] }); }
+        return;
     } else if (pathname === '/admin/motors' && req.method === 'GET') {
         const motors = salesStore.listMotors().map(m => {
             const lic = m.license || salesStore.getLicense(m.deviceHash);
@@ -3567,6 +3587,9 @@ async function pollIncomingImages() {
 
 setInterval(() => { pollIncomingImages().catch(() => {}); }, POLL_IMAGES_MS);
 
+let _motorLastRegisterAt = 0;
+let _motorLastUsageAt = 0;
+let _motorLastUsageKey = '';
 async function pollMotorControl() {
     const registerUrl = process.env.MOTOR_REGISTER_URL || 'https://pistonquarks.store/api/motor/register';
     const statusUrl = process.env.MOTOR_STATUS_URL || 'https://pistonquarks.store/api/motor/status';
@@ -3575,13 +3598,13 @@ async function pollMotorControl() {
     if (!deviceHash) return;
     const https = require('https');
     const getJson = (url) => new Promise((resolve) => {
-        try { https.get(url, (res) => { let b=''; res.on('data',c=>b+=c); res.on('end',()=>{ try{resolve(JSON.parse(b));}catch{resolve(null);} }); }).on('error',()=>resolve(null)); } catch { resolve(null); }
+        try { https.get(url, { headers: { 'User-Agent': 'PistonBot-Motor/1.1' } }, (res) => { let b=''; res.on('data',c=>b+=c); res.on('end',()=>{ try{resolve(JSON.parse(b));}catch{resolve(null);} }); }).on('error',()=>resolve(null)); } catch { resolve(null); }
     });
     const postJson = (url, obj) => new Promise((resolve) => {
         try {
             const body = Buffer.from(JSON.stringify(obj));
             const u = new URL(url);
-            const req = https.request({ method:'POST', hostname:u.hostname, path:u.pathname+u.search, headers:{'Content-Type':'application/json','Content-Length':body.length}}, (res)=>{ let b=''; res.on('data',c=>b+=c); res.on('end',()=>resolve(b)); });
+            const req = https.request({ method:'POST', hostname:u.hostname, path:u.pathname+u.search, headers:{'Content-Type':'application/json','Content-Length':body.length,'User-Agent':'PistonBot-Motor/1.1'}}, (res)=>{ let b=''; res.on('data',c=>b+=c); res.on('end',()=>resolve(b)); });
             req.on('error',()=>resolve(null)); req.write(body); req.end();
         } catch { resolve(null); }
     });
@@ -3596,9 +3619,21 @@ async function pollMotorControl() {
     const expiresAt = lic.exp || licMeta.expiresAt || nested.exp || '';
     const planNow = licMeta.plan || nested.plan || lic.plan || process.env.BOT_PLAN || 'Plan 2';
     const counters = { tokens: usage.tokens || 0, messages: usage.messages || 0, conversations: usage.conversations || 0 };
-    await postJson(registerUrl, { deviceHash, email, phone, name: process.env.BOT_OWNER_NAME||'', plan: planNow, planId: licMeta.planId || nested.planId || process.env.BOT_PLAN_ID || 'annual', active: lic.active !== false && licMeta.disabled !== true, paid: true, expiresAt, ...counters, appVersion: '1.1.0', hostname: require('os').hostname(), platform: process.platform });
-    // Totales absolutos del periodo: el servidor REEMPLAZA (no suma) para no inflar al reenviar cada minuto.
-    await postJson(usageUrl, { deviceHash, email, phone, plan: planNow, expiresAt, ...counters, total: (usage.outbound&&usage.outbound.total)||0, text: (usage.outbound&&usage.outbound.text)||0, image:(usage.outbound&&usage.outbound.image)||0, audio:(usage.outbound&&usage.outbound.audio)||0, video:(usage.outbound&&usage.outbound.video)||0, document:(usage.outbound&&usage.outbound.document)||0, other:(usage.outbound&&usage.outbound.other)||0 });
+    // Escrituras al KV limitadas: registro cada 15 min; consumo cada 5 min solo si cambio.
+    // (Escribir registro+consumo cada minuto agota el cupo diario gratuito de KV.)
+    const nowMs = Date.now();
+    if (nowMs - _motorLastRegisterAt >= 15 * 60 * 1000) {
+        await postJson(registerUrl, { deviceHash, email, phone, name: process.env.BOT_OWNER_NAME||'', plan: planNow, planId: licMeta.planId || nested.planId || process.env.BOT_PLAN_ID || 'annual', active: lic.active !== false && licMeta.disabled !== true, paid: true, expiresAt, ...counters, appVersion: '1.1.0', hostname: require('os').hostname(), platform: process.platform });
+        _motorLastRegisterAt = nowMs;
+    }
+    // Totales absolutos del periodo: el servidor REEMPLAZA (no suma) para no inflar al reenviar.
+    const outbound = usage.outbound || {};
+    const usageKey = [counters.tokens, counters.messages, counters.conversations, outbound.total||0, outbound.text||0, outbound.image||0, outbound.audio||0, outbound.video||0, outbound.document||0, outbound.other||0].join('|');
+    if (usageKey !== _motorLastUsageKey && nowMs - _motorLastUsageAt >= 5 * 60 * 1000) {
+        await postJson(usageUrl, { deviceHash, email, phone, plan: planNow, expiresAt, ...counters, total: outbound.total||0, text: outbound.text||0, image: outbound.image||0, audio: outbound.audio||0, video: outbound.video||0, document: outbound.document||0, other: outbound.other||0 });
+        _motorLastUsageAt = nowMs;
+        _motorLastUsageKey = usageKey;
+    }
     const status = await getJson(statusUrl + '?deviceHash=' + encodeURIComponent(deviceHash));
     const cmd = status && status.command;
     if (cmd && cmd.licenseToken) {

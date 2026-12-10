@@ -327,6 +327,11 @@
         <p class="small muted">Solo conteos (tokens y mensajes enviados). No se muestra el contenido de los mensajes del cliente.</p>
         <div id="salesUsers"><div class="empty">Cargando...</div></div>
       </div>
+      <div class="card" style="margin-top:16px">
+        <div class="toolbar"><strong>Registros de instaladores descargados (web)</strong><button class="btn ghost" onclick="loadRemoteMotors()">Actualizar</button></div>
+        <p class="small muted">Clientes que descargaron un EXE y se registraron con correo y numero. Solo conteos: tokens y mensajes enviados (sin contenido).</p>
+        <div id="remoteMotors"><div class="empty">Cargando...</div></div>
+      </div>
       <div id="salesDetail" class="card" style="margin-top:16px;display:none"></div>
     </section>
 
@@ -918,7 +923,16 @@ function filterSalesUsers(q){
     tr.style.display = ok ? '' : 'none';
   });
 }
+async function loadRemoteMotors(){
+  const el = $('remoteMotors'); if(!el) return;
+  try{
+    const r = await api('/admin/remote-motors');
+    const items = r.motors || [];
+    el.innerHTML = items.length ? '<table><thead><tr><th>Correo</th><th>Celular</th><th>Plan</th><th>Estado</th><th>Vence</th><th>Tokens</th><th>Mensajes IA</th><th>Enviados</th><th>Ultima vez</th></tr></thead><tbody>' + items.map(m => '<tr><td>' + esc(m.email || '-') + '</td><td>' + esc(m.phone || '-') + '</td><td>' + esc(m.plan || '') + '</td><td>' + (m.active ? 'Activo' : 'Inactivo') + (m.paid ? ' · pagado' : '') + '</td><td>' + (m.expiresAt ? new Date(m.expiresAt).toLocaleDateString('es-PE') : '-') + '</td><td>' + Number(m.tokens || 0).toLocaleString('es-PE') + '</td><td>' + Number(m.messages || 0).toLocaleString('es-PE') + '</td><td>' + Number(m.sent || 0).toLocaleString('es-PE') + '</td><td class="small">' + (m.lastSeenAt ? new Date(m.lastSeenAt).toLocaleString('es-PE') : '-') + '</td></tr>').join('') + '</tbody></table>' : '<div class="empty">Todavia no hay registros de instaladores.</div>';
+  }catch(e){ el.innerHTML = '<div class="empty">Sin conexion con el registro web.</div>'; }
+}
 async function loadSales(){
+  loadRemoteMotors();
   try{
     const [ov,od,us,pl]=await Promise.all([
       api('/admin/sales/overview'),api('/admin/sales/orders'),api('/admin/sales/users'),api('/public/plans')
