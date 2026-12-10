@@ -60,6 +60,8 @@ function systemPrompt(cfg) {
     'Rubro: ' + (cfg.rubro || 'General'),
     'Tono: ' + (cfg.tone || 'Amigable'),
     'Descripción: ' + (cfg.description || 'Sin descripción adicional'),
+    'Catálogo / productos y precios: ' + (cfg.catalog ? (Array.isArray(cfg.catalog) ? cfg.catalog.join(' · ') : cfg.catalog) : 'Sin catálogo cargado') + '.',
+    'Árboles de decisión entrenados: ' + (((cfg.decisionTrees || []).map(t => typeof t === 'string' ? t : JSON.stringify(t)).join(' | ')) || 'Ninguno') + '.',
     'Reglas aprendidas (aplicarlas siempre): ' + ((cfg.rules || []).join(' | ') || 'Ninguna')
   ].join('\n');
 }
@@ -158,7 +160,7 @@ export default {
       // --- Demo por plan: registro/login guarda en la base de datos del panel (puente local) ---
       if (p.startsWith('/api/demo/')) {
         const rest = p.slice('/api/demo/'.length);
-        if (!['register', 'me'].includes(rest)) return json({ ok: false, error: 'ruta_no_encontrada' }, 404);
+        if (!['register', 'me', 'training'].includes(rest)) return json({ ok: false, error: 'ruta_no_encontrada' }, 404);
         const dest = new URL('/public/demo/' + rest + url.search, env.ORIGIN || ORIGIN_FALLBACK);
         try { return await proxy(env, new Request(dest, request)); }
         catch (e) { return json({ ok: false, error: 'puente_apagado' }, 503); }

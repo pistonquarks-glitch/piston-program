@@ -142,6 +142,36 @@ function ensureDemoPlan(user, planNum) {
     const updated = salesStore.assignPlan(user.id, { planId: demoPlanIdForNumber(planNum), planStatus: 'demo', planStartedAt: startedAt, planExpiresAt: expiresAt, assignedBy: 'demo-web', numbers: Math.max(1, user.numbers || 1) });
     return { planId: updated.planId, planStatus: updated.planStatus, startedAt: updated.planStartedAt, expiresAt: updated.planExpiresAt };
 }
+// Entrenamiento demo por usuario (reglas, catalogo, arboles): se guarda en el panel y baja igual al EXE en JSON.
+function demoTrainingsFile() { return path.join(DATA_DIR, 'demo_trainings.json'); }
+function readDemoTrainings() {
+    try { const d = JSON.parse(fs.readFileSync(demoTrainingsFile(), 'utf8')); return d && d.users && typeof d.users === 'object' ? d : { users: {} }; }
+    catch (e) { return { users: {} }; }
+}
+function writeDemoTrainings(data) {
+    const tmp = demoTrainingsFile() + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8');
+    fs.renameSync(tmp, demoTrainingsFile());
+}
+function normalizeDemoConfig(input) {
+    const c = input && typeof input === 'object' ? input : {};
+    const str = (v, max) => String(v == null ? '' : v).slice(0, max);
+    const arrStr = (v, maxItems, maxLen) => (Array.isArray(v) ? v : []).map(x => typeof x === 'string' ? x.slice(0, maxLen) : x).filter(x => x && (typeof x !== 'string' || x.trim())).slice(0, maxItems);
+    let catalog = c.catalog;
+    if (Array.isArray(catalog)) catalog = catalog.map(x => typeof x === 'string' ? x.slice(0, 300) : String((x && (x.name || x.product || x.title)) || '').slice(0, 300)).filter(Boolean).slice(0, 100);
+    else catalog = str(catalog, 8000);
+    let trees = c.decisionTrees || c.trees;
+    if (typeof trees === 'string') trees = trees.split(/\r?\n/).map(x => x.trim()).filter(Boolean).slice(0, 100);
+    else trees = arrStr(trees, 100, 1000);
+    return {
+        name: str(c.name, 80), phone: str(c.phone, 20), business: str(c.business, 200), rubro: str(c.rubro, 120),
+        tone: str(c.tone, 40), description: str(c.description, 4000), catalog,
+        decisionTrees: trees,
+        rules: arrStr(c.rules, 100, 1000),
+        ocrRecords: Array.isArray(c.ocrRecords) ? c.ocrRecords.slice(0, 50) : [],
+        planNumber: [1, 2, 3].includes(parseInt(c.planNumber, 10)) ? parseInt(c.planNumber, 10) : 1
+    };
+}
 function publicDemoUser(user, plan) {
     return {
         name: user.name || '', email: user.email || '', phone: user.phone || '', business: user.business || '',
@@ -3163,6 +3193,38 @@ const server = http.createServer(async (req, res) => {
             sendJson(res, 200, { ok: true, user: publicDemoUser(user, plan) });
         } catch (e) { sendJson(res, 500, { ok: false, error: 'demo_me_error' }); }
         return;
+    } else if (pathname === '/public/demo/training' && (req.method === 'POST' || req.method === 'GET')) {
+        // Entrenamiento del usuario demo: guardar (POST) o cargar (GET) con correo/numero + codigo.
+        try {
+            let identifier = '', code = '', planNum = null, incoming = null;
+            if (req.method === 'POST') {
+                const b = JSON.parse(await readBody(req));
+                identifier = String(b.identifier || b.email || b.phone || '').trim();
+                code = String(b.code || '').trim().toUpperCase();
+                incoming = b.config || b.training || b;
+            } else {
+                const q = new URL(req.url, 'http://localhost').searchParams;
+                identifier = String(q.get('identifier') || q.get('email') || q.get('phone') || '').trim();
+                code = String(q.get('code') || '').trim().toUpperCase();
+            }
+            const user = identifier && code ? salesStore.findUserByEmailOrPhone(identifier) : null;
+            if (!user || String(user.accessCode || '').toUpperCase() !== code) {
+                sendJson(res, 403, { ok: false, error: 'credenciales_invalidas' });
+                return;
+            }
+            const store = readDemoTrainings();
+            if (req.method === 'GET') {
+                const rec = store.users[user.id] || null;
+                sendJson(res, 200, { ok: true, training: rec ? rec.config : null, updatedAt: rec ? rec.updatedAt : null });
+                return;
+            }
+            const config = normalizeDemoConfig(incoming);
+            store.users[user.id] = { updatedAt: new Date().toISOString(), config };
+            writeDemoTrainings(store);
+            auditAdmin('demo_training_save', { email: user.email, rules: (config.rules || []).length });
+            sendJson(res, 200, { ok: true, savedAt: store.users[user.id].updatedAt, counts: { rules: (config.rules || []).length, trees: (config.decisionTrees || []).length, catalog: Array.isArray(config.catalog) ? config.catalog.length : (config.catalog ? 1 : 0) } });
+        } catch (e) { sendJson(res, 400, { ok: false, error: 'training_error', detail: String(e && e.message || e).slice(0, 200) }); }
+        return;
     } else if (pathname === '/public/orders' && req.method === 'POST') {
         try {
             const b = JSON.parse(await readBody(req));
@@ -3527,12 +3589,16 @@ const server = http.createServer(async (req, res) => {
                 req.on('error', reject);
                 req.setTimeout(15000, () => req.destroy(new Error('timeout')));
             });
-            const items = (payload.items || []).map(m => ({
-                email: m.email || '', phone: m.phone || '', name: m.name || '', plan: m.plan || '', planId: m.planId || '',
-                active: m.active !== false, paid: m.paid === true, expiresAt: m.expiresAt || '',
-                tokens: m.tokens || 0, messages: m.messages || 0, conversations: m.conversations || 0,
-                sent: (m.usage && m.usage.total) || 0, createdAt: m.createdAt || '', lastSeenAt: m.lastSeenAt || ''
-            }));
+            const items = (payload.items || []).map(m => {
+                const demoUser = salesStore.findUserByEmail(m.email || '') || salesStore.findUserByPhone(m.phone || '');
+                return {
+                    email: m.email || '', phone: m.phone || '', name: m.name || '', plan: m.plan || '', planId: m.planId || '',
+                    active: m.active !== false, paid: m.paid === true, expiresAt: m.expiresAt || '',
+                    tokens: m.tokens || 0, messages: m.messages || 0, conversations: m.conversations || 0,
+                    sent: (m.usage && m.usage.total) || 0, createdAt: m.createdAt || '', lastSeenAt: m.lastSeenAt || '',
+                    demoAccount: !!demoUser, demoPlanId: demoUser ? (demoUser.planId || '') : '', demoStatus: demoUser ? (demoUser.planStatus || '') : ''
+                };
+            });
             sendJson(res, 200, { ok: payload.ok !== false, motors: items });
         } catch (e) { sendJson(res, 502, { ok: false, error: String(e && e.message || e).slice(0, 200), motors: [] }); }
         return;
