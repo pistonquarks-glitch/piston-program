@@ -12,82 +12,120 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://pistonquarks.store/piston-bot">
   <meta property="og:image" content="https://pistonquarks.store/assets/personajes/piston-humanoide-base.svg">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Piston Bot","applicationCategory":"BusinessApplication","operatingSystem":"Web, Android, Windows","description":"Automatización de WhatsApp con IA, validación de comprobantes, panel por plan y vinculación sin cámara.","url":"https://pistonquarks.store/piston-bot","offers":[{"@type":"Offer","price":"300","priceCurrency":"PEN","name":"Plan 1 · Suscripción S/300/mes · Local S/4,000 · 1,000 mensajes"},{"@type":"Offer","price":"700","priceCurrency":"PEN","name":"Plan 2 · Suscripción S/700/mes · Local S/12,000 · 5,000 mensajes"},{"@type":"Offer","price":"1300","priceCurrency":"PEN","name":"Plan 3 · Suscripción S/1,300/mes · Local S/15,000 · 8,000 mensajes"}],"provider":{"@type":"Organization","name":"Piston Quarks"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Puedo probar Piston Bot antes de pagar?","acceptedAnswer":{"@type":"Answer","text":"Sí. El simulador con IA está disponible 24/7 en la nube y funciona con tu negocio antes de cualquier pago."}},{"@type":"Question","name":"¿Cuánto cuesta el cerebro en la nube?","acceptedAnswer":{"@type":"Answer","text":"Plan 1 S/300/mes y 500 respuestas; Plan 2 S/700/mes y 1,000 mensajes pensados (+1M tokens); Plan 3 S/1,300/mes y 3,000 mensajes pensados (+3M tokens + OCR). En implementación local: Plan 1 S/3,000, Plan 2 S/8,000, Plan 3 S/15,000. En local no hay límite propio de mensajes, solo los límites de Meta; debes cumplir sus políticas y límites anti-spam, sin mensajes no solicitados, sin evasión, con número y sesión vinculados, PC encendida, internet estable y mantenimiento propio."}},{"@type":"Question","name":"¿Qué implica la privacidad máxima en mi PC?","acceptedAnswer":{"@type":"Answer","text":"La implementación local descarga el software en tu equipo. Plan 1 S/3,000, Plan 2 S/8,000, Plan 3 S/15,000 pago único; consumo IA/API aparte. No hay límite propio de mensajes, solo los límites de Meta; cumple sus políticas y anti-spam, sin evadir restricciones. Tú eres el servidor."}}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Piston Bot","applicationCategory":"BusinessApplication","operatingSystem":"Web, Android, Windows","description":"Automatización de WhatsApp con IA, validación de comprobantes, panel por plan y vinculación sin cámara.","url":"https://pistonquarks.store/piston-bot","offers":[{"@type":"Offer","price":"300","priceCurrency":"PEN","name":"Plan 1 · Suscripción S/300/mes · Local S/4,000 · 500 respuestas"},{"@type":"Offer","price":"700","priceCurrency":"PEN","name":"Plan 2 · Suscripción S/700/mes · Local S/12,000 · 1,000 mensajes pensados"},{"@type":"Offer","price":"1300","priceCurrency":"PEN","name":"Plan 3 · Suscripción S/1,300/mes · Local S/15,000 · 3,000 mensajes pensados + OCR"}],"provider":{"@type":"Organization","name":"Piston Quarks"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Puedo probar Piston Bot antes de pagar?","acceptedAnswer":{"@type":"Answer","text":"Sí. El simulador con IA está disponible 24/7 en la nube y funciona con tu negocio antes de cualquier pago."}},{"@type":"Question","name":"¿Cuánto cuesta el cerebro en la nube?","acceptedAnswer":{"@type":"Answer","text":"Plan 1 S/300/mes y 500 respuestas; Plan 2 S/700/mes y 1,000 mensajes pensados (+1M tokens); Plan 3 S/1,300/mes y 3,000 mensajes pensados (+3M tokens + OCR). En implementación local: Plan 1 S/4,000, Plan 2 S/12,000, Plan 3 S/15,000. En local no hay límite propio de mensajes, solo los límites de Meta; debes cumplir sus políticas y límites anti-spam, sin mensajes no solicitados, sin evasión, con número y sesión vinculados, PC encendida, internet estable y mantenimiento propio."}},{"@type":"Question","name":"¿Qué implica la privacidad máxima en mi PC?","acceptedAnswer":{"@type":"Answer","text":"La implementación local descarga el software en tu equipo. Plan 1 S/4,000, Plan 2 S/12,000, Plan 3 S/15,000 pago único; consumo IA/API aparte. No hay límite propio de mensajes, solo los límites de Meta; cumple sus políticas y anti-spam, sin evadir restricciones. Tú eres el servidor."}}]}]}</script>
   <link rel="icon" href="/assets/logo-neon.png">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <style>
-    :root{--bg:#070b0a;--card:#0f1715;--line:rgba(52,211,153,.22);--neon:#34d399;--cyan:#22d3ee;--ink:#ecfdf5;--muted:#93b5ab;--warn:#fbbf24;--gold:#fbbf24}
+    :root{--bg:#ffffff;--card:#ffffff;--line:#e4e7e4;--green:#0b7a43;--green-dark:#064e2b;--neon:#0b7a43;--cyan:#064e2b;--ink:#111111;--muted:#5c665f;--gold:#0b7a43;--warn:#0b7a43;--soft:#f6f6f6;--black:#0a0a0a}
     *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
-    body{font-family:Outfit,Segoe UI,Arial,sans-serif;background:radial-gradient(circle at 18% 0%,#0d2520 0%,var(--bg) 55%);color:var(--ink);line-height:1.6}
-    a{color:var(--cyan)}.wrap{max-width:1120px;margin:0 auto;padding:24px 20px 70px}
-    .nav{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid var(--line);margin-bottom:32px}
-    .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;letter-spacing:.02em}.brand span{color:var(--neon)}
-    .brand img{width:44px;height:44px;border-radius:10px;filter:drop-shadow(0 0 10px rgba(34,211,238,.7))}
+    body{font-family:Outfit,Segoe UI,Arial,sans-serif;background:#ffffff;color:var(--ink);line-height:1.6}
+    a{color:var(--green-dark)}.wrap{max-width:1180px;margin:0 auto;padding:0 22px 70px}
+    .nav{position:sticky;top:0;z-index:20;background:#ffffff;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 0;border-bottom:2px solid #111111}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:1.05rem;letter-spacing:.02em;text-transform:uppercase}.brand span{color:var(--green)}
+    .brand img{width:44px;height:44px;border-radius:4px}
     .nav-links{display:flex;gap:18px;align-items:center;flex-wrap:wrap;font-size:.9rem}
-    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 24px;border-radius:11px;font-weight:800;text-decoration:none;border:1px solid var(--line);cursor:pointer;font:inherit;transition:transform .18s,filter .18s}
-    .btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
-    .btn-primary{background:var(--neon);color:#042016;border-color:var(--neon);box-shadow:0 0 26px rgba(52,211,153,.25)}
-    .btn-ghost{background:rgba(255,255,255,.03);color:var(--ink)}
-    .btn-wa{background:#25d366;color:#041a13;border-color:#25d366}
-    .btn-big{font-size:1.08rem;padding:18px 32px}
-    .badge{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--neon);background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.25);padding:6px 12px;border-radius:999px;margin-bottom:14px}
-    .hero{display:grid;grid-template-columns:1fr 1.05fr;gap:32px;align-items:center;padding:14px 0 46px}
-    h1{font-size:clamp(2.1rem,4.6vw,3.5rem);line-height:1.08;margin-bottom:14px}h1 .g{color:var(--neon)}
-    .lead{font-size:1.08rem;color:var(--muted);max-width:620px;margin-bottom:22px}
-    .hint{font-size:.86rem;color:var(--neon);margin-top:14px}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:22px}
-    .section{padding:38px 0;border-top:1px solid var(--line)}
-    .section h2{font-size:clamp(1.5rem,3vw,2rem);margin-bottom:10px;line-height:1.15}
+    .nav-links a{color:#111111;text-decoration:none;font-weight:700}
+    .nav-links a:hover{color:var(--green)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:2px;font-weight:800;text-decoration:none;border:1.5px solid #111111;cursor:pointer;font:inherit;font-size:.85rem;letter-spacing:.05em;text-transform:uppercase;transition:background .18s,color .18s,border-color .18s}
+    .btn:hover{background:var(--green);border-color:var(--green);color:#ffffff}
+    .btn-primary{background:#111111;color:#ffffff;border-color:#111111}
+    .btn-ghost{background:#ffffff;color:#111111}
+    .btn-wa{background:var(--green);color:#ffffff;border-color:var(--green)}
+    .btn-wa:hover{background:var(--green-dark);border-color:var(--green-dark)}
+    .btn-big{font-size:.95rem;padding:16px 28px}
+    .badge{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--green-dark);background:#e9f6ef;border:1px solid #bfe3cf;padding:6px 12px;border-radius:2px;margin-bottom:14px}
+    .hero{display:grid;grid-template-columns:1fr 1.05fr;gap:32px;align-items:center;background:var(--black);color:#ffffff;padding:44px 34px;margin:26px -22px 0}
+    .hero h1{color:#ffffff}
+    h1{font-size:clamp(2.1rem,4.6vw,3.4rem);line-height:1.05;margin-bottom:14px;font-weight:900;text-transform:uppercase;letter-spacing:-.02em}
+    h1 .g{color:#34d399}
+    .lead{font-size:1.08rem;color:#cfd8d2;max-width:620px;margin-bottom:22px}
+    .hero .lead{color:#cfd8d2}
+    .hint{font-size:.86rem;color:var(--green-dark);margin-top:14px}
+    .hero .hint{color:#9fb3a8}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:24px}
+    .section{padding:54px 0;border-top:1px solid var(--line)}
+    #como-funciona,#paneles,#faq{background:#f6f6f6}
+    .section h2{font-size:clamp(1.6rem,3vw,2.2rem);margin-bottom:10px;line-height:1.12;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;color:#111111}
     .sub{color:var(--muted);margin-bottom:22px;max-width:760px}
-    /* layout tipo stream: pantalla central + cartilla lateral */
-    .stream{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:stretch;background:linear-gradient(160deg,#102522,#091412);border:1px solid rgba(52,211,153,.3);border-radius:18px;padding:16px;box-shadow:0 0 44px rgba(34,211,238,.08)}
-    .stream h3{font-size:1.05rem;margin-bottom:10px;color:var(--mint,#a7f3d0)}
-    .stream video{width:100%;aspect-ratio:16/9;display:block;border-radius:12px;background:#000}
+    .stream{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:stretch;background:#ffffff;color:#111111;border-radius:6px;padding:16px}
+    .stream h3{font-size:1.05rem;margin-bottom:10px;color:#111111}
+    .stream video{width:100%;aspect-ratio:16/9;display:block;border-radius:4px;background:#000}
     .side{display:flex;flex-direction:column;justify-content:center;gap:10px}
-    .side .chip{font-size:.82rem;color:var(--muted);border-left:3px solid var(--neon);padding:6px 0 6px 12px}
-    .side .chip b{color:var(--ink)}
+    .side .chip{font-size:.82rem;color:var(--muted);border-left:3px solid var(--green);padding:6px 0 6px 12px}
+    .side .chip b{color:#111111}
     .side .btn{margin-top:8px}
     .split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-    .split .card h3{margin-bottom:8px;color:var(--neon)}
-    .split .card p{color:var(--muted);font-size:.94rem}
-    .price-tag{font-family:JetBrains Mono,monospace;font-size:1.5rem;font-weight:700;color:var(--gold)}
-    .old{text-decoration:line-through;color:#7f9c93;font-size:.9rem}
+    .split .card h3{margin-bottom:8px;color:#111111;text-transform:uppercase;font-weight:900}
+    .split .card p{color:#3d4540;font-size:.94rem}
+    .price-tag{font-family:Outfit,Segoe UI,Arial,sans-serif;font-size:1.65rem;font-weight:900;color:#111111;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+    .old{text-decoration:line-through;color:#8a938e;font-size:.9rem}
     .dec{font-size:.62em;vertical-align:baseline;font-weight:inherit}
-    .off{font-size:.78rem;color:#041a13;background:var(--gold);padding:3px 9px;border-radius:999px;font-weight:800;margin-left:6px}
-    .warn{font-size:.86rem;color:#fde68a;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);padding:12px 14px;border-radius:9px;margin-top:14px}
+    .off{font-size:.78rem;color:#064e2b;background:#cdeeda;padding:3px 9px;border-radius:2px;font-weight:800;margin-left:6px}
+    .warn{font-size:.86rem;color:#333333;background:#f6f6f6;border:1px solid var(--line);border-left:4px solid var(--green);padding:12px 14px;border-radius:4px;margin-top:14px}
     .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-    .step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
-    .step .n{width:32px;height:32px;border-radius:50%;background:rgba(52,211,153,.15);color:var(--neon);display:flex;align-items:center;justify-content:center;font-weight:800;margin-bottom:10px}
-    .step h4{margin-bottom:4px;font-size:.98rem}.step p{color:var(--muted);font-size:.87rem}
-    .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
-    .level video{width:100%;aspect-ratio:16/9;display:block;border-radius:10px;background:#000;margin-bottom:10px}
-    .level{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
-    .level.featured{border-color:rgba(52,211,153,.5);box-shadow:0 0 28px rgba(52,211,153,.12)}
-    .level h3{font-size:1.05rem;color:var(--neon);margin-bottom:12px}
+    .step{background:#ffffff;border:1px solid var(--line);border-radius:4px;padding:18px}
+    .step .n{width:32px;height:32px;background:#111111;color:#ffffff;display:flex;align-items:center;justify-content:center;font-weight:900;margin-bottom:10px;border-radius:2px}
+    .step h4{margin-bottom:4px;font-size:.98rem;text-transform:uppercase}.step p{color:var(--muted);font-size:.87rem}
+    .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px}
+    .level video{width:100%;aspect-ratio:16/9;display:block;border-radius:4px;background:#000;margin-bottom:10px}
+    .level{background:#ffffff;border:1px solid var(--line);border-radius:4px;overflow:hidden;display:flex;flex-direction:column}
+    .level:hover{border-color:#111111}
+    .level.featured{background:#0a0a0a;color:#ffffff;border-color:#0a0a0a}
+    .level.featured h3{color:#ffffff}
+    .level.featured p,.level.featured li{color:#dfe7e2}
+    .level h3{font-size:1.25rem;color:#111111;font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
+    .kicker{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+    .level.featured .kicker{color:#34d399}
+    .plan-img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#eeeeee}
+    .plan-body{padding:22px;display:flex;flex-direction:column;gap:8px;flex:1}
+    .plan-body>p{color:#3d4540;font-size:.94rem}
+    .plan-price{font-size:2rem;font-weight:900;color:#111111;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.05}
+    .plan-price small{font-size:.9rem;font-weight:600;color:var(--muted)}
+    .level.featured .plan-price{color:#ffffff}
+    .level.featured .plan-price small{color:#b9c4be}
+    .plan-perm{color:var(--muted);font-weight:700;font-size:.9rem}
+    .level.featured .plan-perm{color:#b9c4be}
+    .plan-body ul{margin:6px 0 14px 18px;color:#333333;font-size:.92rem}
+    .plan-ctas{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+    .plan-ctas .btn{width:100%}
+    .txtlink{font-weight:700;text-decoration:underline;color:var(--green-dark);text-align:center;font-size:.9rem}
+    .level.featured .txtlink{color:#34d399}
+    .plan-row{display:grid;grid-template-columns:1.15fr 1fr;gap:30px;align-items:center;padding:32px 0;border-top:1px solid var(--line)}
+    .plan-row:first-of-type{border-top:0;padding-top:8px}
+    .plan-row.rev .plan-media{order:2}
+    .plan-row.rev .plan-copy{order:1}
+    .plan-media{display:block}
+    .plan-media video{width:100%;aspect-ratio:16/9;display:block;background:#000;border-radius:4px}
+    .plan-media:hover video{outline:3px solid var(--green);outline-offset:2px}
+    .plan-copy h3{font-size:1.45rem;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;color:#111111;margin:6px 0 10px;line-height:1.15}
+    .plan-copy p{color:#3d4540;margin-bottom:10px}
+    .plan-copy ul{margin:0 0 14px 18px;color:#333333}
+    .plan-ctas-row{display:flex;gap:10px;flex-wrap:wrap}
     .product{border-top:1px solid var(--line);padding:14px 0}
     .product:first-of-type{border-top:0}
     .product .name{font-weight:700;font-size:.95rem}
-    .product .price{font-size:1.7rem;font-weight:800;color:var(--ink);margin:2px 0}
+    .product .price{font-size:1.7rem;font-weight:800;color:#111111;margin:2px 0}
     .product .price small{font-size:.82rem;font-weight:500;color:var(--muted)}
     .product p{color:var(--muted);font-size:.87rem;margin-bottom:10px}
     .rail{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 16px;scroll-snap-type:x mandatory}
-    .rail .card{min-width:290px;scroll-snap-align:start}
+    .rail .card{min-width:290px;scroll-snap-align:start;background:#ffffff}
     .rail .card img{width:92px;height:92px;float:right;margin:-6px -6px 0 10px}
     .rubros{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-    .rubro{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;text-decoration:none;color:var(--ink)}
+    .rubro{background:#ffffff;border:1px solid var(--line);border-radius:4px;padding:14px;text-align:center;text-decoration:none;color:#111111}
     .rubro img{width:100px;height:100px;margin:0 auto 8px;display:block}
-    .rubro span{font-size:.86rem;font-weight:700;color:var(--neon)}
+    .rubro span{font-size:.86rem;font-weight:700;color:var(--green-dark)}
     .faq details{border-bottom:1px solid var(--line);padding:12px 0}
-    .faq summary{cursor:pointer;font-weight:700;color:var(--mint,#a7f3d0)}
-    .faq p{color:var(--muted);font-size:.92rem;margin-top:8px}
+    .faq summary{cursor:pointer;font-weight:800;color:#111111}
+    .faq p{color:#444444;font-size:.92rem;margin-top:8px}
     .paygrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
-    .pay .lbl{font-weight:700;margin-bottom:6px}.pay .num{font-family:JetBrains Mono,monospace;font-size:1rem;color:var(--neon);word-break:break-word}
+    .pay .lbl{font-weight:700;margin-bottom:6px}.pay .num{font-family:Outfit,Segoe UI,Arial,sans-serif;font-size:1.15rem;color:#111111;font-weight:900;font-variant-numeric:tabular-nums;word-break:break-word}
     .pay .small{font-size:.8rem;color:var(--muted);margin-top:6px}
-    .final{text-align:center;padding:40px 0 10px}
-    .final p{color:var(--muted);margin-bottom:18px}
-    footer{padding-top:28px;color:#6b8f85;font-size:.82rem;text-align:center}
-    @media(max-width:900px){.hero,.stream,.split,.paygrid{grid-template-columns:1fr}.levels,.rubros{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}}
-    @media(max-width:560px){.steps,.levels,.rubros{grid-template-columns:1fr}}
+    .final{background:#0a0a0a;color:#ffffff;text-align:center;padding:56px 28px;margin-top:10px}
+    .final h2{color:#ffffff}
+    .final p{color:#cfd8d2;margin-bottom:18px}
+    footer{padding-top:28px;color:#7a847e;font-size:.82rem;text-align:center}
+    @media(max-width:900px){.hero,.stream,.split,.paygrid,.plan-row{grid-template-columns:1fr}.plan-row.rev .plan-media{order:0}.levels,.rubros{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}}
+    @media(max-width:560px){.steps,.levels,.rubros{grid-template-columns:1fr}.hero{padding:30px 20px}}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
@@ -134,7 +172,7 @@
       <div class="card">
         <h3>Primero: cerebro IA en la nube Piston</h3>
         <p><strong>Suscripción mensual, sin descargar nada para empezar.</strong> Corre en nuestro servidor de forma segura y gestionada: nosotros hacemos el mantenimiento, las actualizaciones y el respaldo. Vinculas tu WhatsApp con un código de 8 dígitos o con QR y empiezas a atender.</p>
-        <p style="color:var(--gold);font-weight:800;margin:10px 0">Suscripción mensual con límite de mensajes por plan.</p>
+        <p style="color:var(--green);font-weight:800;margin:10px 0">Suscripción mensual con límite de mensajes por plan.</p>
         <p><span class="price-tag">S/ 300/mes</span> Plan 1 · 500 respuestas pregrabadas · licencia permanente S/ 4,000</p>
         <p><span class="price-tag">S/ 700/mes</span> Plan 2 · 1,000 mensajes pensados + 1M tokens · licencia permanente S/ 12,000</p>
         <p><span class="price-tag">S/ 1,300/mes</span> Plan 3 · 3,000 mensajes pensados + 3M tokens + OCR · licencia permanente S/ 15,000</p>
@@ -143,7 +181,7 @@
       <div class="card">
         <h3>Después: privacidad máxima en tu PC</h3>
         <p><strong>Aquí sí descargas el software.</strong> Si te preocupa la privacidad, implementamos el mismo WhatsApp con IA en tu propio equipo: descargas el software de control y monitoreo de WhatsApp Web con IA desde tu propia PC. Tus conversaciones y datos se quedan en tu casa u oficina.</p>
-        <p style="color:var(--gold);font-weight:800;margin:10px 0">Licencia permanente: mensajes y OCR sin limite propio segun plan (sujeto a Meta). Tokens incluidos no acumulables: Plan 2 5,000,000/mes por 6 meses; Plan 3 5,000,000/mes por 8 meses.</p>
+        <p style="color:var(--green);font-weight:800;margin:10px 0">Licencia permanente: mensajes y OCR sin limite propio segun plan (sujeto a Meta). Tokens incluidos no acumulables: Plan 2 5,000,000/mes por 6 meses; Plan 3 5,000,000/mes por 8 meses.</p>
         <p><span class="price-tag">S/ 4,000</span> Plan 1 licencia permanente</p><p><span class="price-tag">S/ 12,000</span> Plan 2 licencia permanente</p><p><span class="price-tag">S/ 15,000</span> Plan 3 licencia permanente</p>
         <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20implementaci%C3%B3n%20local%20Plan%201%2C%202%20o%203.%20Necesito%20precios%20y%20activaci%C3%B3n.">Consultar implementación local</a>
         <div class="warn">Ser servidor propio significa: PC encendida de forma continua, internet estable, sesión de WhatsApp vinculada y activa, actualizaciones y mantenimiento a tu cargo. Si el equipo se apaga o se corta la red, el bot deja de responder hasta que lo restaures.</div>
@@ -166,9 +204,9 @@
     <h2>Planes Piston Bot</h2>
     <p class="sub">Suscripción mensual o licencia permanente. Panel seguro por HTTPS con acceso controlado. Cada botón abre WhatsApp con tu producto ya escrito.</p>
     <div class="levels">
-      <div class="level"><h3>Plan 1 · Arranque</h3><p><b>Suscripción S/ 300/mes</b> · 500 respuestas pregrabadas/mes</p><p><b>Licencia permanente S/ 4,000</b> · respuestas de catalogo sin limite propio</p><p>Respuestas pregrabadas, directivas, panel propio y vinculación QR/código.</p><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20Plan%201%20S%2F300%20suscripci%C3%B3n%20o%20S%2F4000%20licencia%20permanente.">Elegir Plan 1</a> <a class="btn btn-ghost" href="/descargar-plan1">Descargar prueba gratis 7 dias</a></div>
-      <div class="level featured"><h3>Plan 2 · Cerebro IA</h3><p><b>Suscripción S/ 700/mes</b> · 1,000 mensajes pensados/mes + 1M tokens</p><p><b>Licencia permanente S/ 12,000</b> · 5,000,000 tokens/mes por 6 meses incluidos</p><p>IA, ventas, pagos, seguimiento, OCR opcional y reportes.</p><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20Plan%202%20S%2F700%20suscripci%C3%B3n%20o%20S%2F12000%20licencia%20permanente.">Elegir Plan 2</a> <a class="btn btn-ghost" href="/descargar-plan2">Descargar prueba gratis 7 dias</a></div>
-      <div class="level"><h3>Plan 3 · Control</h3><p><b>Suscripción S/ 1,300/mes</b> · 3,000 mensajes pensados/mes + 3M tokens + OCR</p><p><b>Licencia permanente S/ 15,000</b> · 5,000,000 tokens/mes por 8 meses incluidos</p><p>Ingresos/egresos, gráficas, Excel/CSV, Sheets, CRM e integraciones.</p><a class="btn btn-primary" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20Plan%203%20S%2F1300%20suscripci%C3%B3n%20o%20S%2F15000%20licencia%20permanente.">Elegir Plan 3</a> <a class="btn btn-ghost" href="/descargar-plan3">Descargar prueba gratis 7 dias</a></div>
+      <div class="level"><img class="plan-img" src="/videos/posters/panel-plan1.jpg" alt="Panel del Plan 1 Arranque"><div class="plan-body"><div class="kicker">Plan 1</div><h3>Arranque</h3><p>Para negocios que empiezan: respuestas rápidas y ordenadas desde tu propio catálogo, sin complicarte.</p><div class="plan-price">S/300<small> /mes</small></div><div class="plan-perm">Permanente S/4,000 · pago único</div><ul><li>500 respuestas pregrabadas al mes</li><li>Catálogo de hasta 50 productos</li><li>Panel propio, directivas y vinculación QR/código</li></ul><div class="plan-ctas"><a class="btn btn-primary" href="/demo-plan1">Probar demo gratis</a><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20Plan%201%20S%2F300%20suscripci%C3%B3n%20o%20S%2F4000%20licencia%20permanente.">Elegir Plan 1 por WhatsApp</a><a class="txtlink" href="/descargar-plan1">Descargar prueba de 7 días</a></div></div></div>
+      <div class="level featured"><img class="plan-img" src="/videos/posters/panel-plan2.jpg" alt="Panel del Plan 2 Cerebro IA"><div class="plan-body"><div class="kicker">Plan 2 · Recomendado</div><h3>Cerebro IA</h3><p>El bot que piensa antes de responder: lee la conversación, anota pedidos y hace seguimiento como un vendedor.</p><div class="plan-price">S/700<small> /mes</small></div><div class="plan-perm">Permanente S/12,000 · pago único</div><ul><li>1,000 mensajes pensados + 1,000,000 tokens/mes</li><li>Memoria, contexto, anotaciones y clientes nuevos</li><li>Ventas, pagos recibidos y análisis de chats</li></ul><div class="plan-ctas"><a class="btn btn-primary" href="/demo-plan2">Probar demo gratis</a><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20Plan%202%20S%2F700%20suscripci%C3%B3n%20o%20S%2F12000%20licencia%20permanente.">Elegir Plan 2 por WhatsApp</a><a class="txtlink" href="/descargar-plan2">Descargar prueba de 7 días</a></div></div></div>
+      <div class="level"><img class="plan-img" src="/videos/posters/panel-plan3.jpg" alt="Panel del Plan 3 Control"><div class="plan-body"><div class="kicker">Plan 3</div><h3>Control + OCR</h3><p>Todo el cerebro del Plan 2 más control total: lee comprobantes, registra ingresos y egresos y ordena tu caja.</p><div class="plan-price">S/1,300<small> /mes</small></div><div class="plan-perm">Permanente S/15,000 · pago único</div><ul><li>3,000 mensajes pensados + 3,000,000 tokens/mes</li><li>OCR de boletas e imágenes (Yape, Plin, banco)</li><li>Gráficas, Excel/CSV, Sheets y CRM</li></ul><div class="plan-ctas"><a class="btn btn-primary" href="/demo-plan3">Probar demo gratis</a><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20Plan%203%20S%2F1300%20suscripci%C3%B3n%20o%20S%2F15000%20licencia%20permanente.">Elegir Plan 3 por WhatsApp</a><a class="txtlink" href="/descargar-plan3">Descargar prueba de 7 días</a></div></div></div>
     </div>
     <div class="card" style="margin-top:16px"><h3>Reglas de uso y cumplimiento</h3><p><b>Suscripción nube:</b> mensajes limitados por plan. <b>Licencia permanente:</b> el bot corre en tu PC y los mensajes dependen de tu operación y de las políticas vigentes de Meta/WhatsApp. Piston Bot funciona con consentimiento, solo responde conversaciones entrantes o autorizadas, respeta STOP, privacidad, calidad del número y las políticas comerciales de Meta. El cliente se compromete a no usar el sistema para spam, fraude, suplantación, hackeos ni acciones que violen estas reglas.</p></div>
   </section>
@@ -176,11 +214,10 @@
 <section class="section" id="paneles">
     <h2>Qué incluye cada plan</h2>
     <p class="sub">Vídeos reales del panel de cada plan para que sepas exactamente qué estás contratando. El bot llega preconfigurado: solo pones tus datos, vinculas WhatsApp y entras al panel. Haz clic en la pantalla de cada plan para abrir su demo de entrenamiento: te registras con tu correo y celular, creas tu código de acceso y tu cuenta queda guardada en el panel.</p>
-    <div class="levels">
-      <div class="level"><h3>Plan 1 · Arranque</h3><a href="/demo-plan1" title="Probar demo Plan 1"><video controls playsinline preload="none" poster="/videos/posters/panel-plan1.jpg"><source src="/videos/panel-plan1.mp4" type="video/mp4">Tu navegador no muestra vídeo. <a href="/videos/panel-plan1.mp4">Descárgalo aquí</a>.</video></a><p><a class="btn btn-ghost" href="/demo-plan1">Probar demo Plan 1 gratis</a></p><p>Resumen, 50 árboles de decisión, directivas, conversaciones e instalación con descargas y vinculación.</p></div>
-      <div class="level featured"><h3>Plan 2 · Cerebro IA</h3><a href="/demo-plan2" title="Probar demo Plan 2"><video controls playsinline preload="none" poster="/videos/posters/panel-plan2.jpg"><source src="/videos/panel-plan2.mp4" type="video/mp4">Tu navegador no muestra vídeo. <a href="/videos/panel-plan2.mp4">Descárgalo aquí</a>.</video></a><p><a class="btn btn-ghost" href="/demo-plan2">Probar demo Plan 2 gratis</a></p><p>Ventas dirigidas, pagos recibidos, análisis de conversaciones e instalación. 1,000 mensajes pensados al mes.</p></div>
-      <div class="level"><h3>Plan 3 · Control</h3><a href="/demo-plan3" title="Probar demo Plan 3"><video controls playsinline preload="none" poster="/videos/posters/panel-plan3.jpg"><source src="/videos/panel-plan3.mp4" type="video/mp4">Tu navegador no muestra vídeo. <a href="/videos/panel-plan3.mp4">Descárgalo aquí</a>.</video></a><p><a class="btn btn-ghost" href="/demo-plan3">Probar demo Plan 3 gratis</a></p><p>Ingresos y egresos con gráficas, integraciones Excel/CSV y Sheets, CRM y gráficas, e instalación. 3,000 mensajes pensados al mes.</p></div>
-    </div>
+      <article class="plan-row"><a class="plan-media" href="/demo-plan1" title="Probar demo Plan 1"><video controls playsinline preload="none" poster="/videos/posters/panel-plan1.jpg"><source src="/videos/panel-plan1.mp4" type="video/mp4">Tu navegador no muestra vídeo. <a href="/videos/panel-plan1.mp4">Descárgalo aquí</a>.</video></a><div class="plan-copy"><div class="kicker">Plan 1 · Arranque</div><h3>Respuestas pregrabadas, cero complicaciones</h3><p>Tu panel con resumen, 50 árboles de decisión, directivas y conversaciones. Instalación con descargas y vinculación paso a paso.</p><ul><li>Responde desde tu catálogo y reglas, sin IA pensada</li><li>Sin gasto en tokens: usa tus respuestas ya escritas</li><li>Ideal para empezar hoy mismo por S/300/mes</li></ul><div class="plan-ctas-row"><a class="btn btn-primary" href="/demo-plan1">Probar demo Plan 1 gratis</a><a class="btn btn-ghost" href="#planes">Ver precio y funciones</a></div></div></article>
+      <article class="plan-row rev"><a class="plan-media" href="/demo-plan2" title="Probar demo Plan 2"><video controls playsinline preload="none" poster="/videos/posters/panel-plan2.jpg"><source src="/videos/panel-plan2.mp4" type="video/mp4">Tu navegador no muestra vídeo. <a href="/videos/panel-plan2.mp4">Descárgalo aquí</a>.</video></a><div class="plan-copy"><div class="kicker">Plan 2 · Cerebro IA</div><h3>Un cerebro que piensa antes de responder</h3><p>Ventas dirigidas, pagos recibidos y análisis de conversaciones en un solo panel. La IA lee el contexto, anota y sigue la venta hasta cerrar.</p><ul><li>1,000 mensajes pensados al mes + 1,000,000 tokens</li><li>Detecta clientes nuevos y registra pedidos</li><li>El favorito para vender por WhatsApp 24/7</li></ul><div class="plan-ctas-row"><a class="btn btn-primary" href="/demo-plan2">Probar demo Plan 2 gratis</a><a class="btn btn-ghost" href="#planes">Ver precio y funciones</a></div></div></article>
+      <article class="plan-row"><a class="plan-media" href="/demo-plan3" title="Probar demo Plan 3"><video controls playsinline preload="none" poster="/videos/posters/panel-plan3.jpg"><source src="/videos/panel-plan3.mp4" type="video/mp4">Tu navegador no muestra vídeo. <a href="/videos/panel-plan3.mp4">Descárgalo aquí</a>.</video></a><div class="plan-copy"><div class="kicker">Plan 3 · Control + OCR</div><h3>Control de ingresos, egresos y comprobantes</h3><p>Gráficas de dinero, integraciones con Excel/CSV y Sheets, CRM completo y lectura inteligente de imágenes de comprobantes.</p><ul><li>3,000 mensajes pensados al mes + 3,000,000 tokens</li><li>OCR de boletas, direcciones y productos desde fotos</li><li>Tu caja ordenada desde el mismo WhatsApp</li></ul><div class="plan-ctas-row"><a class="btn btn-primary" href="/demo-plan3">Probar demo Plan 3 gratis</a><a class="btn btn-ghost" href="#planes">Ver precio y funciones</a></div></div></article>
+    
     <p class="hint" style="color:var(--muted)">Las pantallas mostradas son una vista de ejemplo del panel con datos ilustrativos.</p>
   </section>
 
@@ -273,10 +310,10 @@
   updateWa();
 </script>
 
-<section id="politicas-antibaneo" style="max-width:1100px;margin:28px auto;padding:24px;border:1px solid #1f3a3a;border-radius:18px;background:#0b171c;color:#d8f3ee">
-  <h2 style="margin:0 0 10px 0;color:#7fffe1">Políticas de uso seguro, antibloqueo y privacidad</h2>
+<section id="politicas-antibaneo" style="max-width:1100px;margin:28px auto;padding:24px;border:1px solid #0a0a0a;border-radius:18px;background:#0a0a0a;color:#ffffff">
+  <h2 style="margin:0 0 10px 0;color:#34d399">Políticas de uso seguro, antibloqueo y privacidad</h2>
   <p style="margin:0 0 10px 0">Piston Bot opera con controles de cumplimiento: responde conversaciones entrantes o autorizadas, respeta STOP, aplica límites de ritmo, evita repeticiones y bloquea prácticas de spam o envíos masivos.</p>
   <p style="margin:0 0 10px 0">Está prohibido usar el sistema para spam, fraude, suplantación, hackeo, evasión de controles o cualquier acción que viole las políticas de Meta/WhatsApp. Si el cliente incumple estas reglas o modifica el programa, la responsabilidad será del cliente.</p>
-  <p style="margin:0">Piston Quarks garantiza que el software aplica estos controles de funcionamiento seguro dentro del producto. <a href="/piston-bot-politicas" style="color:#7fffe1">Ver políticas completas</a>.</p>
+  <p style="margin:0">Piston Quarks garantiza que el software aplica estos controles de funcionamiento seguro dentro del producto. <a href="/piston-bot-politicas" style="color:#34d399">Ver políticas completas</a>.</p>
 </section></body>
 </html>
