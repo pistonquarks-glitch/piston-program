@@ -155,6 +155,19 @@ export default {
     const url = new URL(request.url);
     const p = url.pathname;
     try {
+      // --- Demo por plan: registro/login guarda en la base de datos del panel (puente local) ---
+      if (p.startsWith('/api/demo/')) {
+        const rest = p.slice('/api/demo/'.length);
+        if (!['register', 'me'].includes(rest)) return json({ ok: false, error: 'ruta_no_encontrada' }, 404);
+        const dest = new URL('/public/demo/' + rest + url.search, env.ORIGIN || ORIGIN_FALLBACK);
+        try { return await proxy(env, new Request(dest, request)); }
+        catch (e) { return json({ ok: false, error: 'puente_apagado' }, 503); }
+      }
+      if (p === '/demo-plan1' || p === '/demo-plan2' || p === '/demo-plan3') {
+        const n = p.slice(-1);
+        return Response.redirect(new URL('/piston-bot-simulator?plan=' + n, url.origin).toString(), 302);
+      }
+
       // --- Simulador con IA ---
       if (p === '/api/simulator/chat' && request.method === 'POST') {
         const b = await request.json().catch(() => ({}));

@@ -45,12 +45,15 @@ textarea{min-height:110px;resize:vertical}
 <div class="wrap">
   <div class="steps"><span id="s1" class="on">1 REGISTRO Y NEGOCIO</span><span id="s2">2 ENTRENA Y PRUEBA</span><span id="s3">3 LISTO</span></div>
 
+  <div id="planInfo" class="card" style="margin-bottom:12px"></div>
+
   <section id="step1" class="card">
     <div class="kicker">PASO 1 DE 3</div>
     <h1>Regístrate y cuéntanos tu negocio</h1>
     <p class="lead">Guardamos tu configuración desde el inicio. Después entrena al bot con reglas propias y lo pruebas las veces que quieras.</p>
     <label>Correo de tu cuenta</label><input id="email" type="email" placeholder="tu@correo.com" required>
-    <label>Código de acceso</label><input id="code" placeholder="Código de 6 caracteres" required>
+    <label>Tu nombre</label><input id="name" placeholder="Ej: Maria Torres" required>
+    <label>Celular / WhatsApp</label><input id="phone" type="tel" placeholder="51 999 999 999" required>
     <label>Nombre del negocio</label><input id="business" placeholder="Ej: Mi Tienda Online">
     <label>Rubro / industria</label>
     <select id="rubro"><option value="">Selecciona tu rubro</option><option>Clínicas y estética</option><option>Comercio y joyerías</option><option>Empresas y administración</option><option>Hoteles y alojamiento</option><option>Inmobiliarias</option><option>Restaurantes</option><option>Ventas y marcas personales</option><option>Otro</option></select>
@@ -58,6 +61,11 @@ textarea{min-height:110px;resize:vertical}
     <div class="tones"><button data-tone="Amigable" class="on">Amigable</button><button data-tone="Formal">Formal</button><button data-tone="Divertido">Divertido</button></div>
     <label>Describe tu negocio para la IA</label>
     <textarea id="description" placeholder='Ejemplo: "Somos una picantería en Arequipa. Menú del día S/25, delivery en el centro, atendemos de 11am a 9pm. Aceptamos Yape y Plin."'></textarea>
+    <div class="card" style="margin-top:16px"><b>Ya tengo mi cuenta demo</b>
+    <label>Correo o celular registrado</label><input id="loginId" placeholder="tu@correo.com o 51999999999">
+    <label>Código de acceso</label><input id="loginCode" placeholder="Código de 6 caracteres">
+    <button class="btn ghost" onclick="loginDemo()">Entrar a mi demo</button>
+    <p class="small" id="loginStatus"></p></div>
     <button class="btn" onclick="startTraining()">Registrarme y entrenar →</button>
     <p class="small" id="regStatus"></p>
   </section>
@@ -66,9 +74,14 @@ textarea{min-height:110px;resize:vertical}
     <div class="kicker">PASO 2 DE 3</div>
     <h1>Entrena y prueba tu bot</h1>
     <p class="lead">Primero crea reglas con la IA. Luego prueba al bot con esas reglas ya aplicadas. Puedes repetir cuantas veces quieras.</p>
-    <h2>Crear reglas con IA</h2>
+    <h2 id="ruleTitle">Crear reglas con IA</h2>
     <div class="chat" id="ruleChat"></div>
     <div class="row"><input id="ruleInput" placeholder="Ej: responde precios solo con mi lista y nunca inventes stock" onkeydown="if(event.key==='Enter')addRule()"><button class="btn" onclick="addRule()">Crear regla</button></div>
+    <div class="card hide" id="ocrBox" style="margin:12px 0"><b>OCR demo · Plan 3 Control</b>
+    <p class="small">Pega el texto de una boleta o comprobante y el bot anota el registro (monto y referencia). En tu bot real, el OCR lee la imagen automáticamente y guarda ingresos/egresos.</p>
+    <textarea id="ocrText" placeholder="Ej: YAPE pago S/ 300.00 operacion 123456789 a Piston Quarks" style="min-height:70px"></textarea>
+    <button class="btn ghost" onclick="runOcrDemo()">Anotar comprobante</button>
+    <div id="ocrList" class="small">Aún no hay comprobantes anotados.</div></div>
     <div class="card" style="margin:12px 0"><b>Reglas guardadas</b><div id="rulesList" class="small">Aún no hay reglas.</div></div>
     <button class="btn ghost" onclick="finish()">Guardar reglas y probar el bot →</button>
     <h2 style="margin-top:18px">Prueba del bot entrenado</h2>
@@ -83,6 +96,7 @@ textarea{min-height:110px;resize:vertical}
     <p class="lead">Guardamos negocio, reglas y pruebas. Cuando pagues, te enviamos el enlace de acceso para que uses tu bot de frente, sin volver a entrenarlo.</p>
     <div class="card" style="margin:0 0 12px"><p class="small" id="summary"></p><p class="small" id="rulesSummary"></p></div>
     <button class="btn" onclick="saveTraining()">Guardar entrenamiento</button>
+    <button class="btn ghost" onclick="downloadTraining()">Descargar mi entrenamiento (JSON)</button>
     <p class="small" id="saveStatus"></p>
     <h2 style="margin-top:18px">¿Quieres contratarlo?</h2>
     <p class="small">Escríbenos con tu configuración ya incluida; tras el pago te entregamos el enlace de acceso.</p>
@@ -93,6 +107,10 @@ textarea{min-height:110px;resize:vertical}
 const KEY='piston_sim_config';
 let cfg=JSON.parse(localStorage.getItem(KEY)||'{}');
 cfg.rules=cfg.rules||[];
+cfg.ocrRecords=cfg.ocrRecords||[];
+const PLAN_NUM=[1,2,3].includes(parseInt(new URLSearchParams(location.search).get('plan'),10))?parseInt(new URLSearchParams(location.search).get('plan'),10):1;
+const PLAN_INFO={1:{name:'Plan 1 · Arranque',price:'S/300/mes o S/4,000 permanente',desc:'500 respuestas pregrabadas/mes desde tu catálogo (hasta 50 productos). Responde sin IA pensada.'},2:{name:'Plan 2 · Cerebro IA',price:'S/700/mes o S/12,000 permanente',desc:'1,000 mensajes pensados/mes + 1,000,000 tokens. Lee la memoria y el contexto antes de responder.'},3:{name:'Plan 3 · Control + OCR',price:'S/1,300/mes o S/15,000 permanente',desc:'3,000 mensajes pensados/mes + 3,000,000 tokens + OCR inteligente de comprobantes.'}};
+cfg.planNumber=PLAN_NUM;
 let messages=[];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -112,17 +130,67 @@ document.querySelectorAll('.tones button').forEach(b=>b.addEventListener('click'
   b.classList.add('on'); cfg.tone=b.dataset.tone;
 }));
 
-function startTraining(){
-  const email=$('email').value.trim(), code=$('code').value.trim(), business=$('business').value.trim();
-  if(!email||!code||!business){ $('regStatus').textContent='Completa correo, código y nombre del negocio para guardar el entrenamiento.'; return; }
-  cfg.email=email; cfg.code=code; cfg.business=business; cfg.rubro=$('rubro').value; cfg.description=$('description').value.trim();
-  localStorage.setItem(KEY,JSON.stringify(cfg));
-  addChatMessage($('ruleChat'),'assistant','Listo. Escríbeme qué debe hacer o no hacer tu bot y convertiré eso en una regla. Ejemplo: “responde precios solo con mi lista”.');
-  renderRules(); setStep(2); updateWa();
+function renderPlanInfo(){
+  const info=PLAN_INFO[PLAN_NUM];
+  const el=$('planInfo');
+  if(el) el.innerHTML='<div class="kicker">DEMO · '+esc(info.name.toUpperCase())+'</div><h1 style="margin:6px 0;font-size:19px">'+esc(info.name)+' — prueba gratis 7 días</h1><p class="lead" style="margin:0">'+esc(info.price+'. '+info.desc)+'</p>';
+  document.title='Demo '+info.name+' | Piston Bot';
+  const rt=$('ruleTitle'); if(rt) rt.textContent = PLAN_NUM===1 ? 'Crear respuestas pregrabadas (Plan 1, sin IA pensada)' : 'Crear reglas con IA';
+  const ri=$('ruleInput'); if(ri) ri.placeholder = PLAN_NUM===1 ? 'Ej: el menú del día cuesta 25 soles' : 'Ej: responde precios solo con mi lista y nunca inventes stock';
+  const ocr=$('ocrBox'); if(ocr) ocr.classList.toggle('hide', PLAN_NUM!==3);
+  renderOcrRecords();
+}
+function prefillDemo(){
+  if(cfg.name && $('name')) $('name').value=cfg.name;
+  if(cfg.email && $('email')) $('email').value=cfg.email;
+  if(cfg.phone && $('phone')) $('phone').value=cfg.phone;
+  if(cfg.business && $('business')) $('business').value=cfg.business;
+  if(cfg.email && $('loginId')) $('loginId').value=cfg.email;
+}
+function enterTraining(){
+  const intro = PLAN_NUM===1 ? 'Listo. En Plan 1 escribes respuestas pregrabadas y el bot responde con tu catálogo y reglas, sin IA pensada. Ejemplo: “el menú del día cuesta 25 soles”.' : 'Listo. Escríbeme qué debe hacer o no hacer tu bot y convertiré eso en una regla. Ejemplo: “responde precios solo con mi lista”.';
+  addChatMessage($('ruleChat'),'assistant',intro);
+  renderRules(); renderOcrRecords(); setStep(2); updateWa();
+}
+async function startTraining(){
+  const name=$('name').value.trim(), email=$('email').value.trim().toLowerCase(), phone=$('phone').value.replace(/\D/g,''), business=$('business').value.trim();
+  if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||phone.length<9||!business){ $('regStatus').textContent='Completa tu nombre, correo válido, celular de 9+ dígitos y nombre del negocio.'; return; }
+  $('regStatus').textContent='Creando tu cuenta demo en el panel...';
+  try{
+    const r=await fetch('/api/demo/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,phone,business,plan:PLAN_NUM})});
+    const d=await r.json();
+    if(!d.ok||!d.user){ $('regStatus').textContent='No se pudo registrar: '+(d.detail||d.error||'intenta de nuevo'); return; }
+    cfg.name=d.user.name||name; cfg.email=d.user.email; cfg.code=d.user.accessCode; cfg.phone=d.user.phone; cfg.business=business; cfg.rubro=$('rubro').value; cfg.description=$('description').value.trim(); cfg.planNumber=PLAN_NUM;
+    localStorage.setItem(KEY,JSON.stringify(cfg));
+    $('regStatus').innerHTML='<span class="ok">Cuenta creada. Tu código de acceso es <b>'+esc(cfg.code)+'</b> — guárdalo para entrar con tu correo o celular desde cualquier plan.</span>';
+    enterTraining();
+  }catch(e){ $('regStatus').textContent='Sin conexión con el panel. Intenta de nuevo.'; }
+}
+async function loginDemo(){
+  const identifier=$('loginId').value.trim(), code=$('loginCode').value.trim();
+  if(!identifier||!code){ $('loginStatus').textContent='Escribe tu correo o celular y tu código de acceso.'; return; }
+  $('loginStatus').textContent='Entrando a tu cuenta demo...';
+  try{
+    const r=await fetch('/api/demo/me?identifier='+encodeURIComponent(identifier)+'&code='+encodeURIComponent(code)+'&plan='+PLAN_NUM);
+    const d=await r.json();
+    if(!d.ok||!d.user){ $('loginStatus').textContent='Credenciales inválidas. Revisa tu correo/celular y tu código.'; return; }
+    cfg.name=d.user.name||cfg.name||''; cfg.email=d.user.email; cfg.code=d.user.accessCode; cfg.phone=d.user.phone; cfg.planNumber=PLAN_NUM;
+    if(d.user.business) cfg.business=d.user.business;
+    localStorage.setItem(KEY,JSON.stringify(cfg));
+    $('loginStatus').innerHTML='<span class="ok">Sesión iniciada como '+esc(cfg.email)+'. Tu demo de Plan '+PLAN_NUM+' quedó registrada en el panel.</span>';
+    enterTraining();
+  }catch(e){ $('loginStatus').textContent='Sin conexión con el panel. Intenta de nuevo.'; }
 }
 async function addRule(){
   const text=$('ruleInput').value.trim(); if(!text) return;
-  $('ruleInput').value=''; addChatMessage($('ruleChat'),'user',text); addChatMessage($('ruleChat'),'assistant','Creando regla...');
+  $('ruleInput').value=''; addChatMessage($('ruleChat'),'user',text);
+  if (PLAN_NUM===1){
+    const rule='Regla: '+text.replace(/^regla:\s*/i,'');
+    cfg.rules.push(rule); localStorage.setItem(KEY,JSON.stringify(cfg)); renderRules();
+    addChatMessage($('ruleChat'),'assistant','Guardada como respuesta pregrabada del Plan 1: '+rule);
+    return;
+  }
+  addChatMessage($('ruleChat'),'assistant','Creando regla...');
   try{
     const r=await fetch('/api/simulator/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'rules',config:cfg,text})});
     const d=await r.json(); const rule=String(d.reply||'').trim();
@@ -130,10 +198,45 @@ async function addRule(){
     if(rule.toLowerCase().startsWith('regla:')){ cfg.rules.push(rule); localStorage.setItem(KEY,JSON.stringify(cfg)); renderRules(); }
   }catch(e){ $('ruleChat').lastChild.textContent='No pude crear la regla. Vuelve a intentarlo.'; }
 }
+function localPlan1Reply(text){
+  const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const t = norm(text);
+  for (const rule of (cfg.rules||[])){
+    const clean = String(rule).replace(/^regla:\s*/i,'');
+    const words = norm(clean).split(/[^a-z0-9]+/).filter(w=>w.length>3);
+    if (words.some(w=>t.includes(w))) return 'Respuesta pregrabada: ' + clean;
+  }
+  const desc = String(cfg.description||'').trim();
+  if (desc) return 'Gracias por escribir a ' + (cfg.business||'nuestro negocio') + '. ' + desc.slice(0,180);
+  return 'Gracias por escribir a ' + (cfg.business||'nuestro negocio') + '. Dinos qué producto o servicio buscas y te atendemos por este canal.';
+}
+function renderOcrRecords(){
+  const el=$('ocrList'); if(!el) return;
+  const recs=cfg.ocrRecords||[];
+  el.innerHTML = recs.length ? recs.map((r,i)=>esc((i+1)+'. '+r.tipo+' · S/ '+(r.amount||'-')+' · Ref: '+(r.reference||'-'))+'<br>').join('') : 'Aún no hay comprobantes anotados.';
+}
+function runOcrDemo(){
+  const raw=$('ocrText').value.trim(); if(!raw) return;
+  const amountM = raw.match(/S\/\s?([0-9][0-9.,]*)/i);
+  const refM = raw.match(/\b(\d{6,})\b/);
+  const tipo = /yape|plin|transferencia|depósito/i.test(raw) ? 'ingreso' : (/pago|gasto|compra|egreso/i.test(raw) ? 'egreso' : 'registro');
+  const rec={tipo, amount: amountM?amountM[1]:null, reference: refM?refM[1]:null, text: raw.slice(0,160), at:new Date().toISOString()};
+  cfg.ocrRecords=cfg.ocrRecords||[]; cfg.ocrRecords.push(rec);
+  localStorage.setItem(KEY,JSON.stringify(cfg));
+  $('ocrText').value=''; renderOcrRecords();
+  addChatMessage($('chat'),'assistant','Comprobante anotado: '+tipo+' por S/ '+(rec.amount||'-')+' (ref. '+(rec.reference||'sin referencia')+'). En tu bot real el OCR lee la imagen y guarda este registro solo.');
+}
 async function sendMsg(){
   const text=$('input').value.trim(); if(!text) return;
   $('input').value=''; addChatMessage($('chat'),'user',text);
-  messages.push({role:'user',content:text}); addChatMessage($('chat'),'assistant','Escribiendo...');
+  messages.push({role:'user',content:text});
+  if (PLAN_NUM===1){
+    const reply=localPlan1Reply(text);
+    addChatMessage($('chat'),'assistant',reply);
+    messages.push({role:'assistant',content:reply});
+    return;
+  }
+  addChatMessage($('chat'),'assistant','Escribiendo...');
   try{
     const r=await fetch('/api/simulator/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({config:cfg,messages})});
     const d=await r.json(); const reply=String(d.reply||'No pude responder ahora.');
@@ -141,23 +244,28 @@ async function sendMsg(){
   }catch(e){ $('chat').lastChild.textContent='Sin conexión. Intenta de nuevo.'; }
 }
 function finish(){
-  $('summary').innerHTML='<b>Negocio:</b> '+esc(cfg.business||'-')+'<br><b>Rubro:</b> '+esc(cfg.rubro||'-')+'<br><b>Tono:</b> '+esc(cfg.tone||'-')+'<br><b>Pruebas:</b> '+messages.length+' mensajes.';
+  $('summary').innerHTML='<b>Plan demo:</b> '+PLAN_NUM+'<br><b>Cuenta:</b> '+esc(cfg.email||'-')+' · '+esc(cfg.phone||'-')+'<br><b>Negocio:</b> '+esc(cfg.business||'-')+'<br><b>Rubro:</b> '+esc(cfg.rubro||'-')+'<br><b>Tono:</b> '+esc(cfg.tone||'-')+'<br><b>Pruebas:</b> '+messages.length+' mensajes.';
   renderRules(); setStep(3); updateWa();
 }
+function downloadTraining(){
+  const data={planNumber:PLAN_NUM,phone:cfg.phone||'',name:cfg.name||'',ocrRecords:cfg.ocrRecords||[],email:cfg.email,business:cfg.business,rubro:cfg.rubro,tone:cfg.tone,description:cfg.description,rules:cfg.rules||[],transcript:messages,exportedAt:new Date().toISOString()};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=(cfg.business||'entrenamiento').replace(/[^a-z0-9_-]+/gi,'_')+'_pistonbot.json'; a.click(); URL.revokeObjectURL(a.href);
+}
 function updateWa(){
-  const msg='Hola Piston Quarks, ya registré y entrené mi bot en la web. Negocio: '+(cfg.business||'')+'. Rubro: '+(cfg.rubro||'')+'. Tono: '+(cfg.tone||'')+'. Reglas: '+(cfg.rules||[]).join(' | ')+'. Descripción: '+(cfg.description||'')+'. Quiero que me indiquen el plan y me envíen el enlace de acceso tras el pago.';
+    const msg='Hola Piston Quarks, ya registré mi cuenta demo y entrené mi bot en la web. Plan demo: '+PLAN_NUM+'. Negocio: '+(cfg.business||'')+'. Correo: '+(cfg.email||'')+'. Celular: '+(cfg.phone||'')+'. Rubro: '+(cfg.rubro||'')+'. Tono: '+(cfg.tone||'')+'. Reglas: '+(cfg.rules||[]).join(' | ')+'. Descripción: '+(cfg.description||'')+'. Quiero que me indiquen el plan y me envíen el enlace de acceso tras el pago.';
   $('waOrder').href='https://wa.me/51930640071?text='+encodeURIComponent(msg);
 }
 async function saveTraining(){
   $('saveStatus').textContent='Guardando entrenamiento...';
   try{
-    const r=await fetch('/api/simulator/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:cfg.email,code:cfg.code,business:cfg.business,rubro:cfg.rubro,tone:cfg.tone,description:cfg.description,rules:cfg.rules,transcript:messages})});
+    const r=await fetch('/api/simulator/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:cfg.phone||'',planNumber:PLAN_NUM,ocrRecords:cfg.ocrRecords||[],email:cfg.email,code:cfg.code,business:cfg.business,rubro:cfg.rubro,tone:cfg.tone,description:cfg.description,rules:cfg.rules,transcript:messages})});
     const d=await r.json();
     if(!d.ok){ $('saveStatus').textContent='No se pudo guardar: '+(d.error||'intenta de nuevo'); return; }
     $('saveStatus').innerHTML='<span class="ok">Entrenamiento guardado. Cuando pagues, te enviamos el enlace para usar tu bot de frente.</span>';
   }catch(e){ $('saveStatus').textContent='Sin conexión. Intenta de nuevo.'; }
 }
-renderRules(); updateWa();
+renderPlanInfo(); prefillDemo(); renderRules(); updateWa();
 </script>
 </body>
 </html>

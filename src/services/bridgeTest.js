@@ -123,6 +123,34 @@ function planExpiry(planId) {
     return d.toISOString();
 }
 
+// Demo web por plan: cuenta en la base de datos del panel (salesStore) con prueba de 7 dias.
+function demoPlanIdForNumber(n) {
+    return { 1: 'automatizadas', 2: 'cerebro_sin_ocr', 3: 'cerebro_ocr' }[parseInt(n, 10)] || 'automatizadas';
+}
+function demoPlanNumberForId(planId) {
+    if (planId === 'cerebro_sin_ocr') return 2;
+    if (planId === 'cerebro_ocr') return 3;
+    return 1;
+}
+function ensureDemoPlan(user, planNum) {
+    if (user.planId && user.planStatus && user.planStatus !== 'demo' && user.planStatus !== 'none') {
+        return { planId: user.planId, planStatus: user.planStatus, startedAt: user.planStartedAt, expiresAt: user.planExpiresAt };
+    }
+    const now = Date.now();
+    const startedAt = user.planStartedAt && Date.parse(user.planStartedAt) <= now ? user.planStartedAt : new Date(now).toISOString();
+    const expiresAt = user.planExpiresAt && Date.parse(user.planExpiresAt) > now ? user.planExpiresAt : new Date(now + 7 * 86400000).toISOString();
+    const updated = salesStore.assignPlan(user.id, { planId: demoPlanIdForNumber(planNum), planStatus: 'demo', planStartedAt: startedAt, planExpiresAt: expiresAt, assignedBy: 'demo-web', numbers: Math.max(1, user.numbers || 1) });
+    return { planId: updated.planId, planStatus: updated.planStatus, startedAt: updated.planStartedAt, expiresAt: updated.planExpiresAt };
+}
+function publicDemoUser(user, plan) {
+    return {
+        name: user.name || '', email: user.email || '', phone: user.phone || '', business: user.business || '',
+        accessCode: user.accessCode || '', planId: plan.planId, planNumber: demoPlanNumberForId(plan.planId),
+        planStatus: plan.planStatus || user.planStatus || 'demo', planStartedAt: plan.startedAt || null,
+        planExpiresAt: plan.expiresAt || null, source: user.source || ''
+    };
+}
+
 function appendIdentityAlert(rec) {
     try { fs.appendFileSync(IDENTITY_ALERTS_FILE, JSON.stringify(rec) + '\n', 'utf8'); } catch (e) { /* ignore */ }
 }
@@ -3098,6 +3126,42 @@ const server = http.createServer(async (req, res) => {
             if (!q) { sendJson(res, 400, { ok: false, error: 'plan_invalido' }); return; }
             sendJson(res, 200, { ok: true, quote: q });
         } catch (e) { sendJson(res, 400, { ok: false, error: 'json_invalido' }); }
+        return;
+    } else if (pathname === '/public/demo/register' && req.method === 'POST') {
+        // Registro de cuenta demo (entrenamiento web): queda en la base de datos del panel por correo y numero.
+        try {
+            const b = JSON.parse(await readBody(req));
+            const name = String(b.name || '').trim().slice(0, 80);
+            const email = String(b.email || '').trim().toLowerCase();
+            const phone = String(b.phone || '').replace(/\D/g, '');
+            const planNum = [1, 2, 3].includes(parseInt(b.plan, 10)) ? parseInt(b.plan, 10) : 1;
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || phone.length < 9) {
+                sendJson(res, 400, { ok: false, error: 'datos_incompletos', detail: 'Correo valido y celular de 9 o mas digitos son obligatorios.' });
+                return;
+            }
+            const existing = salesStore.findUserByEmail(email) || salesStore.findUserByPhone(phone);
+            const user = salesStore.upsertUser({ name: name || String(b.business || '').trim(), email, phone, business: String(b.business || '').trim(), source: 'demo-plan' + planNum });
+            const plan = ensureDemoPlan(user, planNum);
+            auditAdmin('demo_register', { email: user.email, phone: user.phone, planNum, planId: plan.planId, isNew: !existing });
+            logEvent('info', 'demo_register', { email: user.email, plan: planNum, isNew: !existing });
+            sendJson(res, existing ? 200 : 201, { ok: true, isNew: !existing, user: publicDemoUser(user, plan) });
+        } catch (e) { sendJson(res, 400, { ok: false, error: 'json_invalido' }); }
+        return;
+    } else if (pathname === '/public/demo/me' && req.method === 'GET') {
+        // Login demo: correo o numero + codigo de acceso generado al registrarse.
+        try {
+            const q = new URL(req.url, 'http://localhost').searchParams;
+            const identifier = String(q.get('identifier') || q.get('email') || q.get('phone') || '').trim();
+            const code = String(q.get('code') || '').trim().toUpperCase();
+            const user = identifier && code ? salesStore.findUserByEmailOrPhone(identifier) : null;
+            if (!user || String(user.accessCode || '').toUpperCase() !== code) {
+                sendJson(res, 403, { ok: false, error: 'credenciales_invalidas' });
+                return;
+            }
+            const planNum = [1, 2, 3].includes(parseInt(q.get('plan'), 10)) ? parseInt(q.get('plan'), 10) : demoPlanNumberForId(user.planId);
+            const plan = ensureDemoPlan(user, planNum);
+            sendJson(res, 200, { ok: true, user: publicDemoUser(user, plan) });
+        } catch (e) { sendJson(res, 500, { ok: false, error: 'demo_me_error' }); }
         return;
     } else if (pathname === '/public/orders' && req.method === 'POST') {
         try {
