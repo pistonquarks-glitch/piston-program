@@ -84,8 +84,11 @@ local y debe redactarse.
 ### MEDIO — M-3: Persistencia y memoria de trabajo
 - `salesStore` reescribe el JSON completo en cada mensaje IA y en cada envío (atomic rename,
   bien), pero es O(n) por evento y dos procesos sobre el mismo directorio se pisan.
-- La memoria de conversación del bot (historial por chat) vive solo en RAM: 12 turnos por chat
-  en memoria; al reiniciar se pierde el hilo inmediato (el perfil de contacto sí persiste).
+- La memoria de conversación del bot (historial por chat) vivía solo en RAM: 12 turnos por chat
+  en memoria; al reiniciar se perdía el hilo inmediato (el perfil de contacto sí persiste).
+  **Corregido 2026-12-10:** se persiste en `conversation_memory.json` local por chat
+  (máx. 200 chats, escritura atómica con debounce) y se recarga al arrancar; verificado en
+  E2E aislado (semilla 2 turnos → turno → reinicio → turno = 6, sin perder el hilo).
 - Recomendación: escritura con debounce/lote para contadores y persistir el último hilo por chat.
 
 ### MEDIO — M-4: Disponibilidad y límites del plan gratuito

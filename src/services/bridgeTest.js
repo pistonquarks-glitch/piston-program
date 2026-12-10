@@ -729,6 +729,63 @@ function getAdminHtml() {
 }
 
 const conversationHistory = {};
+// Memoria de chat persistente en el dispositivo: JSON local por chat (DATA_DIR/conversation_memory.json).
+// Sobrevive reinicios; nunca se sube a la nube (el sondeo remoto solo envia conteos).
+const HISTORY_FILE = path.join(DATA_DIR, 'conversation_memory.json');
+const HISTORY_MAX_LINES = 12;
+const HISTORY_MAX_CHATS = 200;
+const HISTORY_MAX_LINE_CHARS = 2000;
+const historyUpdatedAt = {};
+let historySaveTimer = null;
+function historyLineToTurn(line) {
+    if (line.startsWith('User: ')) return { role: 'user', content: line.slice(6).slice(0, HISTORY_MAX_LINE_CHARS) };
+    if (line.startsWith('AI: ')) return { role: 'assistant', content: line.slice(4).slice(0, HISTORY_MAX_LINE_CHARS) };
+    return null;
+}
+function loadConversationMemory() {
+    try {
+        const raw = JSON.parse(fs.readFileSync(HISTORY_FILE, 'utf8'));
+        const chats = raw && raw.chats && typeof raw.chats === 'object' ? raw.chats : {};
+        for (const [hKey, rec] of Object.entries(chats)) {
+            const turns = Array.isArray(rec && rec.turns) ? rec.turns : [];
+            const lines = turns.map(t => {
+                if (!t || typeof t !== 'object') return null;
+                if (t.role === 'user') return 'User: ' + String(t.content || '').slice(0, HISTORY_MAX_LINE_CHARS);
+                if (t.role === 'assistant') return 'AI: ' + String(t.content || '').slice(0, HISTORY_MAX_LINE_CHARS);
+                return null;
+            }).filter(Boolean);
+            if (lines.length) {
+                conversationHistory[hKey] = lines.slice(-HISTORY_MAX_LINES);
+                historyUpdatedAt[hKey] = rec.updatedAt || new Date().toISOString();
+            }
+        }
+    } catch (e) { /* primera vez o archivo invalido: arranca con memoria vacia */ }
+}
+function saveConversationMemoryNow() {
+    try {
+        const entries = Object.entries(conversationHistory).filter(([, lines]) => Array.isArray(lines) && lines.length);
+        entries.sort((a, b) => String(historyUpdatedAt[b[0]] || '').localeCompare(String(historyUpdatedAt[a[0]] || '')));
+        const chats = {};
+        for (const [hKey, lines] of entries.slice(0, HISTORY_MAX_CHATS)) {
+            chats[hKey] = {
+                updatedAt: historyUpdatedAt[hKey] || new Date().toISOString(),
+                turns: lines.map(historyLineToTurn).filter(Boolean).slice(-HISTORY_MAX_LINES)
+            };
+        }
+        const tmp = HISTORY_FILE + '.tmp';
+        fs.writeFileSync(tmp, JSON.stringify({ version: 1, updatedAt: new Date().toISOString(), chats }, null, 2), 'utf8');
+        fs.renameSync(tmp, HISTORY_FILE);
+    } catch (e) { /* la memoria nunca debe romper el bot */ }
+}
+function scheduleConversationMemorySave() {
+    if (historySaveTimer) clearTimeout(historySaveTimer);
+    historySaveTimer = setTimeout(() => { historySaveTimer = null; saveConversationMemoryNow(); }, 500);
+    if (historySaveTimer.unref) historySaveTimer.unref();
+}
+loadConversationMemory();
+for (const sig of ['beforeExit']) {
+    process.on(sig, () => { saveConversationMemoryNow(); });
+}
 
 function historyToMessages(hKey) {
     const hist = conversationHistory[hKey] || [];
@@ -742,9 +799,11 @@ function historyToMessages(hKey) {
 
 function rememberTurn(hKey, prompt, aiText) {
     if (!conversationHistory[hKey]) conversationHistory[hKey] = [];
-    if (prompt) conversationHistory[hKey].push('User: ' + prompt);
-    if (aiText && String(aiText).trim()) conversationHistory[hKey].push('AI: ' + String(aiText).trim());
-    while (conversationHistory[hKey].length > 12) conversationHistory[hKey].shift();
+    if (prompt) conversationHistory[hKey].push('User: ' + String(prompt).slice(0, HISTORY_MAX_LINE_CHARS));
+    if (aiText && String(aiText).trim()) conversationHistory[hKey].push('AI: ' + String(aiText).trim().slice(0, HISTORY_MAX_LINE_CHARS));
+    while (conversationHistory[hKey].length > HISTORY_MAX_LINES) conversationHistory[hKey].shift();
+    historyUpdatedAt[hKey] = new Date().toISOString();
+    scheduleConversationMemorySave();
 }
 
 async function callAI(prompt, historyKey, contextNote) {
