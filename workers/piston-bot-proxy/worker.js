@@ -6,10 +6,30 @@ const REMOTE_PREFIXES = [
   '/panel-plan', '/panel-cliente', '/instalacion', '/setup', '/public/', '/admin', '/public/setup'
 ];
 
+function secHeaders(headers) {
+  headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains');
+  headers.set('X-Frame-Options', 'SAMEORIGIN');
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  headers.set('Permissions-Policy', 'microphone=(self), camera=(self), unload=(self)');
+  return headers;
+}
+
+function withSecHeaders(resp) {
+  const h = {};
+  resp.headers.forEach((v, k) => { h[k] = v; });
+  h['Strict-Transport-Security'] = 'max-age=63072000; includeSubDomains';
+  h['X-Frame-Options'] = 'SAMEORIGIN';
+  h['X-Content-Type-Options'] = 'nosniff';
+  h['Referrer-Policy'] = 'strict-origin-when-cross-origin';
+  h['Permissions-Policy'] = 'microphone=(self), camera=(self), unload=(self)';
+  return new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers: h });
+}
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
+    headers: secHeaders(new Headers({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }))
   });
 }
 
@@ -27,11 +47,11 @@ async function asset(env, request, pathname) {
     if (html.includes('<body')) html = html.replace(/<body([^>]*)>/i, `<body$1>${BF_BAR}`);
     const out = new Response(html, res);
     out.headers.set('Cache-Control', 'no-store');
-    return out;
+    return withSecHeaders(out);
   }
   const out = new Response(res.body, res);
   if (!bust) out.headers.set('Cache-Control', 'no-store');
-  return out;
+  return withSecHeaders(out);
 }
 
 async function proxy(env, request) {
@@ -45,7 +65,7 @@ async function proxy(env, request) {
   const res = await fetch(target, init);
   const out = new Response(res.body, res);
   out.headers.set('Cache-Control', 'no-store');
-  return out;
+  return withSecHeaders(out);
 }
 
 function systemPrompt(cfg) {
