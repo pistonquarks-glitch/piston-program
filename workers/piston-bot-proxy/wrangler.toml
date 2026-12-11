@@ -40,7 +40,9 @@ routes = [
   { pattern = "www.pistonquarks.store/piston-bot*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "www.pistonquarks.store/descargar-plan*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "www.pistonquarks.store/demo-plan*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
-  { pattern = "www.pistonquarks.store/api/demo*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" }
+  { pattern = "www.pistonquarks.store/api/demo*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
+  { pattern = "pistonquarks.store/pistonbot*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
+  { pattern = "www.pistonquarks.store/pistonbot*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" }
 ]
 
 [[env.production.kv_namespaces]]

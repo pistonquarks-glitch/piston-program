@@ -466,6 +466,12 @@ export default {
         catch (e) { return json({ ok: false, error: 'instalador_no_disponible' }, 503); }
       }
 
+      // --- Alias sin guion: /pistonbot -> landing canonica /piston-bot (301) ---
+      const lowerP = p.toLowerCase();
+      if (lowerP === '/pistonbot' || lowerP === '/pistonbot/' || lowerP === '/pistonbot.html') {
+        return Response.redirect(new URL('/piston-bot', url.origin).toString(), 301);
+      }
+
       // --- Paginas estaticas (no dependen de la laptop) ---
       // Links tipo https://pistonquarks.store/piston-bot/<usuario> abren panel propio vía Cloudflare; no exponen IP local.
       if (p === '/piston-bot' || p === '/piston-bot/') return asset(env, request, '/piston-bot.html');
