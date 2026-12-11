@@ -26,6 +26,35 @@ function withSecHeaders(resp) {
   return new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers: h });
 }
 
+const RL_MAP = new Map();
+function rateLimited(key, limit, windowMs) {
+  const now = Date.now();
+  const arr = (RL_MAP.get(key) || []).filter(ts => now - ts < windowMs);
+  if (arr.length >= limit) { RL_MAP.set(key, arr); return true; }
+  arr.push(now);
+  RL_MAP.set(key, arr);
+  if (RL_MAP.size > 5000) RL_MAP.clear();
+  return false;
+}
+
+async function rateLimitedKv(env, key, limit, windowMs) {
+  if (!env.PISTON_SIM) return false;
+  const k = 'RL:' + key;
+  const now = Date.now();
+  try {
+    const raw = await env.PISTON_SIM.get(k);
+    const rec = raw ? JSON.parse(raw) : null;
+    if (!rec || now - rec.resetAt > windowMs) {
+      await env.PISTON_SIM.put(k, JSON.stringify({ count: 1, resetAt: now + windowMs }), { expirationTtl: Math.ceil(windowMs / 1000) + 60 });
+      return false;
+    }
+    if (rec.count >= limit) return true;
+    rec.count++;
+    await env.PISTON_SIM.put(k, JSON.stringify(rec), { expirationTtl: Math.ceil(windowMs / 1000) + 60 });
+    return false;
+  } catch (e) { return false; }
+}
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -181,6 +210,7 @@ export default {
       if (p.startsWith('/api/demo/')) {
         const rest = p.slice('/api/demo/'.length);
         if (!['register', 'me', 'training'].includes(rest)) return json({ ok: false, error: 'ruta_no_encontrada' }, 404);
+        if (rest === 'register' && await rateLimitedKv(env, 'demo:' + (request.headers.get('cf-connecting-ip') || 'unknown'), 5, 60000)) return json({ ok: false, error: 'rate_limited' }, 429);
         const dest = new URL('/public/demo/' + rest + url.search, env.ORIGIN || ORIGIN_FALLBACK);
         try { return await proxy(env, new Request(dest, request)); }
         catch (e) { return json({ ok: false, error: 'puente_apagado' }, 503); }
@@ -192,6 +222,7 @@ export default {
 
       // --- Simulador con IA ---
       if (p === '/api/simulator/chat' && request.method === 'POST') {
+        if (rateLimited('sim:' + (request.headers.get('cf-connecting-ip') || 'unknown'), 30, 60000)) return json({ ok: false, error: 'rate_limited' }, 429);
         const b = await request.json().catch(() => ({}));
         if (b.mode === 'rules') {
           const reply = await callRuleAI(env, b.config || {}, b.text || '');
