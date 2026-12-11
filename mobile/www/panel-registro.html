@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Panel Registro Personal | Piston Bot</title>
+<link rel="icon" href="/assets/logo-neon.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b0a;--card:#0f1715;--line:rgba(52,211,153,.22);--neon:#34d399;--ink:#ecfdf5;--muted:#93b5ab}
+*{box-sizing:border-box}body{margin:0;font-family:Outfit,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}.wrap{max-width:1200px;margin:0 auto;padding:24px 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}input{padding:10px;border-radius:10px;border:1px solid var(--line);background:#0b2420;color:var(--ink)}
+.btn{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--neon);color:#042016;font-weight:800;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{color:#a7f3d0}
+.muted{color:var(--muted)} .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body><div class="wrap">
+  <h1>Panel de registro personal</h1>
+  <p class="muted">Nuevos clientes y promotores registrados por web o por WhatsApp. Usa tu código de acceso.</p>
+  <div class="card"><input id="code" type="password" placeholder="Código de acceso"> <button class="btn" onclick="load()">Cargar</button> <span id="status" class="muted"></span></div>
+  <div class="grid">
+    <div class="card"><h2>Clientes</h2><div style="overflow:auto"><table id="tClientes"><thead><tr><th>Fecha</th><th>Nombre</th><th>Negocio</th><th>WhatsApp</th><th>Plan</th><th>Origen</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="card"><h2>Promotores</h2><div style="overflow:auto"><table id="tPromos"><thead><tr><th>Fecha</th><th>Nombre</th><th>Canal</th><th>WhatsApp</th><th>Plan canje</th><th>Origen</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+</div>
+<script>
+async function load(){
+  const code=document.getElementById('code').value.trim();
+  status.textContent='Cargando...';
+  const r=await fetch('/api/registro/list?code='+encodeURIComponent(code));
+  const d=await r.json();
+  if(!d.ok){status.textContent='Código incorrecto o error.';return;}
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const rows=d.items||[];
+  const c=rows.filter(x=>x.tipo==='cliente');
+  const p=rows.filter(x=>x.tipo==='promotor');
+  tClientes.querySelector('tbody').innerHTML=c.map(x=>`<tr><td>${esc(x.ts)}</td><td>${esc(x.nombre)}</td><td>${esc(x.negocio)}</td><td>${esc(x.whatsapp)}</td><td>${esc(x.plan)}</td><td>${esc(x.origen||'web')}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">Sin registros</td></tr>';
+  tPromos.querySelector('tbody').innerHTML=p.map(x=>`<tr><td>${esc(x.ts)}</td><td>${esc(x.nombre)}</td><td>${esc(x.canal)}</td><td>${esc(x.whatsapp)}</td><td>${esc(x.plan)}</td><td>${esc(x.origen||'web')}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">Sin registros</td></tr>';
+  status.textContent=`${c.length} clientes, ${p.length} promotores.`;
+}
+</script></body></html>

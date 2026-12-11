@@ -204,7 +204,21 @@ export default {
       if ((p === '/api/registro/cliente' || p === '/api/registro/promotor') && request.method === 'POST') {
         const b = await request.json().catch(() => ({}));
         const tipo = p.endsWith('/promotor') ? 'promotor' : 'cliente';
-        const rec = { ...b, tipo, ts: b.ts || new Date().toISOString() };
+        // Rate-limit por IP: máx 10 registros/min (anti-spam/flood al KV)
+        const ipReg = request.headers.get('CF-Connecting-IP') || 'unknown';
+        const rlKey = 'RLREG:' + ipReg + ':' + Math.floor(Date.now() / 60000);
+        let rlCount = parseInt(await env.PISTON_SIM.get(rlKey).catch(() => null) || '0', 10);
+        if (rlCount >= 10) return json({ ok: false, error: 'rate_limited' }, 429);
+        await env.PISTON_SIM.put(rlKey, String(rlCount + 1), { expirationTtl: 120 }).catch(() => {});
+        // Allowlist + limpieza: solo campos conocidos, sin tags HTML, recortados (anti XSS almacenado/spam)
+        const ALLOWED = ['nombre','correo','email','telefono','whatsapp','negocio','rubro','sector','plan','servicio','canal','notas','mensaje','origen'];
+        const clean = {};
+        for (const k of ALLOWED) {
+          if (b[k] === undefined || b[k] === null) continue;
+          const v = String(b[k]).replace(/[<>"']/g, '').trim().slice(0, k === 'mensaje' || k === 'notas' ? 1000 : 300);
+          if (v) clean[k] = v;
+        }
+        const rec = { ...clean, tipo, ts: new Date().toISOString() };
         const id = Date.now().toString(36) + Math.random().toString(36).slice(2,8);
         await env.PISTON_SIM.put('REG:' + tipo + ':' + id, JSON.stringify(rec));
         return json({ ok: true, id });
