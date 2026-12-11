@@ -163,6 +163,27 @@
     .marquee-track{display:flex;width:max-content;animation:pb-marquee 24s linear infinite;font-family:'Orbitron',sans-serif;font-weight:800;text-transform:uppercase;white-space:nowrap}
     @keyframes pb-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
     @media(prefers-reduced-motion:reduce){.marquee-track{animation:none}}
+    .detalle-card{background:#101010;border:1px solid #262626;border-radius:14px;padding:22px;margin-top:16px;scroll-margin-top:96px}
+    .detalle-card h3{color:#f5f5f5;font-size:1.35rem;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;margin:4px 0 6px}
+    .detalle-card .plan-price{color:#f5f5f5}
+    .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:14px 0}
+    .flow-step{flex:1 1 150px;background:#0a0a0a;border:1px solid #3f6212;border-top:3px solid #d8ff3d;border-radius:10px;padding:12px}
+    .flow-step b{display:block;color:#ffffff;margin-bottom:4px}
+    .flow-step span{color:#c9c9c9;font-size:.88rem}
+    .flow-arrow{align-self:center;color:#d8ff3d;font-weight:900;font-size:1.2rem}
+    .tree{margin:8px 0 4px 4px;border-left:2px solid #3f6212;padding-left:14px}
+    .tree div{margin:7px 0;color:#c9c9c9;font-size:.92rem}
+    .tree b{color:#ffffff}
+    .tree .arr{color:#d8ff3d;font-weight:800}
+    .detalle-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+    .detalle-box{background:#0a0a0a;border:1px solid #262626;border-radius:10px;padding:14px}
+    .detalle-box h4{color:#d8ff3d;text-transform:uppercase;font-size:.8rem;letter-spacing:.08em;font-weight:800;margin-bottom:8px}
+    .detalle-box p,.detalle-box li{color:#c9c9c9;font-size:.92rem}
+    .detalle-box ul{margin-left:18px}
+    .compare{width:100%;border-collapse:collapse;margin-top:16px;font-size:.9rem}
+    .compare th,.compare td{border:1px solid #262626;padding:10px;text-align:left;color:#e5e5e5;vertical-align:top}
+    .compare th{background:#0a0a0a;color:#d8ff3d}
+    @media(max-width:700px){.detalle-grid{grid-template-columns:1fr}.flow-arrow{transform:rotate(90deg);margin:0 auto}}
     /* === Correccion contraste 2026-12-10: superficies oscuras para el texto claro del tema volt === */
     .level,.step,.rubro,.rail .card,.stream{background:#101010}
     .plan-price{color:#f5f5f5}
@@ -255,9 +276,9 @@
     <h2>Planes Piston Bot</h2>
     <p class="sub">Suscripción mensual o licencia permanente. Panel seguro por HTTPS con acceso controlado. Cada botón abre WhatsApp con tu producto ya escrito.</p>
     <div class="levels">
-      <div class="level"><img class="plan-img" src="/videos/posters/panel-plan1.jpg" alt="Panel del Plan 1 Arranque"><div class="plan-body"><div class="kicker">Plan 1</div><h3>Arranque</h3><p>Para negocios que empiezan: respuestas rápidas y ordenadas desde tu propio catálogo, sin complicarte.</p><div class="plan-price">S/300<small> /mes</small></div><div class="plan-perm">Permanente S/4,000 · pago único</div><ul><li>500 respuestas pregrabadas al mes</li><li>Catálogo de hasta 50 productos</li><li>Panel propio, directivas y vinculación QR/código</li></ul><div class="plan-ctas"><a class="btn btn-primary" href="/demo-plan1">Probar demo gratis</a><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20Plan%201%20S%2F300%20suscripci%C3%B3n%20o%20S%2F4000%20licencia%20permanente.">Elegir Plan 1 por WhatsApp</a><a class="txtlink" href="/descargar-plan1">Descargar prueba de 7 días</a></div></div></div>
-      <div class="level featured"><img class="plan-img" src="/videos/posters/panel-plan2.jpg" alt="Panel del Plan 2 Cerebro IA"><div class="plan-body"><div class="kicker">Plan 2 · Recomendado</div><h3>Cerebro IA</h3><p>El bot que piensa antes de responder: lee la conversación, anota pedidos y hace seguimiento como un vendedor.</p><div class="plan-price">S/700<small> /mes</small></div><div class="plan-perm">Permanente S/12,000 · pago único</div><ul><li>1,000 mensajes pensados + 1,000,000 tokens/mes</li><li>Memoria, contexto, anotaciones y clientes nuevos</li><li>Ventas, pagos recibidos y análisis de chats</li></ul><div class="plan-ctas"><a class="btn btn-primary" href="/demo-plan2">Probar demo gratis</a><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20Plan%202%20S%2F700%20suscripci%C3%B3n%20o%20S%2F12000%20licencia%20permanente.">Elegir Plan 2 por WhatsApp</a><a class="txtlink" href="/descargar-plan2">Descargar prueba de 7 días</a></div></div></div>
-      <div class="level"><img class="plan-img" src="/videos/posters/panel-plan3.jpg" alt="Panel del Plan 3 Control"><div class="plan-body"><div class="kicker">Plan 3</div><h3>Control + OCR</h3><p>Todo el cerebro del Plan 2 más control total: lee comprobantes, registra ingresos y egresos y ordena tu caja.</p><div class="plan-price">S/1,300<small> /mes</small></div><div class="plan-perm">Permanente S/15,000 · pago único</div><ul><li>3,000 mensajes pensados + 3,000,000 tokens/mes</li><li>OCR de boletas e imágenes (Yape, Plin, banco)</li><li>Gráficas, Excel/CSV, Sheets y CRM</li></ul><div class="plan-ctas"><a class="btn btn-primary" href="/demo-plan3">Probar demo gratis</a><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20Plan%203%20S%2F1300%20suscripci%C3%B3n%20o%20S%2F15000%20licencia%20permanente.">Elegir Plan 3 por WhatsApp</a><a class="txtlink" href="/descargar-plan3">Descargar prueba de 7 días</a></div></div></div>
+      <div class="level"><img class="plan-img" src="/videos/posters/panel-plan1.jpg" alt="Panel del Plan 1 Arranque"><div class="plan-body"><div class="kicker">Plan 1</div><h3>Arranque</h3><p>Para negocios que empiezan: respuestas rápidas y ordenadas desde tu propio catálogo, sin complicarte.</p><div class="plan-price">S/300<small> /mes</small></div><div class="plan-perm">Permanente S/4,000 · pago único</div><ul><li>500 respuestas pregrabadas al mes</li><li>Catálogo de hasta 50 productos</li><li>Panel propio, directivas y vinculación QR/código</li></ul><div class="plan-ctas"><a class="btn btn-primary" href="/demo-plan1">Probar demo gratis</a><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20Plan%201%20S%2F300%20suscripci%C3%B3n%20o%20S%2F4000%20licencia%20permanente.">Elegir Plan 1 por WhatsApp</a><a class="txtlink" href="/descargar-plan1">Descargar prueba de 7 días</a> <a class="txtlink" href="#plan1-detalle">Ver detalle</a></div></div></div>
+      <div class="level featured"><img class="plan-img" src="/videos/posters/panel-plan2.jpg" alt="Panel del Plan 2 Cerebro IA"><div class="plan-body"><div class="kicker">Plan 2 · Recomendado</div><h3>Cerebro IA</h3><p>El bot que piensa antes de responder: lee la conversación, anota pedidos y hace seguimiento como un vendedor.</p><div class="plan-price">S/700<small> /mes</small></div><div class="plan-perm">Permanente S/12,000 · pago único</div><ul><li>1,000 mensajes pensados + 1,000,000 tokens/mes</li><li>Memoria, contexto, anotaciones y clientes nuevos</li><li>Ventas, pagos recibidos y análisis de chats</li></ul><div class="plan-ctas"><a class="btn btn-primary" href="/demo-plan2">Probar demo gratis</a><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20Plan%202%20S%2F700%20suscripci%C3%B3n%20o%20S%2F12000%20licencia%20permanente.">Elegir Plan 2 por WhatsApp</a><a class="txtlink" href="/descargar-plan2">Descargar prueba de 7 días</a> <a class="txtlink" href="#plan2-detalle">Ver detalle</a></div></div></div>
+      <div class="level"><img class="plan-img" src="/videos/posters/panel-plan3.jpg" alt="Panel del Plan 3 Control"><div class="plan-body"><div class="kicker">Plan 3</div><h3>Control + OCR</h3><p>Todo el cerebro del Plan 2 más control total: lee comprobantes, registra ingresos y egresos y ordena tu caja.</p><div class="plan-price">S/1,300<small> /mes</small></div><div class="plan-perm">Permanente S/15,000 · pago único</div><ul><li>3,000 mensajes pensados + 3,000,000 tokens/mes</li><li>OCR de boletas e imágenes (Yape, Plin, banco)</li><li>Gráficas, Excel/CSV, Sheets y CRM</li></ul><div class="plan-ctas"><a class="btn btn-primary" href="/demo-plan3">Probar demo gratis</a><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20Plan%203%20S%2F1300%20suscripci%C3%B3n%20o%20S%2F15000%20licencia%20permanente.">Elegir Plan 3 por WhatsApp</a><a class="txtlink" href="/descargar-plan3">Descargar prueba de 7 días</a> <a class="txtlink" href="#plan3-detalle">Ver detalle</a></div></div></div>
     </div>
     <div class="card" style="margin-top:16px"><h3>Reglas de uso y cumplimiento</h3><p><b>Suscripción nube:</b> mensajes limitados por plan. <b>Licencia permanente:</b> el bot corre en tu PC y los mensajes dependen de tu operación y de las políticas vigentes de Meta/WhatsApp. Piston Bot funciona con consentimiento, solo responde conversaciones entrantes o autorizadas, respeta STOP, privacidad, calidad del número y las políticas comerciales de Meta. El cliente se compromete a no usar el sistema para spam, fraude, suplantación, hackeos ni acciones que violen estas reglas.</p></div>
   </section>
@@ -271,6 +292,62 @@
       <div class="level"><div class="plan-body"><div class="kicker">Volumen + escáner</div><h3>3,000 mensajes</h3><p>Para equipos que escanean en mostrador: mensajes con escáner de barras e imágenes.</p><div class="plan-price">S/2,000<small> /mes</small></div><div class="plan-perm">mensual</div><ul><li>3,000 mensajes con escáner de barras e imágenes</li><li>Registro en Excel</li><li>Dashboard de control</li></ul><div class="plan-ctas"><a class="btn btn-primary" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20el%20plan%20de%20volumen%20S%2F2000%2Fmes%20con%20esc%C3%A1ner%20de%20barras%20e%20im%C3%A1genes.">Quiero volumen + escáner</a></div></div></div>
     </div>
     <div class="card" style="margin-top:16px"><h3>¿También necesitas repartir pedidos?</h3><p>La app de delivery conecta locales, drivers y clientes: mapa de locales, chat cliente/driver, rutas óptimas multidistino y panel de ingresos y egresos por local y por delivery. <a href="https://pistonquarks.store/servicios-programacion/#delivery">Ver app de delivery</a> · <a href="https://pistonquarks.store/servicios-programacion/">Ver todos los servicios de programación</a></p></div>
+  </section>
+
+  <section class="section" id="detalle-planes">
+    <h2>Detalle por plan: cómo trabaja por dentro</h2>
+    <p class="sub">Flujo de trabajo, árbol de lógica, dolor que cubre y cómo funciona la modalidad mensual y la permanente. Lo que entrenas en la demo viaja a tu activación: mismas directivas en ambos modos.</p>
+      <article class="detalle-card" id="plan1-detalle">
+        <div class="kicker">Plan 1</div>
+        <h3>Arranque</h3>
+        <p class="plan-perm" style="color:#b8b8b8">S/300 al mes · Permanente S/4,000 pago único</p>
+        <b style="color:#ffffff">Cómo trabaja (flujo)</b>
+        <div class="flow"><div class="flow-step"><b>Pregunta por WhatsApp</b><span>El cliente pregunta precio, horario o disponibilidad (con opt-in).</span></div><span class="flow-arrow">→</span><div class="flow-step"><b>Árbol de gatillos</b><span>Busca la palabra clave en tu catálogo y tus reglas.</span></div><span class="flow-arrow">→</span><div class="flow-step"><b>Respuesta pregrabada</b><span>Responde al instante con tus precios y productos reales.</span></div><span class="flow-arrow">→</span><div class="flow-step"><b>¿Resolvió?</b><span>Sí: cierra y anota el interés. No: deriva a un humano.</span></div></div>
+        <b style="color:#ffffff">Árbol de lógica (ejemplos)</b>
+        <div class="tree"><div><b>«¿precio?»</b> <span class="arr">→</span> responde con el precio del catálogo <span class="arr">→</span> ofrece hacer el pedido</div><div><b>«¿horario?» / «¿hay stock?»</b> <span class="arr">→</span> responde con tus datos guardados <span class="arr">→</span> confirma visita o pedido</div><div><b>Fuera del catálogo</b> <span class="arr">→</span> no inventa nada <span class="arr">→</span> deriva a un humano</div></div>
+        <div class="detalle-grid">
+          <div class="detalle-box"><h4>Dolor → Solución</h4><p><b style="color:#ffffff">Dolor:</b> Respondes lo mismo cien veces al día y pierdes ventas fuera de horario.</p><p style="margin-top:6px"><b style="color:#ffffff">Solución:</b> Respuestas rápidas y ordenadas desde tu propio catálogo de hasta 50 productos, las 24 horas.</p></div>
+          <div class="detalle-box"><h4>Mensual vs Permanente</h4><p><b style="color:#ffffff">Mensual:</b> S/300/mes en la nube, con 500 respuestas pregrabadas al mes. Si no renuevas, el servicio se detiene.</p><p style="margin-top:6px"><b style="color:#ffffff">Permanente:</b> S/4,000 pago único en tu propia PC: respuestas sin límite propio (solo reglas de Meta) y catálogo ampliado. Tu PC debe estar encendida.</p></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><a class="btn btn-primary" href="/demo-plan1">Probar demo gratis</a><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20implementaci%C3%B3n%20local%20Plan%201%2C%202%20o%203.%20Necesito%20precios%20y%20activaci%C3%B3n.">Elegir Plan 1 por WhatsApp</a><a class="btn btn-ghost" href="/descargar-plan1">Descargar prueba de 7 días</a></div>
+      </article>
+      <article class="detalle-card" id="plan2-detalle">
+        <div class="kicker">Plan 2</div>
+        <h3>Cerebro IA</h3>
+        <p class="plan-perm" style="color:#b8b8b8">S/700 al mes · Permanente S/12,000 pago único</p>
+        <b style="color:#ffffff">Cómo trabaja (flujo)</b>
+        <div class="flow"><div class="flow-step"><b>Mensaje del cliente</b><span>Llega por WhatsApp y el bot lee el hilo completo.</span></div><span class="flow-arrow">→</span><div class="flow-step"><b>Memoria y contexto</b><span>Recuerda la conversación, datos y decisiones previas.</span></div><span class="flow-arrow">→</span><div class="flow-step"><b>Entiende y anota</b><span>Detecta intención, registra pedidos y clientes nuevos.</span></div><span class="flow-arrow">→</span><div class="flow-step"><b>Responde pensando</b><span>Redacta con IA en contexto y propone el siguiente paso.</span></div><span class="flow-arrow">→</span><div class="flow-step"><b>Seguimiento o escala</b><span>Empuja al cierre o pasa a un humano cuando hace falta.</span></div></div>
+        <b style="color:#ffffff">Árbol de lógica (ejemplos)</b>
+        <div class="tree"><div><b>«¿precio?» con contexto</b> <span class="arr">→</span> cotiza usando la memoria del chat <span class="arr">→</span> propone una acción concreta</div><div><b>Objeción del cliente</b> <span class="arr">→</span> responde con el historial a la vista <span class="arr">→</span> reagenda o cierra la venta</div><div><b>Cliente nuevo</b> <span class="arr">→</span> lo detecta y lo registra <span class="arr">→</span> bienvenida y calificación</div></div>
+        <div class="detalle-grid">
+          <div class="detalle-box"><h4>Dolor → Solución</h4><p><b style="color:#ffffff">Dolor:</b> Pierdes el contexto entre mensajes y los pedidos se pierden dentro del chat.</p><p style="margin-top:6px"><b style="color:#ffffff">Solución:</b> El bot anota pedidos, detecta clientes nuevos y sigue la venta como un vendedor, sin olvidar nada.</p></div>
+          <div class="detalle-box"><h4>Mensual vs Permanente</h4><p><b style="color:#ffffff">Mensual:</b> S/700/mes en la nube, con 1,000 mensajes pensados y 1,000,000 de tokens al mes.</p><p style="margin-top:6px"><b style="color:#ffffff">Permanente:</b> S/12,000 pago único en tu PC: mensajes pensados sin límite propio y 5,000,000 de tokens al mes durante 6 meses (no acumulables).</p></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><a class="btn btn-primary" href="/demo-plan2">Probar demo gratis</a><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20Plan%201%20S%2F300%20suscripci%C3%B3n%20o%20S%2F4000%20licencia%20permanente.">Elegir Plan 2 por WhatsApp</a><a class="btn btn-ghost" href="/descargar-plan2">Descargar prueba de 7 días</a></div>
+      </article>
+      <article class="detalle-card" id="plan3-detalle">
+        <div class="kicker">Plan 3</div>
+        <h3>Control + OCR</h3>
+        <p class="plan-perm" style="color:#b8b8b8">S/1,300 al mes · Permanente S/15,000 pago único</p>
+        <b style="color:#ffffff">Cómo trabaja (flujo)</b>
+        <div class="flow"><div class="flow-step"><b>Mensaje o foto</b><span>El cliente escribe o manda la foto de un comprobante.</span></div><span class="flow-arrow">→</span><div class="flow-step"><b>OCR lee la imagen</b><span>Extrae monto, operación, productos y direcciones.</span></div><span class="flow-arrow">→</span><div class="flow-step"><b>Verifica</b><span>Contrasta monto y operación contra tus precios/planes.</span></div><span class="flow-arrow">→</span><div class="flow-step"><b>Registra</b><span>Anota el ingreso o egreso en tu control de caja.</span></div><span class="flow-arrow">→</span><div class="flow-step"><b>Reporte o escala</b><span>Lo ves en gráficas/Excel o pasa a un humano.</span></div></div>
+        <b style="color:#ffffff">Árbol de lógica (ejemplos)</b>
+        <div class="tree"><div><b>Foto de Yape/Plin</b> <span class="arr">→</span> extrae monto y n.º de operación <span class="arr">→</span> registra el ingreso</div><div><b>Dirección en imagen</b> <span class="arr">→</span> anota pedido y dirección <span class="arr">→</span> confirma el envío</div><div><b>Factura o gasto</b> <span class="arr">→</span> registra la salida <span class="arr">→</span> actualiza tu caja</div></div>
+        <div class="detalle-grid">
+          <div class="detalle-box"><h4>Dolor → Solución</h4><p><b style="color:#ffffff">Dolor:</b> Tu caja es un desorden: los comprobantes viven en la galería y no sabes qué entró ni qué salió.</p><p style="margin-top:6px"><b style="color:#ffffff">Solución:</b> El OCR lee cada comprobante, registra ingresos y egresos y te lo muestra en gráficas, Excel/CSV, Sheets y CRM.</p></div>
+          <div class="detalle-box"><h4>Mensual vs Permanente</h4><p><b style="color:#ffffff">Mensual:</b> S/1,300/mes en la nube, con 3,000 mensajes pensados, 3,000,000 de tokens y OCR incluidos.</p><p style="margin-top:6px"><b style="color:#ffffff">Permanente:</b> S/15,000 pago único en tu PC: OCR y mensajes pensados sin límite propio, más 5,000,000 de tokens al mes durante 8 meses (no acumulables).</p></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><a class="btn btn-primary" href="/demo-plan3">Probar demo gratis</a><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/51930640071?text=Hola%20Piston%20Quarks%2C%20quiero%20Plan%202%20S%2F700%20suscripci%C3%B3n%20o%20S%2F12000%20licencia%20permanente.">Elegir Plan 3 por WhatsApp</a><a class="btn btn-ghost" href="/descargar-plan3">Descargar prueba de 7 días</a></div>
+      </article>
+      <div class="detalle-card"><div class="kicker">Comparación rápida</div><h3>Diferencias funcionales</h3>
+        <table class="compare"><tr><th>Función</th><th>Plan 1 · Arranque</th><th>Plan 2 · Cerebro IA</th><th>Plan 3 · Control + OCR</th></tr>
+        <tr><td><b>Respuesta</b></td><td>Pregrabada desde tu catálogo</td><td>IA que piensa con memoria</td><td>IA + OCR de imágenes</td></tr>
+        <tr><td><b>Memoria y anotaciones</b></td><td>Registro de conversaciones</td><td>Pedidos y clientes nuevos anotados</td><td>Igual + registro de pagos</td></tr>
+        <tr><td><b>OCR de comprobantes</b></td><td>—</td><td>—</td><td>Incluido (Yape, Plin, banco, boletas)</td></tr>
+        <tr><td><b>Reportes</b></td><td>Panel y directivas</td><td>Análisis de chats</td><td>Gráficas, Excel/CSV, Sheets y CRM</td></tr>
+        <tr><td><b>Mensajes y tokens</b></td><td>500 respuestas/mes</td><td>1,000 pensados + 1M tokens</td><td>3,000 pensados + 3M tokens</td></tr>
+        <tr><td><b>Permanente</b></td><td>S/4,000 · sin límite propio</td><td>S/12,000 · +5M tokens × 6 meses</td><td>S/15,000 · +5M tokens × 8 meses</td></tr>
+        </table></div>
   </section>
 
 <section class="section" id="paneles">
