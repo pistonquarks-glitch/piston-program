@@ -276,7 +276,7 @@ export default {
       }
       if (p === '/api/registro/list' && request.method === 'GET') {
         const code = url.searchParams.get('code') || '';
-        if (code !== (env.REGISTRO_CODE || 'piston2026')) return json({ ok:false, error:'unauthorized' }, 401);
+        if (!env.REGISTRO_CODE || code !== env.REGISTRO_CODE) return json({ ok:false, error:'unauthorized' }, 401);
         const tipo = url.searchParams.get('tipo') || '';
         const prefix = tipo ? 'REG:' + tipo + ':' : 'REG:';
         const list = await env.PISTON_SIM.list({ prefix, limit: 500 });
@@ -294,7 +294,7 @@ export default {
       if (p === '/api/license/create' && request.method === 'POST') {
         const b = await request.json().catch(() => ({}));
         const code = String(b.code || url.searchParams.get('code') || '');
-        if (code !== (env.REGISTRO_CODE || 'piston2026')) return json({ ok:false, error:'unauthorized' }, 401);
+        if (!env.REGISTRO_CODE || code !== env.REGISTRO_CODE) return json({ ok:false, error:'unauthorized' }, 401);
         const id = env.LICENSE_DO.idFromName('piston-keys');
         const stub = env.LICENSE_DO.get(id);
         return stub.fetch(new Request('https://do/create', { method:'POST', body: JSON.stringify(b) }));
@@ -329,6 +329,7 @@ export default {
           plan: String(b.plan || prev.plan || '').trim(),
           planId: String(b.planId || prev.planId || '').trim(),
           keyHint: String(b.keyHint || prev.keyHint || '').trim(),
+          pubkey: String(b.pubkey || prev.pubkey || '').trim().slice(0, 300),
           active: b.active !== false,
           paid: b.paid === true ? true : !!prev.paid,
           appVersion: String(b.appVersion || prev.appVersion || '').trim(),
@@ -374,12 +375,60 @@ export default {
         if (b.email) prev.email = String(b.email).trim().toLowerCase();
         if (b.phone) prev.phone = String(b.phone).trim();
         if (b.plan) prev.plan = String(b.plan).trim();
+        if (b.pubkey) prev.pubkey = String(b.pubkey).trim().slice(0, 300);
         await env.PISTON_SIM.put(key, JSON.stringify(prev));
         return json({ ok: true, usage: u });
       }
+      // --- Sobres sellados por motor: el servidor guarda SOLO cifrado del cliente ---
+      // El motor sube blobs sellados con su llave pública (la privada nunca sale de su PC).
+      // El dueño lista metadatos y puede descargar el sobre para entregarlo al cliente;
+      // sin la llave privada del cliente el contenido es ilegible tambien en este servidor.
+      if (p === '/api/motor/sealed' && request.method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        const deviceHash = String(b.deviceHash || '').trim().slice(0, 128);
+        if (!deviceHash) return json({ ok: false, error: 'falta_device_hash' }, 400);
+        const motorRaw = await env.PISTON_SIM.get('MOTOR:' + deviceHash);
+        if (!motorRaw) return json({ ok: false, error: 'motor_no_registrado' }, 404);
+        const blobStr = JSON.stringify(b.blob || null);
+        if (!b.blob || blobStr.length < 20) return json({ ok: false, error: 'sobre_vacio' }, 400);
+        if (blobStr.length > 900000) return json({ ok: false, error: 'sobre_muy_grande' }, 413);
+        const ts = Date.now();
+        const id = 'SEALED:' + deviceHash + ':' + ts;
+        const rec = { deviceHash, kind: String(b.kind || 'snapshot').trim().slice(0, 60), ts, blob: b.blob };
+        await env.PISTON_SIM.put(id, JSON.stringify(rec));
+        const idxRaw = await env.PISTON_SIM.get('SEALEDIDX:' + deviceHash);
+        const idx = idxRaw ? JSON.parse(idxRaw) : { count: 0 };
+        idx.count = (idx.count || 0) + 1; idx.lastTs = ts; idx.lastId = id;
+        await env.PISTON_SIM.put('SEALEDIDX:' + deviceHash, JSON.stringify(idx));
+        return json({ ok: true, id, ts });
+      }
+      if (p === '/api/motor/sealed/list' && request.method === 'GET') {
+        const code = url.searchParams.get('code') || '';
+        if (!env.REGISTRO_CODE || code !== env.REGISTRO_CODE) return json({ ok:false, error:'unauthorized' }, 401);
+        const deviceHash = String(url.searchParams.get('deviceHash') || '').trim().slice(0, 128);
+        if (!deviceHash) return json({ ok: false, error: 'falta_device_hash' }, 400);
+        const list = await env.PISTON_SIM.list({ prefix: 'SEALED:' + deviceHash + ':', limit: 100 });
+        const items = [];
+        for (const k of list.keys) {
+          const raw = await env.PISTON_SIM.get(k.name);
+          if (!raw) continue;
+          try { const r = JSON.parse(raw); items.push({ id: k.name, kind: r.kind, ts: r.ts, bytes: raw.length }); } catch(e) {}
+        }
+        items.sort((a,b) => (b.ts || 0) - (a.ts || 0));
+        return json({ ok: true, items });
+      }
+      if (p === '/api/motor/sealed/get' && request.method === 'GET') {
+        const code = url.searchParams.get('code') || '';
+        if (!env.REGISTRO_CODE || code !== env.REGISTRO_CODE) return json({ ok:false, error:'unauthorized' }, 401);
+        const id = String(url.searchParams.get('id') || '').trim();
+        if (!id.startsWith('SEALED:')) return json({ ok: false, error: 'id_invalido' }, 400);
+        const raw = await env.PISTON_SIM.get(id);
+        if (!raw) return json({ ok: false, error: 'no_encontrado' }, 404);
+        return json({ ok: true, sealed: JSON.parse(raw) });
+      }
       if (p === '/api/motor/list' && request.method === 'GET') {
         const code = url.searchParams.get('code') || '';
-        if (code !== (env.REGISTRO_CODE || 'piston2026')) return json({ ok:false, error:'unauthorized' }, 401);
+        if (!env.REGISTRO_CODE || code !== env.REGISTRO_CODE) return json({ ok:false, error:'unauthorized' }, 401);
         const list = await env.PISTON_SIM.list({ prefix: 'MOTOR:', limit: 500 });
         const items = [];
         for (const k of list.keys) {
@@ -401,7 +450,7 @@ export default {
       if (p === '/api/motor/update' && request.method === 'POST') {
         const b = await request.json().catch(() => ({}));
         const code = String(b.code || url.searchParams.get('code') || '');
-        if (code !== (env.REGISTRO_CODE || 'piston2026')) return json({ ok:false, error:'unauthorized' }, 401);
+        if (!env.REGISTRO_CODE || code !== env.REGISTRO_CODE) return json({ ok:false, error:'unauthorized' }, 401);
         const deviceHash = String(b.deviceHash || '').trim();
         if (!deviceHash) return json({ ok:false, error:'falta_device_hash' }, 400);
         const key = 'MOTOR:' + deviceHash;
@@ -430,7 +479,7 @@ export default {
       if (p === '/api/motor/command' && request.method === 'POST') {
         const b = await request.json().catch(() => ({}));
         const code = String(b.code || url.searchParams.get('code') || '');
-        if (code !== (env.REGISTRO_CODE || 'piston2026')) return json({ ok:false, error:'unauthorized' }, 401);
+        if (!env.REGISTRO_CODE || code !== env.REGISTRO_CODE) return json({ ok:false, error:'unauthorized' }, 401);
         const deviceHash = String(b.deviceHash || '').trim();
         if (!deviceHash) return json({ ok:false, error:'falta_device_hash' }, 400);
         const cmd = { deviceHash, action: String(b.action || 'activate'), plan: String(b.plan||'Plan 2'), planId: String(b.planId||'annual'), period: String(b.period||'MES'), days: b.days || null, licenseToken: String(b.licenseToken||''), by: String(b.by||'panel'), at: new Date().toISOString() };
@@ -461,7 +510,7 @@ export default {
       // --- Descarga de instaladores por plan (prueba gratis 7 dias, servido por el puente) ---
       const DL = { '/descargar-plan1': 'PistonBot-Plan1-Setup.exe', '/descargar-plan2': 'PistonBot-Plan2-Setup.exe', '/descargar-plan3': 'PistonBot-Plan3-Setup.exe' };
       if (DL[p]) {
-        const dest = new URL('/descargas/' + DL[p] + '?v=110', env.ORIGIN || ORIGIN_FALLBACK);
+        const dest = new URL('/descargas/' + DL[p] + '?v=130', env.ORIGIN || ORIGIN_FALLBACK);
         try { return await proxy(env, new Request(dest, request)); }
         catch (e) { return json({ ok: false, error: 'instalador_no_disponible' }, 503); }
       }
