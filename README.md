@@ -27,6 +27,10 @@ pnpm run verify:workspaces
 
 The dependency direction is enforced by design: apps and product packs use public client/protocol contracts; implementations remain behind Control Plane, Agent Worker and Extension Host boundaries. See `docs/architecture` for accepted decisions.
 
+## Piston Bot — reparación e instalación
+
+Manual completo de instalación, descarga, apertura del panel, vinculación de WhatsApp, recuperación de sesiones y despliegue: [docs/REPARACION_PISTONBOT.md](docs/REPARACION_PISTONBOT.md).
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

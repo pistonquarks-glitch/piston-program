@@ -1,0 +1,194 @@
+# Piston Bot — Manual de instalación, apertura y reparación (para otra PC / otra IA)
+
+> Documento de transferencia operativa. Si estás leyendo esto en una PC nueva y Piston Bot no abre, no descarga o WhatsApp no conecta, sigue el orden de este manual tal cual. No contiene secretos: todos los valores sensibles van por variables de entorno o archivos locales que nunca se suben al repo.
+
+## 0. Resumen en 60 segundos
+
+- **Producto:** Piston Bot, automatización de WhatsApp con IA para negocios (planes S/ 300, S/ 700 y S/ 1,300 mensuales; permanentes S/ 4,000, S/ 12,000 y S/ 15,000; prueba gratis de 7 días con registro por correo y número).
+- **Piezas:** (1) landing y panel público en Cloudflare, (2) worker `piston-bot-proxy` con el registro de motores en KV, (3) EXE instalador por plan en la PC del cliente, (4) motor conversacional en esa PC (puente Node en el puerto **2016**), (5) OpenWA en Docker (puerto **2785**) que sostiene la sesión de WhatsApp.
+- **Origen único de la verdad:** el motor corre en la PC del cliente. El EXE y la PWA son dos ventanas al mismo panel local (`http://127.0.0.1:2016/mi-panel`): el EXE es el instalador/lanzador de escritorio y la PWA es la misma página instalada desde Chrome/Edge. Por eso ambos ven exactamente lo mismo.
+- **Regla del cerebro:** el programa nunca se corta por falta de pago. Solo se suspende la IA (respuestas automáticas y asistente). El panel, la recepción y los envíos manuales siguen. Al vencer o suspender, el panel muestra una ventanita: «Activa tu plan» con los tres planes y un botón para enviar la captura del pago al WhatsApp de Piston Quarks (+51 930 640 071).
+
+## 1. Mapa del sistema
+
+### Repositorios GitHub
+
+| Repo | Qué contiene | Rama |
+|---|---|---|
+| `pistonquarks-glitch/piston-program` | Worker público, landing `/piston-bot`, puente original (2013), este manual | `master` |
+| `pistonquarks-glitch/piston-store` | Sitio público (home, `/servicios-programacion/`), carpeta `publish/` que se despliega a Cloudflare Pages | `feature/fase-0.7-scheduler` (los pushes de producción salen de `publish/`) |
+
+### Rutas locales de referencia (PC de Rony; en otra PC cambian solo la carpeta raíz)
+
+- Conversacional (el motor que va en el EXE): `piston bot\intefaz conversacional\` — puente `src\services\bridgeTest.js`, panel `src\panel.html`.
+- Instalador Electron: `piston bot\intefaz conversacional\instalador\src\` — `main.js` (ventana), `install.ps1` (instalación real), `motor-conversacional.zip` (motor incluido), `plan-config.json`.
+- EXE compilados: `piston bot\instaladores por plan\plan{1,2,3}\{suscricion mesual,permanente}\PistonBot-Plan{N}-Setup.exe` y copia servida `piston bot\INSTALADOR-LIMPIO\release-final\`.
+- Puente original (2013): `piston program\src\services\bridgeTest.js` — sirve los paneles por plan públicos y las descargas `/descargas/*.exe`.
+- Worker: `piston program\workers\piston-bot-proxy\worker.js` (proyecto Cloudflare `piston-bot-proxy`, entorno `production`).
+- Datos OpenWA: `%USERPROFILE%\openwa-data\` (montado en el contenedor como `/app/data`; ahí vive `.api-key`, que el puente lee automáticamente).
+- Instalación en la PC del cliente: `%LOCALAPPDATA%\PistonBot\app\` (motor), `%LOCALAPPDATA%\PistonBot\config\activation.json`.
+
+### URLs públicas
+
+| Ruta | Sirve |
+|---|---|
+| `https://pistonquarks.store/piston-bot` | Landing con planes, demo y descargas |
+| `https://pistonquarks.store/piston-bot-simulator` | Simulador público |
+| `https://pistonquarks.store/descargar-plan1` (2, 3) | EXE de cada plan, servido por el puente vía túnel |
+| `https://pistonquarks.store/mi-panel?email=...&code=...` | Panel del cliente según su plan (requiere correo + código de acceso) |
+| `https://pistonquarks.store/servicios-programacion/` | Servicios: presencia web (landing/web) y apps (panel/POS/Bot/Drive) |
+| `https://pistonquarks.store/api/motor/*` | Registro, uso, estado, comandos y sobres sellados de motores |
+
+### Puertos locales
+
+| Puerto | Proceso | Nota |
+|---|---|---|
+| 2016 | Puente conversacional (el del EXE) | `PORT=2016 node src\services\bridgeTest.js` |
+| 2013 | Puente original de Rony | No debe pelear la misma sesión de WhatsApp que el 2016 |
+| 2785 | OpenWA (Docker, solo 127.0.0.1) | Sesiones de WhatsApp; nunca exponer directo a internet |
+| 11434 | Ollama (opcional, solo si el proveedor es local) | El EXE usa OpenRouter por defecto en el motor actual |
+
+## 2. Flujo correcto en una PC limpia (así debe quedar)
+
+1. El cliente entra a `/piston-bot`, se registra en la demo con **correo y número** (queda guardado en el panel por correo/número, no solo por equipo).
+2. Descarga su EXE desde `/descargar-plan{N}`. El archivo debe pesar ~76,8 MB y abrir la ventana del instalador «PistonBot Plan N».
+3. En el instalador escribe correo, número y clave PB1 si la tiene; sin clave entra en **prueba gratis de 7 días**.
+4. `install.ps1` corre en orden visible por el log de la ventana: detecta o instala Node.js LTS → Git → Docker Desktop → genera la huella del equipo (SHA-256 de UUID/BIOS/disco) → verifica la clave si vino → **extrae el motor incluido en el EXE** (`motor-conversacional.zip`, preferido) o lo clona de GitHub como respaldo → `npm install` → crea `.env` → crea la licencia local (trial 7 días o por clave) → guarda la activación → se registra en `POST /api/motor/register` → deja el acceso directo «PistonBot Plan N» en el escritorio.
+5. **Al terminar, el panel debe abrirse solo, al frente**, en `http://127.0.0.1:2016/mi-panel` (ventana del EXE o navegador, da igual: es el mismo origen). En Cuenta → «WhatsApp vinculado» aparece el número y el botón **Reescanear QR**.
+6. El cliente escanea el QR con el WhatsApp del número registrado (Ajustes → Dispositivos vinculados). El panel pasa a **CONECTADO** solo (sin tocar nada más) y la pestaña Conversaciones carga su lista real.
+7. El cerebro ya responde. El motor se registra en el panel del dueño cada 15 min, reporta uso cada 5 min si cambió y consulta órdenes cada 1 min. El dueño lo ve en el panel por correo/número con tokens, mensajes y último visto.
+
+### Brechas conocidas entre el flujo ideal y el instalador actual (reparar en ese orden)
+
+- `install.ps1` termina sin auto-abrir el panel y el acceso directo creado ejecuta `node src\services\bridgeTest.js` **sin fijar el puerto**: el puente por defecto escucha en 2013, no en 2016. Corrección mínima: en el `.cmd` generado anteponer `set PORT=2016&&`, y al final de `install.ps1` abrir `Start-Process "http://127.0.0.1:2016/mi-panel#panel-cuenta"`.
+- El `.env` base que genera el instalador no trae `PORT=2016` ni claves de proveedor: agregar `PORT=2016` y dejar `OPENROUTER_API_KEY=` lista para que el cliente la complete en el panel (Configuración), nunca impresa en logs.
+- El instalador no aprovisiona OpenWA todavía (solo instala Docker). Ver §4 para crear el contenedor correcto.
+- El EXE no es una app Electron permanente: es instalador. La ventana diaria es el panel abierto en navegador/PWA, o el acceso directo que levanta el puente. Si se quiere ventana propia, el paso siguiente es que el acceso directo lance el puente y abra la misma URL en una ventana tipo app (PWA instalada o un lanzador mínimo), sin duplicar código: un solo origen, dos ventanas.
+
+## 3. Si la descarga no abre (árbol de diagnóstico)
+
+1. **¿El archivo descargó completo?** Debe pesar ~76,8 MB. Si pesa menos, fue descarga cortada: borrar y descargar otra vez desde `/descargar-plan{N}` (el servidor manda `Content-Disposition: attachment` y responde rangos 206; navegadores viejos pueden cortarla).
+2. **¿Windows SmartScreen lo bloquea?** El EXE no está firmado digitalmente: «Más información → Ejecutar de todas formas». Es esperado en instaladores internos sin certificado; no es virus, pero la única prueba válida es el hash SHA-256 de la tabla §8.
+3. **¿No pasa nada al hacer doble clic?** Revisar antivirus (Electron a veces queda en cuarentena), ejecutar como administrador una vez, y confirmar que el archivo no quedó en una carpeta sin permisos. El log útil es la ventana del instalador: si ni la ventana abre, el problema es el binario/Windows, no el motor.
+4. **¿La ventana abre pero la instalación se detiene?** Leer el log línea por línea (cada etapa imprime `[HH:MM:SS][ok|warn|error]`):
+   - Node/Git/Docker: el instalador los baja si faltan (Node v20.18.0 MSI, Git 2.47.0, Docker Desktop). Sin internet o con disco lleno se detiene ahí: instalarlos a mano y reintentar. Docker recién instalado puede pedir reinicio de Windows.
+   - Motor: el camino bueno es `Motor conversacional instalado desde el EXE (sin descargar de GitHub)`. Si ves el clonado desde GitHub, el zip incluido no se encontró: verificar que el EXE sea la versión 1.3.1 (§8) y que `motor-conversacional.zip` esté dentro de `resources` del instalador.
+   - Dependencias: `npm install` debe terminar en «Dependencias instaladas». Si falla por red, reintentar con internet estable.
+   - Licencia: clave usada en otro equipo devuelve error de clave ya usada; pedir clave nueva al panel del dueño. Sin clave debe decir «Prueba gratis activada por 7 dias».
+5. **¿Terminó y no aparece el panel?** Es la brecha conocida (§2): abrir Docker, ejecutar el acceso directo del escritorio con `PORT=2016`, esperar el mensaje «Puente Piston Quarks activo en puerto 2016» y entrar a `http://127.0.0.1:2016/mi-panel`. Si el puerto ocupado es el 2013, hay otro puente corriendo: cerrar el duplicado.
+
+## 4. OpenWA en la PC del cliente (requisito para WhatsApp)
+
+El motor Node **no** habla con WhatsApp directo: habla con OpenWA por HTTP en `http://127.0.0.1:2785`. Sin OpenWA no hay QR ni conversaciones.
+
+Provisión mínima (PowerShell, datos del cliente en su perfil):
+
+```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\openwa-data" | Out-Null
+docker run -d --name openwa-api --restart unless-stopped -p 127.0.0.1:2785:2785 --mount type=bind,source="$env:USERPROFILE\openwa-data",target=/app/data rmyndharis/openwa:latest
+```
+
+- Imagen de referencia: `rmyndharis/openwa:latest`, puerto publicado solo en `127.0.0.1:2785`.
+- Al primer arranque OpenWA genera su llave en `openwa-data\.api-key`. El puente la lee sola desde ahí (rutas probadas: `C:\Users\USER\openwa-data\.api-key` y `%USERPROFILE%\openwa-data\.api-key`). Nunca copiar esa llave a GitHub ni a chats.
+- Salud: `curl.exe -s http://127.0.0.1:2785/api/health` debe responder `{"status":"ok",...}` (la documentación interactiva vive en `/api/docs` si se habilita Swagger).
+- **Un solo WhatsApp por número:** un número solo puede tener UNA sesión viva a la vez. Por eso la identidad de control es **correo + número**: el panel del dueño busca por ambos aunque el equipo cambie. No crear sesiones nuevas por cada prueba del botón QR sin necesidad; el botón crea una sesión limpia a propósito, y el limpiador automático (§6) borra las muertas.
+
+## 5. Vincular WhatsApp y recuperación de sesión (el paso que más se rompe)
+
+Secuencia sana:
+
+1. Panel abierto → **Cuenta** → «WhatsApp vinculado» muestra número, sesión y píldora DESCONECTADO.
+2. Escribir el número nuevo con código de país (ej. `51 930640071`) → **Reescanear QR**. El puente crea la sesión en OpenWA, registra su webhook (§6) y devuelve el QR en un contenedor `<img>` data-url.
+3. En el celular: WhatsApp → Ajustes → **Dispositivos vinculados → Vincular dispositivo** → escanear. El QR rota cada ~20 s: si el escaneo no entra, volver a generar (el botón crea sesión nueva; es normal).
+4. Al vincular, OpenWA pasa a estado `ready`. Ojo histórico: el panel acepta `connected` **o** `ready` como conectado; si ves `ready` en OpenWA y DESCONECTADO en la píldora, falta ese mapeo en tu copia.
+5. El sondeo del panel confirma solo la sesión pendiente (promoción a activa en `license.json`: `whatsappSessionId`, `phone`, `previousPhone`) y carga conversaciones. Nada se pierde: directivas, memoria y entrenamiento viven en la carpeta del motor, no en la sesión.
+
+Si la sesión **vuelve a caer** (`qr_ready` = WhatsApp cerró el vínculo y pide QR nuevo; `disconnected` = motor parado):
+
+- No es falla del panel: es el enlace compañero. Se re-vincula una vez con el paso 1–4.
+- El vigilante del puente (cada 60 s) detecta el cambio, intenta re-arrancar el motor una vez cada 10 min por si las credenciales seguían válidas, y deja constancia en `src\bot_events.log` (`session_watchdog_status`, `session_watchdog_restart`, `session_event` con motivo/código). Leer ese log antes de adivinar la causa.
+- Docker colgado (síntoma: `curl /api/health` no responde y `docker ps` da error 500): `docker desktop restart`, esperar a que `openwa-api` reporte healthy y recién ahí tocar el puente.
+- Nunca correr dos puentes (2013 y 2016) peleando la misma sesión: el 2016 es el dueño de WhatsApp en el modelo EXE; el 2013 original solo atiende descargas y paneles públicos por plan.
+
+## 6. Webhook, limpiador automático y copia sellada
+
+- **Webhook obligatorio:** cada sesión útil tiene webhook `http://host.docker.internal:{PORT}/webhook` con eventos `message.received`, `message.sent`, `message.failed`, `session.status`, `session.disconnected`, `session.authenticated`, `session.qr`. El puente lo registra solo al crear la sesión (`ensureSessionWebhook`) y lo repara en cada tick del vigilante si falta. Verificar con `GET /api/sessions/{id}/webhooks` (debe listar ese webhook activo).
+- **Limpiador automático:** cada hora el puente borra sesiones `disconnected`/`failed`/`created` y QR viejos de más de 2 h, protegiendo siempre la activa, la pendiente y la última conocida. Log: `session_cleanup_done` con el conteo.
+- **Respaldo sellado:** al cargar Conversaciones con datos reales, el puente guarda `whatsapp_chats_snapshot.json` en su carpeta y sube una copia **sellada** al buzón `POST /api/motor/sealed` del worker. El servidor guarda solo cifrado; la llave privada vive únicamente en la PC del cliente (`src\device_keys.json`, jamás subirla). El dueño puede listar metadatos (`/api/motor/sealed/list`, solo con el código) y descargar el sobre para entregarlo al cliente, pero no puede leerlo: lo abre solo la PC del cliente con su llave.
+- **Logs sin texto:** `logEvent` reemplaza cualquier campo de texto/mensaje por `{len, hash}` antes de escribir `bot_events.log`. Si encuentras texto de mensajes en un log nuevo, esa copia del código está vieja: actualizar el motor (§9).
+
+## 7. Panel del dueño, registro y suspensión del cerebro
+
+- **Dónde se ve al cliente:** panel del dueño en **Cuenta → Motores registrados** (busca por correo o número; botón «Buscar» usa `GET /api/motor/lookup`). La lista se actualiza sola cada 30 s mientras el panel está al frente. Por motor se ven: correo, número, plan, activo, vencimiento, último visto, tokens, mensajes IA, conversaciones y enviados. **Nunca se ve contenido de mensajes.**
+- **Identidad:** el registro llega por `POST /api/motor/register` al terminar la instalación y luego por sondeo del motor (al arrancar a los 5 s, registro cada 15 min, uso cada 5 min solo si cambió, órdenes cada 1 min). La llave de búsqueda es correo + número; la huella del equipo (`deviceHash`) identifica la instalación.
+- **Suspender el cerebro, no el programa:** en cada motor, **Suspender cerebro** envía la orden `suspend_brain`; **Reactivar cerebro** envía `resume_brain` (también levanta una suspensión total); **Suspender programa** envía `deactivate` (solo casos graves). El motor aplica la orden en su próximo sondeo.
+- **Qué pasa suspendido:** `callAI` devuelve vacío sin consultar al proveedor; WhatsApp cae al texto de derivación habitual; el asistente conversacional del panel responde `cerebro_suspendido`; el panel muestra la ventanita de pago. Panel, recepción, envíos manuales y descargas siguen normalmente.
+- **Vencimiento:** con licencia local vencida el cerebro también se suspende solo. La ventanita muestra los tres planes y el botón de WhatsApp `+51 930 640 071` para enviar la captura del pago. El dueño verifica el pago a mano y reactiva desde su panel (Reactivar cerebro o una orden de activación con token de licencia); el motor lo aplica en ≤1 min.
+- **Pago verificado = orden de activación:** `POST /api/motor/command` con el código del dueño guarda la orden `MOTORCMD:{deviceHash}` en KV; el motor la recoge en `GET /api/motor/status` y la ejecuta (token de licencia, suspender o reactivar). Sin el código correcto, todo devuelve 401: el código por defecto histórico ya no existe (el worker es fail-closed: sin `REGISTRO_CODE` configurado responde 401 siempre).
+
+## 8. EXE publicados (verificar contra estos hashes)
+
+| Plan | Archivo | Tamaño | SHA-256 |
+|---|---|---|---|
+| 1 | `PistonBot-Plan1-Setup.exe` | 76,8 MB | `44d7f59668a8f83c11090ca0085132611a91c08ee2862e244f8c5365475ac932` |
+| 2 | `PistonBot-Plan2-Setup.exe` | 76,8 MB | `167c98c938315f268d1510f59dadd7a5bd9a304e8b7a91cb9d8a58a266744f1e` |
+| 3 | `PistonBot-Plan3-Setup.exe` | 76,8 MB | `48063e551fd5907329a66053ed8671e810aad34c5b4d3549f1d256378baff97c` |
+
+Están copiados idénticos (mismo hash) en: `instaladores por plan\plan{N}\` (mensual y permanente comparten binario; lo que cambia es la licencia), `intefaz conversacional\instalador\release-final\` e `INSTALADOR-LIMPIO\release-final\` (esta última es la que sirve el puente en `/descargas/`). La URL pública `https://pistonquarks.store/descargar-plan{N}` termina ahí vía worker (versión de caché `?v=131`).
+
+Una sola licencia gratis: la prueba de 7 días se ata a la instalación (huella `deviceHash` + correo/número). Reinstalar en la misma PC continúa la misma ventana; otro equipo necesita su propia activación del panel. Un mismo número de WhatsApp solo puede estar vinculado a **una** sesión viva: si el cliente se muda de PC, vincula el mismo número como dispositivo nuevo y el correo/número lo identifica igual en el panel.
+
+## 9. Cómo actualizar el motor y los EXE (orden seguro)
+
+1. Cambiar el código solo en la copia conversacional (`piston bot\intefaz conversacional\src\...`), nunca a mano en una carpeta instalada del cliente.
+2. Reconstruir `motor-conversacional.zip` conservando la estructura del anterior (assets + src + vendor; sin `.env`, sin `license.json`, sin `device_keys.json`, sin logs ni snapshots).
+3. Compilar por plan: en `instalador\src`, fijar `plan-config.json` del plan (1: `automatizadas` S/ 300 / S/ 4,000 · 2: `cerebro_sin_ocr` S/ 700 / S/ 12,000 · 3: `cerebro_ocr` S/ 1,300 / S/ 15,000), ajustar `appId`/`productName`/salida en `package.json` (`com.piston.quarks.pistonbot.plan{N}`, `PistonBot Plan {N}`, `release-plan{N}`), subir `version`, correr `npx electron-builder --win --x64`.
+4. Copiar el Setup nuevo a las tres rutas del §8, verificar hashes iguales, subir la versión de caché en el worker (`?v=...` en `/descargar-plan{N}`) y desplegar el worker.
+5. Desplegar worker: desde `workers\piston-bot-proxy` → `npx wrangler deploy --env production`. **No** desplegar desde la raíz del repo (el detector de workspace lo rechaza) y no olvidar `--env production` (sin eso quedaba en preview y el dominio seguía con la versión vieja).
+6. Sitio público: desde `piston-store` → `npx wrangler pages deploy publish --project-name=pistonquarks-store --branch=main --commit-dirty=true` (sin `--branch=main` el dominio custom no se actualiza).
+7. Reiniciar el puente local afectado y verificar §10 antes de avisar al cliente.
+
+## 10. Checklist de verificación (pegar salida al diagnosticar)
+
+```powershell
+# Salud local
+curl.exe -s http://127.0.0.1:2785/api/health
+curl.exe -s http://127.0.0.1:2016/admin/account/whatsapp
+curl.exe -s http://127.0.0.1:2016/admin/license/status
+curl.exe -s "http://127.0.0.1:2016/admin/chats?limit=5"
+
+# Descarga publica (debe dar attachment con el nombre correcto)
+curl.exe -s -I https://pistonquarks.store/descargar-plan1
+
+# Logs utiles (sin texto de mensajes por diseño)
+Get-Content "$env:LOCALAPPDATA\PistonBot\app\src\bot_events.log" -Tail 30
+```
+
+Esperado sano: OpenWA `status ok`; cuenta `connected: true` con `status: ready` o `connected`; licencia `brain.suspended: false`; chats con nombres reales y `lastText` solo en tu PC/panel del cliente, nunca en el panel del dueño.
+
+## 11. Variables de entorno (nombres; valores jamás al repo)
+
+| Variable | Dónde | Para qué |
+|---|---|---|
+| `PORT` | `.env` del motor | 2016 conversacional (fijarlo explícito siempre) |
+| `OPENWA_URL` | `.env` del motor | `http://127.0.0.1:2785` |
+| `OPENWA_API_KEY` | entorno o `openwa-data\.api-key` | Llave de OpenWA; el puente la lee del archivo si falta |
+| `MOTOR_DEVICE_HASH` | `.env` del motor | Huella del equipo; la genera el instalador |
+| `MOTOR_REGISTER_URL` / `MOTOR_STATUS_URL` / `MOTOR_USAGE_URL` | `.env` del motor | Endpoints públicos del worker |
+| `OWNER_EMAIL` / `OWNER_PHONE` | `.env` / licencia local | Identidad del cliente para registro y búsqueda |
+| `OPENROUTER_API_KEY` | `.env` del motor o panel Configuración | Proveedor IA; error 402 en logs = crédito/llave del proveedor, no es falla del enlace |
+| `REGISTRO_CODE` | **Secreto de Cloudflare** del worker (entorno production) + copia solo en la PC del dueño | Único código válido del panel del dueño; sin él el worker responde 401 a todo lo privado |
+| `ADMIN_TOKEN` | `.env` del puente | Protege APIs admin locales según despliegue |
+
+## 12. Problemas conocidos y su señal
+
+- **Error 402 del proveedor IA en `bot_events.log`:** crédito o llave inválida en OpenRouter; el bot cae al texto de derivación. No confundir con sesión caída.
+- **Sesión en `qr_ready` repetido:** WhatsApp cerró el vínculo compañero; re-vincular una vez (§5) y revisar `session_event` para ver el motivo nuevo (con el código actual el motivo queda registrado).
+- **Panel abre pero lista vacía:** casi siempre sesión no `ready` (sin datos que fusionar) o el navegador quedó con caché vieja: recargar forzado y confirmar la píldora CONECTADO en Cuenta.
+- **Descarga abre pero no instala el motor del EXE:** revisar que el log diga «Motor conversacional instalado desde el EXE»; si clonó de GitHub, el zip no viajó dentro del instalador (build roto).
+- **Emulador Android offline:** reiniciar el servidor ADB (`adb kill-server`/`start-server`); si persiste, apagar el emulador y arrancar en frío con `-no-snapshot-load`; como último recurso `-wipe-data` (borra los datos del emulador, no toca la PC).
+- **Google no muestra primero `/piston-bot`:** la landing ya tiene título exacto, canónica, sitemap, JSON-LD de SoftwareApplication/WebSite y enlaces desde la home, pero Google tarda en ordenar marcas nuevas y un repo ajeno con el mismo nombre (`engineer-man/piston-bot`) compite por la frase exacta. El empujón restante es humano: pedir indexación de la URL en Google Search Console y mantener enlaces internos/externos con el texto «Piston Bot». Bing ya la muestra primera.
+
+---
+
+*Actualizado: 13 de diciembre de 2026. Si reparas algo nuevo, agrega la causa y la solución a §12 antes de cerrar el cambio: este archivo es la memoria entre PCs.*
