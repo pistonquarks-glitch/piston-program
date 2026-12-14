@@ -193,6 +193,47 @@ Esperado sano: OpenWA `status ok`; cuenta `connected: true` con `status: ready` 
 - **Emulador Android offline:** reiniciar el servidor ADB (`adb kill-server`/`start-server`); si persiste, apagar el emulador y arrancar en frío con `-no-snapshot-load`; como último recurso `-wipe-data` (borra los datos del emulador, no toca la PC).
 - **Google no muestra primero `/piston-bot`:** la landing ya tiene título exacto, canónica, sitemap, JSON-LD de SoftwareApplication/WebSite y enlaces desde la home, pero Google tarda en ordenar marcas nuevas y un repo ajeno con el mismo nombre (`engineer-man/piston-bot`) compite por la frase exacta. El empujón restante es humano: pedir indexación de la URL en Google Search Console y mantener enlaces internos/externos con el texto «Piston Bot». Bing ya la muestra primera.
 
+## 13. Canal de mantenimiento remoto (sin puertos abiertos)
+
+Para que una IA en otra PC (o el dueño en la suya) pueda escanear, diagnosticar, corregir e instalar actualizaciones sin abrir puertos entrantes, la PC del cliente corre `tools/maint-agent.js` (Node, sin dependencias). El agente **llama hacia afuera** cada 20 s a `https://pistonquarks.store/api/maint/poll`; ningún puerto queda abierto a internet.
+
+### Puesta en marcha en la otra PC (una sola vez)
+
+```powershell
+# 1) Copiar tools\maint-agent.js a una carpeta fija (ej. Documentos\PistonBot-maint)
+# 2) Dejarlo corriendo (visible o con Start-Process oculto):
+node maint-agent.js
+```
+
+La primera vez genera `maint-token.txt` junto al script, se registra solo (`POST /api/maint/register`) y aparece en la lista del dueño con su `deviceId` (por defecto `pc-<nombre-del-equipo>`; se puede fijar con `MAINT_DEVICE_ID`). Desde la PC del dueño se encolan órdenes con el código de registro (mismo secreto del worker):
+
+```powershell
+# Ver agentes conectados
+curl.exe -s "https://pistonquarks.store/api/maint/list?code=<REGISTRO_CODE>"
+# Encolar un diagnóstico
+curl.exe -s -X POST https://pistonquarks.store/api/maint/command -H "Content-Type: application/json" -d "{\"code\":\"<REGISTRO_CODE>\",\"deviceId\":\"pc-...\",\"action\":\"diag\"}"
+# Leer el último resultado
+curl.exe -s "https://pistonquarks.store/api/maint/results?code=<REGISTRO_CODE>&deviceId=pc-..."
+```
+
+### Acciones permitidas (lista cerrada en el agente)
+
+| Acción | Qué hace | Devuelve |
+|---|---|---|
+| `status` | Puertos 2013/2016/2785/11434, versión de Node, hash corto del puente, vencimiento de licencia, `docker ps`, salud de OpenWA | Todo eso, sin textos |
+| `logs` | Últimos eventos de `bot_events.log` reducidos a ts/nivel/msg/estado/error corto | Sin contenido de mensajes (el log del puente ya viene redactado) |
+| `diag` | `status` + HTTP del panel 2016 + estado de licencia/cerebro + estado WhatsApp | Diagnóstico completo en una llamada |
+| `scan_status` | Solo el estado de vinculación (connected/status/pending/phone/engineLoaded) | Resumen para vigilar la sesión |
+| `restart_motor` | Mata el proceso que escucha en 2016 y levanta el puente instalado con `PORT=2016`, luego comprueba el panel | PIDs y HTTP del panel |
+| `update_motor` | Descarga `descargas/motor-conversacional.zip` desde el dominio público, exige que el SHA-256 coincida con el enviado en la orden, respalda licencia/.env/llave, expande sobre la instalación y reinicia el motor | Hash verificado y HTTP del panel tras reiniciar |
+
+### Límites honestos
+
+- El canal **no** abre puertos ni acepta comandos arbitrarios de shell: solo la lista cerrada de arriba. Para ejecutar algo fuera de esa lista hace falta una sesión interactiva (OpenCode en la propia PC, escritorio remoto o similar) con una persona presente.
+- Los resultados viajan por HTTPS y las rutas de lectura exigen el código del dueño o el token del dispositivo; aun así, los logs se devuelven reducidos a metadatos, nunca con el texto de los mensajes.
+- El SHA-256 vigente del zip del motor se calcula con `Get-FileHash` sobre `motor-conversacional.zip` en la PC del dueño y se pega en la orden `update_motor`; si no coincide, el agente aborta sin tocar la instalación.
+- El escaneo del QR sigue siendo físico (celular del número + panel abierto); el canal solo confirma el estado y avisa cuando la sesión cae, no puede escanear por el usuario.
+
 ---
 
-*Actualizado: 13 de diciembre de 2026. Si reparas algo nuevo, agrega la causa y la solución a §12 antes de cerrar el cambio: este archivo es la memoria entre PCs.*
+*Actualizado: 14 de diciembre de 2026. Si reparas algo nuevo, agrega la causa y la solución a §12 antes de cerrar el cambio: este archivo es la memoria entre PCs.*

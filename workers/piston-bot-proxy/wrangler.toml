@@ -24,6 +24,7 @@ routes = [
   { pattern = "pistonquarks.store/api/simulator*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "pistonquarks.store/api/registro*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "pistonquarks.store/api/motor*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
+  { pattern = "pistonquarks.store/api/maint*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "pistonquarks.store/api/license*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "pistonquarks.store/panel-plan*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },
   { pattern = "pistonquarks.store/mi-panel*", zone_id = "5f1f4434799aeb1a68461a68f57b5467" },

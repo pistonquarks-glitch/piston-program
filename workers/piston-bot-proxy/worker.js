@@ -429,6 +429,89 @@ export default {
         if (!raw) return json({ ok: false, error: 'no_encontrado' }, 404);
         return json({ ok: true, sealed: JSON.parse(raw) });
       }
+      // --- Canal de mantenimiento remoto (la PC del cliente llama hacia afuera; sin puertos abiertos) ---
+      // El agente local se registra con su token, sondea ordenes y devuelve resultados.
+      // El dueno encola ordenes con su codigo y lee resultados. Acciones permitidas en el agente.
+      const maintHash = async (s) => { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s))); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); };
+      if (p === '/api/maint/register' && request.method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        const deviceId = String(b.deviceId || '').trim().slice(0, 80);
+        const token = String(b.token || '').trim();
+        if (!deviceId || token.length < 16) return json({ ok: false, error: 'registro_invalido' }, 400);
+        const prevRaw = await env.PISTON_SIM.get('MAINTDEV:' + deviceId);
+        const prev = prevRaw ? JSON.parse(prevRaw) : {};
+        const rec = { deviceId, tokenHash: await maintHash(token), hostname: String(b.hostname || prev.hostname || '').slice(0, 120), version: String(b.version || '').slice(0, 40), firstSeenAt: prev.firstSeenAt || new Date().toISOString(), lastSeenAt: new Date().toISOString() };
+        await env.PISTON_SIM.put('MAINTDEV:' + deviceId, JSON.stringify(rec));
+        return json({ ok: true, deviceId });
+      }
+      if (p === '/api/maint/poll' && request.method === 'GET') {
+        const deviceId = String(url.searchParams.get('deviceId') || '').trim().slice(0, 80);
+        const token = String(url.searchParams.get('token') || '').trim();
+        const raw = deviceId ? await env.PISTON_SIM.get('MAINTDEV:' + deviceId) : null;
+        if (!raw) return json({ ok: false, error: 'no_registrado' }, 404);
+        const dev = JSON.parse(raw);
+        if (!token || (await maintHash(token)) !== dev.tokenHash) return json({ ok: false, error: 'token_invalido' }, 401);
+        dev.lastSeenAt = new Date().toISOString();
+        const v = String(url.searchParams.get('v') || '').slice(0, 40);
+        if (v) dev.version = v;
+        await env.PISTON_SIM.put('MAINTDEV:' + deviceId, JSON.stringify(dev));
+        const cmdRaw = await env.PISTON_SIM.get('MAINT:' + deviceId + ':cmd');
+        return json({ ok: true, command: cmdRaw ? JSON.parse(cmdRaw) : null });
+      }
+      if (p === '/api/maint/result' && request.method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        const deviceId = String(b.deviceId || '').trim().slice(0, 80);
+        const raw = deviceId ? await env.PISTON_SIM.get('MAINTDEV:' + deviceId) : null;
+        if (!raw) return json({ ok: false, error: 'no_registrado' }, 404);
+        const dev = JSON.parse(raw);
+        if (!b.token || (await maintHash(String(b.token))) !== dev.tokenHash) return json({ ok: false, error: 'token_invalido' }, 401);
+        const ts = Date.now();
+        const rec = { deviceId, jobId: String(b.jobId || '').slice(0, 80), ok: b.ok === true, data: b.data ?? null, ts, at: new Date(ts).toISOString() };
+        const stored = JSON.stringify(rec);
+        if (stored.length > 220000) return json({ ok: false, error: 'resultado_muy_grande' }, 413);
+        await env.PISTON_SIM.put('MAINTRES:' + deviceId + ':' + ts, stored);
+        dev.lastSeenAt = new Date().toISOString();
+        await env.PISTON_SIM.put('MAINTDEV:' + deviceId, JSON.stringify(dev));
+        return json({ ok: true, ts });
+      }
+      if (p === '/api/maint/command' && request.method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        const code = String(b.code || '');
+        if (!env.REGISTRO_CODE || code !== env.REGISTRO_CODE) return json({ ok:false, error:'unauthorized' }, 401);
+        const deviceId = String(b.deviceId || '').trim().slice(0, 80);
+        const action = String(b.action || '').trim().slice(0, 60);
+        if (!deviceId || !action) return json({ ok: false, error: 'falta_device_o_action' }, 400);
+        const cmd = { id: String(Date.now()), deviceId, action, params: (b.params && typeof b.params === 'object') ? b.params : {}, by: String(b.by || 'panel'), at: new Date().toISOString() };
+        await env.PISTON_SIM.put('MAINT:' + deviceId + ':cmd', JSON.stringify(cmd));
+        return json({ ok: true, command: cmd });
+      }
+      if (p === '/api/maint/list' && request.method === 'GET') {
+        const code = url.searchParams.get('code') || '';
+        if (!env.REGISTRO_CODE || code !== env.REGISTRO_CODE) return json({ ok:false, error:'unauthorized' }, 401);
+        const list = await env.PISTON_SIM.list({ prefix: 'MAINTDEV:', limit: 100 });
+        const items = [];
+        for (const k of list.keys) {
+          const raw = await env.PISTON_SIM.get(k.name);
+          if (!raw) continue;
+          try { const d = JSON.parse(raw); items.push({ deviceId: d.deviceId, hostname: d.hostname, version: d.version, firstSeenAt: d.firstSeenAt, lastSeenAt: d.lastSeenAt }); } catch(e) {}
+        }
+        items.sort((a,b)=>String(b.lastSeenAt||'').localeCompare(String(a.lastSeenAt||'')));
+        return json({ ok: true, items });
+      }
+      if (p === '/api/maint/results' && request.method === 'GET') {
+        const code = url.searchParams.get('code') || '';
+        if (!env.REGISTRO_CODE || code !== env.REGISTRO_CODE) return json({ ok:false, error:'unauthorized' }, 401);
+        const deviceId = String(url.searchParams.get('deviceId') || '').trim().slice(0, 80);
+        if (!deviceId) return json({ ok: false, error: 'falta_device' }, 400);
+        const list = await env.PISTON_SIM.list({ prefix: 'MAINTRES:' + deviceId + ':', limit: 20 });
+        const items = [];
+        for (const k of list.keys) {
+          const raw = await env.PISTON_SIM.get(k.name);
+          if (raw) try { items.push(JSON.parse(raw)); } catch(e) {}
+        }
+        items.sort((a,b) => (b.ts || 0) - (a.ts || 0));
+        return json({ ok: true, items: items.slice(0, 20) });
+      }
       if (p === '/api/motor/list' && request.method === 'GET') {
         const code = url.searchParams.get('code') || '';
         if (!env.REGISTRO_CODE || code !== env.REGISTRO_CODE) return json({ ok:false, error:'unauthorized' }, 401);
