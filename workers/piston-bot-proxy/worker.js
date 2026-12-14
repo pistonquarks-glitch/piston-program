@@ -447,6 +447,27 @@ export default {
         }
         return json({ ok:true, items });
       }
+      // Busqueda de motores por correo y/o numero (control del dueño, un solo WhatsApp por numero)
+      if (p === '/api/motor/lookup' && request.method === 'GET') {
+        const code = url.searchParams.get('code') || '';
+        if (!env.REGISTRO_CODE || code !== env.REGISTRO_CODE) return json({ ok:false, error:'unauthorized' }, 401);
+        const wantEmail = String(url.searchParams.get('email') || '').trim().toLowerCase();
+        const wantPhone = String(url.searchParams.get('phone') || '').replace(/\D/g, '');
+        if (!wantEmail && !wantPhone) return json({ ok: false, error: 'falta_email_o_phone' }, 400);
+        const list = await env.PISTON_SIM.list({ prefix: 'MOTOR:', limit: 500 });
+        const items = [];
+        for (const k of list.keys) {
+          const raw = await env.PISTON_SIM.get(k.name);
+          if (!raw) continue;
+          try {
+            const m = JSON.parse(raw);
+            const phoneDigits = String(m.phone || '').replace(/\D/g, '');
+            if ((wantEmail && String(m.email || '').toLowerCase() === wantEmail) || (wantPhone && phoneDigits === wantPhone)) items.push(m);
+          } catch(e) {}
+        }
+        items.sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
+        return json({ ok: true, items });
+      }
       if (p === '/api/motor/update' && request.method === 'POST') {
         const b = await request.json().catch(() => ({}));
         const code = String(b.code || url.searchParams.get('code') || '');
@@ -510,7 +531,7 @@ export default {
       // --- Descarga de instaladores por plan (prueba gratis 7 dias, servido por el puente) ---
       const DL = { '/descargar-plan1': 'PistonBot-Plan1-Setup.exe', '/descargar-plan2': 'PistonBot-Plan2-Setup.exe', '/descargar-plan3': 'PistonBot-Plan3-Setup.exe' };
       if (DL[p]) {
-        const dest = new URL('/descargas/' + DL[p] + '?v=130', env.ORIGIN || ORIGIN_FALLBACK);
+        const dest = new URL('/descargas/' + DL[p] + '?v=131', env.ORIGIN || ORIGIN_FALLBACK);
         try { return await proxy(env, new Request(dest, request)); }
         catch (e) { return json({ ok: false, error: 'instalador_no_disponible' }, 503); }
       }
