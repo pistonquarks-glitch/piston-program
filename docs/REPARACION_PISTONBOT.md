@@ -60,7 +60,7 @@
 
 ### Brechas conocidas entre el flujo ideal y el instalador actual (reparar en ese orden)
 
-- `install.ps1` termina sin auto-abrir el panel y el acceso directo creado ejecuta `node src\services\bridgeTest.js` **sin fijar el puerto**: el puente por defecto escucha en 2013, no en 2016. Corrección mínima: en el `.cmd` generado anteponer `set PORT=2016&&`, y al final de `install.ps1` abrir `Start-Process "http://127.0.0.1:2016/mi-panel#panel-cuenta"`.
+- `install.ps1` termina sin auto-abrir el panel y el acceso directo creado ejecuta `node src\services\bridgeTest.js` **sin fijar el puerto**: el puente por defecto escucha en 2013, no en 2016. Corrección mínima: en el `.cmd` generado anteponer `set PORT=2016&&`, y al final de `install.ps1` abrir `Start-Process "http://127.0.0.1:2016/mi-panel#panel-cuenta"`. **Hecho en 1.3.4:** el `.cmd` fija `PORT=2016`, el instalador siempre deja `PORT=2016` en el `.env`, levanta el motor oculto y abre el panel; si el panel no responde, la ventana del EXE muestra el aviso con los tres chequeos.
 - El `.env` base que genera el instalador no trae `PORT=2016` ni claves de proveedor: agregar `PORT=2016` y dejar `OPENROUTER_API_KEY=` lista para que el cliente la complete en el panel (Configuración), nunca impresa en logs.
 - El instalador no aprovisiona OpenWA todavía (solo instala Docker). Ver §4 para crear el contenedor correcto.
 - El EXE no es una app Electron permanente: es instalador. La ventana diaria es el panel abierto en navegador/PWA, o el acceso directo que levanta el puente. Si se quiere ventana propia, el paso siguiente es que el acceso directo lance el puente y abra la misma URL en una ventana tipo app (PWA instalada o un lanzador mínimo), sin duplicar código: un solo origen, dos ventanas.
@@ -184,6 +184,7 @@ Esperado sano: OpenWA `status ok`; cuenta `connected: true` con `status: ready` 
 ## 12. Problemas conocidos y su señal
 
 - **Error 402 del proveedor IA en `bot_events.log`:** crédito o llave inválida en OpenRouter; el bot cae al texto de derivación. No confundir con sesión caída.
+- **Panel en negro con `mi-panel?mode=cliente (failed/canceled) 0 B` en la otra PC:** el motor no está escuchando en 2016 (arranque automático falló o el antivirus puso en cuarentena node/el EXE). No es el panel: primero excluir la carpeta `%LOCALAPPDATA%\PistonBot` del antivirus (no desactivarlo entero), verificar con `curl.exe -s http://127.0.0.1:2016/mi-panel` que responde 200, y si no, ejecutar el acceso directo «PistonBot Plan N» del escritorio. Causa raíz corregida en 1.3.4: `Start-Process -Environment` no existe en Windows PowerShell 5.1 y el auto-arranque moría en silencio; ahora se fija `$env:PORT='2016'` y el `.env` siempre lleva `PORT=2016`.
 - **Sesión en `qr_ready` repetido:** WhatsApp cerró el vínculo compañero; re-vincular una vez (§5) y revisar `session_event` para ver el motivo nuevo (con el código actual el motivo queda registrado).
 - **Panel abre pero lista vacía:** casi siempre sesión no `ready` (sin datos que fusionar) o el navegador quedó con caché vieja: recargar forzado y confirmar la píldora CONECTADO en Cuenta.
 - **Descarga abre pero no instala el motor del EXE:** revisar que el log diga «Motor conversacional instalado desde el EXE»; si clonó de GitHub, el zip no viajó dentro del instalador (build roto).
