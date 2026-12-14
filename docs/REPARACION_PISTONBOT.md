@@ -207,6 +207,8 @@ node maint-agent.js
 
 La primera vez genera `maint-token.txt` junto al script, se registra solo (`POST /api/maint/register`) y aparece en la lista del dueño con su `deviceId` (por defecto `pc-<nombre-del-equipo>`; se puede fijar con `MAINT_DEVICE_ID`). Desde la PC del dueño se encolan órdenes con el código de registro (mismo secreto del worker):
 
+**Activación paso a paso (PC nueva):** 1) copiar `tools/maint-agent.js` del repo a una carpeta fija de esa PC, 2) correr `node maint-agent.js` y dejarlo abierto (si se cierra, el canal muere hasta volver a correrlo), 3) en la PC del dueño abrir el panel con `?owner=1`, sección Cuenta → «Mantenimiento remoto (otras PCs)» → Actualizar: debe aparecer el equipo con su último contacto, 4) probar con el botón **Diagnóstico** (responde en ≤20 s; el resultado se pinta en la misma tarjeta), 5) para actualizar el motor usar **Actualizar motor** pegando el SHA-256 vigente del zip (el agente aborta si no coincide). El panel del cliente no muestra esta sección nunca: solo aparece con la marca de dueño o con el código ya guardado en ese navegador.
+
 ```powershell
 # Ver agentes conectados
 curl.exe -s "https://pistonquarks.store/api/maint/list?code=<REGISTRO_CODE>"
