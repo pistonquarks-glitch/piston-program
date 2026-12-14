@@ -30,6 +30,10 @@ textarea{min-height:110px;resize:vertical}
 .msg.bot{background:rgba(52,211,153,.14);margin-right:auto}.msg.user{background:rgba(34,211,238,.12);margin-left:auto}
 .row{display:flex;gap:8px}.row input{flex:1}.row .btn{width:auto;margin:0;padding:11px 14px}
 .small{font-size:11px;color:var(--muted);line-height:1.6}.hide{display:none}.ok{color:var(--neon)}
+.voice-avatar{width:118px;height:auto;display:block;margin:0 auto;transition:transform .18s ease,filter .18s ease}
+.voice-avatar.speaking{animation:pbTalk .5s infinite alternate ease-in-out}
+.voice-avatar.listening{filter:drop-shadow(0 0 14px rgba(52,211,153,.85));transform:scale(1.04)}
+@keyframes pbTalk{from{transform:scale(1)}to{transform:scale(1.05) translateY(-2px)}}
 </style>
 
 <style id="pb-neon-logo">
@@ -58,6 +62,16 @@ textarea{min-height:110px;resize:vertical}
       <div class="chat" id="onboardChat" style="height:260px"></div>
       <div class="row"><input id="onboardInput" placeholder="Escribe tu respuesta..." onkeydown="if(event.key==='Enter')onboardSend()"><button class="btn" onclick="onboardSend()">Responder</button></div>
       <button class="btn ghost" onclick="document.getElementById('email').scrollIntoView({behavior:'smooth',block:'center'})">Prefiero el formulario ↓</button>
+      <button class="btn ghost" id="voiceToggleBtn" onclick="toggleVoiceModule()">🎙️ Mostrar voz y avatar</button>
+      <div id="voiceModule" class="hide" style="margin-top:12px;text-align:center">
+        <img class="voice-avatar" id="voiceAvatar" src="/assets/personajes/piston-humanoide-base.svg" alt="Avatar de Piston Bot">
+        <p class="small" id="voiceStatus" style="margin-top:6px">Toca Escuchar y dicta tu respuesta: entra sola al chat.</p>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px">
+          <button class="btn ghost" style="width:auto;margin-top:0" onclick="voiceListen()">🎤 Escucharme</button>
+          <button class="btn ghost" style="width:auto;margin-top:0" onclick="voiceSpeakLast()">🔊 Repetir lo último</button>
+        </div>
+        <label class="small" style="display:block;margin-top:8px"><input type="checkbox" id="voiceAutoChk" checked style="width:auto"> Que la IA me responda hablando</label>
+      </div>
     </div>
     <label>Correo de tu cuenta</label><input id="email" type="email" placeholder="tu@correo.com" required>
     <label>Tu nombre</label><input id="name" placeholder="Ej: Maria Torres" required>
@@ -140,6 +154,52 @@ function setStep(n){
 }
 function addChatMessage(el,role,text){
   const d=document.createElement('div'); d.className='msg '+(role==='user'?'user':'bot'); d.textContent=text; el.appendChild(d); el.scrollTop=el.scrollHeight;
+  if(role==='assistant'||role==='bot'){ window._lastBotText = String(text||''); const vm=$('voiceModule'); const auto=$('voiceAutoChk'); if(vm && !vm.classList.contains('hide') && auto && auto.checked) voiceSpeak(text); }
+}
+function toggleVoiceModule(){
+  const m = $('voiceModule'); if(!m) return;
+  const nowHidden = m.classList.toggle('hide');
+  const b = $('voiceToggleBtn');
+  if(b) b.textContent = nowHidden ? '🎙️ Mostrar voz y avatar' : '🎙️ Ocultar voz y avatar';
+  if(!nowHidden && window._lastBotText) voiceSpeak(window._lastBotText);
+}
+function voiceSpeak(text){
+  if(!('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text||'').slice(0, 400));
+    u.lang = 'es-PE'; u.rate = 1; u.pitch = 1;
+    const av = $('voiceAvatar');
+    u.onstart = () => { if(av) av.classList.add('speaking'); };
+    u.onend = () => { if(av) av.classList.remove('speaking'); };
+    u.onerror = () => { if(av) av.classList.remove('speaking'); };
+    speechSynthesis.speak(u);
+  } catch(e) {}
+}
+function voiceSpeakLast(){ voiceSpeak(window._lastBotText || 'Hola, soy tu Piston Bot.'); }
+function voiceListen(){
+  const st = $('voiceStatus');
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!Rec){ if(st) st.textContent = 'Este navegador no tiene dictado por voz: escribe tu respuesta en el chat.'; return; }
+  const av = $('voiceAvatar');
+  try {
+    const rec = new Rec();
+    rec.lang = 'es-PE';
+    rec.interimResults = false;
+    if(st) st.textContent = 'Escuchando… habla ahora.';
+    if(av) av.classList.add('listening');
+    rec.onresult = (ev) => {
+      const t = String((ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || '').trim();
+      if(av) av.classList.remove('listening');
+      if(!t) return;
+      const inp = $('onboardInput');
+      if(inp){ inp.value = t; onboardSend(); }
+      else if($('ruleInput')){ $('ruleInput').value = t; addRule(); }
+    };
+    rec.onerror = (e) => { if(av) av.classList.remove('listening'); if(st) st.textContent = 'No pude escuchar: ' + (e.error || 'error') + '. Revisa el permiso de micrófono.'; };
+    rec.onend = () => { if(av) av.classList.remove('listening'); };
+    rec.start();
+  } catch(e) { if(st) st.textContent = 'No se pudo activar el micrófono.'; }
 }
 function renderRules(){
   $('rulesList').innerHTML = cfg.rules.length ? cfg.rules.map((r,i)=>esc((i+1)+'. '+r)).join('<br>') : 'Aún no hay reglas.';
