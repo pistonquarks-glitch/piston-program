@@ -51,6 +51,14 @@ textarea{min-height:110px;resize:vertical}
     <div class="kicker">PASO 1 DE 3</div>
     <h1>Regístrate y cuéntanos tu negocio</h1>
     <p class="lead">Guardamos tu configuración desde el inicio. Después entrena al bot con reglas propias y lo pruebas las veces que quieras.</p>
+    <div class="card" style="margin:0 0 14px">
+      <div class="kicker">EMPIEZA HABLANDO</div>
+      <h2 style="margin:6px 0">Te registro conversando</h2>
+      <p class="lead" style="margin:0">Respóndeme aquí y armo tu cuenta y tu entrenamiento. Si ya te registraste, dime tu correo y te cargo todo lo guardado.</p>
+      <div class="chat" id="onboardChat" style="height:260px"></div>
+      <div class="row"><input id="onboardInput" placeholder="Escribe tu respuesta..." onkeydown="if(event.key==='Enter')onboardSend()"><button class="btn" onclick="onboardSend()">Responder</button></div>
+      <button class="btn ghost" onclick="document.getElementById('email').scrollIntoView({behavior:'smooth',block:'center'})">Prefiero el formulario ↓</button>
+    </div>
     <label>Correo de tu cuenta</label><input id="email" type="email" placeholder="tu@correo.com" required>
     <label>Tu nombre</label><input id="name" placeholder="Ej: Maria Torres" required>
     <label>Celular / WhatsApp</label><input id="phone" type="tel" placeholder="51 999 999 999" required>
@@ -164,6 +172,72 @@ function enterTraining(){
   const intro = PLAN_NUM===1 ? 'Listo. En Plan 1 escribes respuestas pregrabadas y el bot responde con tu catálogo y reglas, sin IA pensada. Ejemplo: “el menú del día cuesta 25 soles”.' : 'Listo. Escríbeme qué debe hacer o no hacer tu bot y convertiré eso en una regla. Ejemplo: “responde precios solo con mi lista”.';
   addChatMessage($('ruleChat'),'assistant',intro);
   renderRules(); renderTrees(); renderOcrRecords(); setStep(2); updateWa();
+}
+let obStep = 0;
+const obData = {};
+const OB_QUESTIONS = [
+  { key: 'business', q: '¿Cómo se llama tu negocio?' },
+  { key: 'rubro', q: '¿De qué rubro es? (ej.: restaurante, tienda, clínica…)' },
+  { key: 'name', q: 'Perfecto. ¿Cuál es tu nombre?' },
+  { key: 'email', q: '¿Cuál es tu correo? Con ese correo busco si ya tienes cuenta guardada.', validate: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || 'Ese correo no se ve válido, ¿me lo repites?' },
+  { key: 'phone', q: '¿Y tu celular/WhatsApp con código de país? (ej.: 51 999 999 999)', validate: v => String(v).replace(/\D/g, '').length >= 9 || 'Necesito al menos 9 dígitos para tu cuenta.' },
+  { key: 'catalog', q: 'Último paso: pégame tu catálogo con precios, uno por línea (puedes escribir «omitir»).' }
+];
+function obPrefill(){
+  if (obData.business && $('business')) $('business').value = obData.business;
+  if (obData.name && $('name')) $('name').value = obData.name;
+  if (obData.email && $('email')) $('email').value = obData.email;
+  if (obData.phone && $('phone')) $('phone').value = obData.phone;
+  if (obData.catalog && obData.catalog.toLowerCase() !== 'omitir' && $('catalog')) $('catalog').value = obData.catalog;
+  if (obData.rubro && $('rubro')) {
+    const sel = $('rubro');
+    const first = String(obData.rubro).toLowerCase().split(' ')[0];
+    [...sel.options].forEach(o => { if (o.text.toLowerCase().includes(first)) sel.value = o.value || o.text; });
+  }
+}
+async function onboardSend(){
+  const inp = $('onboardInput');
+  const v = String(inp.value || '').trim();
+  if (!v) return;
+  addChatMessage($('onboardChat'), 'user', v);
+  inp.value = '';
+  const step = OB_QUESTIONS[obStep];
+  if (!step) return;
+  if (step.validate) {
+    const chk = step.validate(v);
+    if (chk !== true) { addChatMessage($('onboardChat'), 'assistant', chk); return; }
+  }
+  obData[step.key] = step.key === 'phone' ? v.replace(/\D/g, '') : v;
+  obStep++;
+  if (obStep < OB_QUESTIONS.length) { obPrefill(); addChatMessage($('onboardChat'), 'assistant', OB_QUESTIONS[obStep].q); return; }
+  obPrefill();
+  addChatMessage($('onboardChat'), 'assistant', 'Perfecto, te registro ahora y cargo tu entrenamiento guardado si ya existías…');
+  try {
+    const r = await fetch('/api/demo/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: obData.name, email: obData.email.toLowerCase(), phone: obData.phone, business: obData.business, plan: PLAN_NUM }) });
+    const d = await r.json();
+    if (!d.ok || !d.user) { addChatMessage($('onboardChat'), 'assistant', 'No pude registrarte: ' + (d.detail || d.error || 'intenta de nuevo o usa el formulario.')); obStep = OB_QUESTIONS.length - 1; return; }
+    cfg.name = d.user.name || obData.name; cfg.email = d.user.email; cfg.code = d.user.accessCode; cfg.phone = d.user.phone;
+    cfg.business = obData.business; cfg.rubro = obData.rubro || '';
+    cfg.catalog = (obData.catalog && obData.catalog.toLowerCase() !== 'omitir') ? obData.catalog : (cfg.catalog || '');
+    cfg.planNumber = PLAN_NUM;
+    localStorage.setItem(KEY, JSON.stringify(cfg));
+    addChatMessage($('onboardChat'), 'assistant', '¡Listo! Tu cuenta quedó registrada y cargo tu entrenamiento guardado si ya existía. Tu código de acceso es ' + cfg.code + ' — guárdalo. Ahora sí, entrenemos tu bot.');
+    await loadTrainingFromPanel();
+    enterTraining();
+  } catch (e) {
+    addChatMessage($('onboardChat'), 'assistant', 'Sin conexión con el panel. Revisa tu internet e inténtalo de nuevo.');
+    obStep = OB_QUESTIONS.length - 1;
+  }
+}
+function initOnboarding(){
+  const chat = $('onboardChat');
+  if (!chat) return;
+  if (cfg.email && cfg.code) {
+    addChatMessage(chat, 'assistant', 'Hola de nuevo' + (cfg.name ? ', ' + String(cfg.name).split(' ')[0] : '') + '. Ya tienes cuenta guardada: cargo tu negocio y tu entrenamiento.');
+    loadTrainingFromPanel().then(() => { if (cfg.business) addChatMessage(chat, 'assistant', 'Negocio cargado: ' + cfg.business + '. Abajo está también el formulario por si quieres ajustar algo.'); });
+    return;
+  }
+  addChatMessage(chat, 'assistant', '¡Hola! Soy tu Piston Bot. Te registro conversando en menos de un minuto y de paso armo tu entrenamiento. ¿Cómo se llama tu negocio?');
 }
 async function startTraining(){
   const name=$('name').value.trim(), email=$('email').value.trim().toLowerCase(), phone=$('phone').value.replace(/\D/g,''), business=$('business').value.trim();
@@ -340,7 +414,7 @@ async function saveTraining(){
     if(st) st.innerHTML='<span class="ok">Entrenamiento guardado en tu cuenta ('+esc(cfg.email)+'): '+(d.counts?d.counts.rules:0)+' reglas, '+(d.counts?d.counts.trees:0)+' árboles. Al instalar el EXE con este correo, importa tu JSON y sigue con todo entrenado.</span>';
   }catch(e){ if(st) st.textContent='Sin conexión con el panel. Intenta de nuevo.'; }
 }
-renderPlanInfo(); prefillDemo(); renderRules(); updateWa();
+renderPlanInfo(); prefillDemo(); renderRules(); updateWa(); initOnboarding();
 </script>
 </body>
 </html>

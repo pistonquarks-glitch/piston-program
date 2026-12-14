@@ -68,7 +68,7 @@ async function asset(env, request, pathname) {
   const u = new URL(request.url);
   const bust = String(pathname).match(/[^?]+\.([a-z0-9]+)$/i);
   u.pathname = pathname;
-  if (!bust) u.searchParams.set('v', '20261201');
+  if (!bust) u.searchParams.set('v', '20261214');
   const res = await env.ASSETS.fetch(new Request(u.toString(), request));
   const ct = String(res.headers.get('content-type') || '');
   if (ct.includes('text/html')) {

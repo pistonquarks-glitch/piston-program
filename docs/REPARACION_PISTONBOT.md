@@ -278,6 +278,20 @@ Notas de operación: los modelos `:free` de OpenRouter aparecen y desaparecen (t
 8. Probar la IA con un mensaje al asistente del panel; si no responde, revisar `ai_model_fallback` y la cadena de `bot_state.json` (§14.2) antes de culpar al enlace.
 9. Recién entonces probar la difusión a UN grupo propio con el flujo de §14.1, revisando el borrador antes de enviar.
 
+## 15. Entrada web conversacional: app embebida, PWA solo-app y canal seguro
+
+Orden de la página `/piston-bot` desde 1.4.2: menú → **contenedor de la app** → hero y resto de explicaciones intactas debajo. El contenedor es un iframe del mismo origen (`/piston-bot-simulator`), así que no se sale de la página y comparte sesión local con la landing.
+
+Flujo dentro del contenedor (primera pantalla):
+
+1. Si el visitante ya tiene cuenta guardada en ese navegador (`cfg.email/cfg.code` locales), el chat de bienvenida lo saluda por su nombre, carga su negocio y su entrenamiento desde el backend (`GET /api/demo/training`) y deja el formulario listo con sus datos.
+2. Si es nuevo, la IA lo registra conversando (negocio → rubro → nombre → correo → celular → catálogo), rellenando el mismo formulario del paso 1 a medida que responde. Al completar correo y celular llama `POST /api/demo/register`: el backend busca/crea la cuenta por correo y número y devuelve el código de acceso; si la cuenta ya existía, trae su entrenamiento guardado. Con la cuenta creada o cargada, la misma conversación pasa al entrenamiento (reglas) sin cambiar de página.
+3. El botón «Prefiero el formulario» baja al registro clásico, que sigue existiendo como respaldo.
+
+**PWA solo-app:** el botón grande «Instalar app Piston Bot» instala únicamente la aplicación (manifiesto propio `/piston-bot.webmanifest`, `start_url: /piston-bot-simulator`, iconos en la raíz): en el celular abre directo el chat de registro; la página web sigue publicada en Google y no se descarga con la app. El botón usa el prompt nativo de instalación cuando el navegador lo ofrece y, si no, muestra la ruta manual por navegador (iOS: Compartir → Agregar a pantalla de inicio; Android: ⋮ → Instalar aplicación). Si ya está instalada en modo standalone, el botón se oculta.
+
+**Canal seguro con la PC del dueño (resumen):** todo el tráfico público va por HTTPS del worker; las descargas del EXE se verifican por SHA-256 (§8); el motor sube solo contadores y sobres sellados que solo la PC del cliente puede abrir (§6); el mantenimiento remoto usa sondeo saliente del cliente con token propio (§13), sin puertos entrantes. Nada de esto expone el panel local (2016) ni OpenWA (2785) a internet: los túneles públicos terminan en el worker y en el puente original, que exigen código/sesión también del lado del servidor.
+
 ---
 
 *Actualizado: 14 de diciembre de 2026. Si reparas algo nuevo, agrega la causa y la solución a §12 antes de cerrar el cambio: este archivo es la memoria entre PCs.*
