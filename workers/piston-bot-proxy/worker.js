@@ -75,6 +75,7 @@ async function asset(env, request, pathname) {
     let html = await res.text();
     if (html.includes('<body')) html = html.replace(/<body([^>]*)>/i, `<body$1>${BF_BAR}`);
     const out = new Response(html, res);
+    out.headers.set('Content-Type', 'text/html; charset=utf-8');
     out.headers.set('Cache-Control', 'no-store');
     return withSecHeaders(out);
   }
@@ -634,7 +635,7 @@ export default {
       // --- Descarga de instaladores por plan (prueba gratis 7 dias, servido por el puente) ---
       const DL = { '/descargar-plan1': 'PistonBot-Plan1-Setup.exe', '/descargar-plan2': 'PistonBot-Plan2-Setup.exe', '/descargar-plan3': 'PistonBot-Plan3-Setup.exe' };
       if (DL[p]) {
-        const dest = new URL('/descargas/' + DL[p] + '?v=138', env.ORIGIN || ORIGIN_FALLBACK);
+        const dest = new URL('/descargas/' + DL[p] + '?v=141', env.ORIGIN || ORIGIN_FALLBACK);
         try { return await proxy(env, new Request(dest, request)); }
         catch (e) { return json({ ok: false, error: 'instalador_no_disponible' }, 503); }
       }
