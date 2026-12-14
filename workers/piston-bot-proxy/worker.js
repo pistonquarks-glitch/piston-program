@@ -58,7 +58,7 @@ async function rateLimitedKv(env, key, limit, windowMs) {
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: secHeaders(new Headers({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }))
+    headers: secHeaders(new Headers({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' }))
   });
 }
 
@@ -205,6 +205,9 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const p = url.pathname;
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' } });
+    }
     try {
       // --- Demo por plan: registro/login guarda en la base de datos del panel (puente local) ---
       if (p.startsWith('/api/demo/')) {
