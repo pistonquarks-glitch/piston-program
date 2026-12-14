@@ -507,9 +507,26 @@ export default {
         const deviceHash = String(b.deviceHash || '').trim();
         if (!deviceHash) return json({ ok:false, error:'falta_device_hash' }, 400);
         const cmd = { deviceHash, action: String(b.action || 'activate'), plan: String(b.plan||'Plan 2'), planId: String(b.planId||'annual'), period: String(b.period||'MES'), days: b.days || null, licenseToken: String(b.licenseToken||''), by: String(b.by||'panel'), at: new Date().toISOString() };
-        await env.PISTON_SIM.put('MOTORCMD:' + deviceHash, JSON.stringify(cmd));
         const prevRaw = await env.PISTON_SIM.get('MOTOR:' + deviceHash);
         const prev = prevRaw ? JSON.parse(prevRaw) : { deviceHash, createdAt: new Date().toISOString() };
+        if (cmd.action === 'extend_plan') {
+          const months = [0, 1, 3, 6, 12].includes(parseInt(b.months, 10)) ? parseInt(b.months, 10) : 1;
+          let expiresAt;
+          if (months === 0) {
+            expiresAt = '9999-12-31T23:59:59.000Z';
+          } else {
+            const base = Math.max(Date.now(), Date.parse(prev.expiresAt || '') || 0);
+            const d = new Date(base);
+            d.setUTCMonth(d.getUTCMonth() + months);
+            expiresAt = d.toISOString();
+          }
+          cmd.months = months;
+          cmd.expiresAt = expiresAt;
+          cmd.period = months === 0 ? 'PERMANENTE' : (months + 'M');
+          prev.expiresAt = expiresAt;
+          prev.active = true;
+        }
+        await env.PISTON_SIM.put('MOTORCMD:' + deviceHash, JSON.stringify(cmd));
         prev.pendingCommand = cmd;
         prev.updatedAt = new Date().toISOString();
         await env.PISTON_SIM.put('MOTOR:' + deviceHash, JSON.stringify(prev));
@@ -534,7 +551,7 @@ export default {
       // --- Descarga de instaladores por plan (prueba gratis 7 dias, servido por el puente) ---
       const DL = { '/descargar-plan1': 'PistonBot-Plan1-Setup.exe', '/descargar-plan2': 'PistonBot-Plan2-Setup.exe', '/descargar-plan3': 'PistonBot-Plan3-Setup.exe' };
       if (DL[p]) {
-        const dest = new URL('/descargas/' + DL[p] + '?v=132', env.ORIGIN || ORIGIN_FALLBACK);
+        const dest = new URL('/descargas/' + DL[p] + '?v=133', env.ORIGIN || ORIGIN_FALLBACK);
         try { return await proxy(env, new Request(dest, request)); }
         catch (e) { return json({ ok: false, error: 'instalador_no_disponible' }, 503); }
       }
