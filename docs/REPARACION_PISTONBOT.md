@@ -131,11 +131,11 @@ Si la sesión **vuelve a caer** (`qr_ready` = WhatsApp cerró el vínculo y pide
 
 | Plan | Archivo | Tamaño | SHA-256 |
 |---|---|---|---|
-| 1 | `PistonBot-Plan1-Setup.exe` | 76,8 MB | `e9f4e112b4b40776919c7398bb83054a94b519043ecc48b8b2e8dd4b9d998b48` |
-| 2 | `PistonBot-Plan2-Setup.exe` | 76,8 MB | `0d2ca26f510c3d6bf5ac37317c40233dcee1809c2ef33279d90551297d95fc96` |
-| 3 | `PistonBot-Plan3-Setup.exe` | 76,8 MB | `cd7ce68144ae01659564e9c612992721b2017c3c858f9751756f2e4d272f1df2` |
+| 1 | `PistonBot-Plan1-Setup.exe` | 76,8 MB | `f1c15d3f93997f5699ea219cbf537aa814a059ef0323c7a6442f51c6f5d2b92b` |
+| 2 | `PistonBot-Plan2-Setup.exe` | 76,8 MB | `786f32f9f195e2a208962950d860ad2373105cdbb1cc288ebe918a8f5bcd2735` |
+| 3 | `PistonBot-Plan3-Setup.exe` | 76,8 MB | `09f5efa9d7e0c06594d9facdea005cddcdf3e668249b3c859dab15fd332eca5e` |
 
-Están copiados idénticos (mismo hash) en: `instaladores por plan\plan{N}\` (mensual y permanente comparten binario; lo que cambia es la licencia), `intefaz conversacional\instalador\release-final\` e `INSTALADOR-LIMPIO\release-final\` (esta última es la que sirve el puente en `/descargas/`). La URL pública `https://pistonquarks.store/descargar-plan{N}` termina ahí vía worker (versión de caché `?v=137`).
+Están copiados idénticos (mismo hash) en: `instaladores por plan\plan{N}\` (mensual y permanente comparten binario; lo que cambia es la licencia), `intefaz conversacional\instalador\release-final\` e `INSTALADOR-LIMPIO\release-final\` (esta última es la que sirve el puente en `/descargas/`). La URL pública `https://pistonquarks.store/descargar-plan{N}` termina ahí vía worker (versión de caché `?v=138`).
 
 Una sola licencia gratis: la prueba de 7 días se ata a la instalación (huella `deviceHash` + correo/número). Reinstalar en la misma PC continúa la misma ventana; otro equipo necesita su propia activación del panel. Un mismo número de WhatsApp solo puede estar vinculado a **una** sesión viva: si el cliente se muda de PC, vincula el mismo número como dispositivo nuevo y el correo/número lo identifica igual en el panel.
 
@@ -235,6 +235,44 @@ curl.exe -s "https://pistonquarks.store/api/maint/results?code=<REGISTRO_CODE>&d
 - Los resultados viajan por HTTPS y las rutas de lectura exigen el código del dueño o el token del dispositivo; aun así, los logs se devuelven reducidos a metadatos, nunca con el texto de los mensajes.
 - El SHA-256 vigente del zip del motor se calcula con `Get-FileHash` sobre `motor-conversacional.zip` en la PC del dueño y se pega en la orden `update_motor`; si no coincide, el agente aborta sin tocar la instalación.
 - El escaneo del QR sigue siendo físico (celular del número + panel abierto); el canal solo confirma el estado y avisa cuando la sesión cae, no puede escanear por el usuario.
+
+## 14. Difusión a grupos con IA, IA automática por saldo, y checklist final para la otra IA
+
+### 14.1 Cómo funciona compartir un mensaje en varios grupos (desde 1.3.8)
+
+1. En el panel del cliente (Conversaciones, tarjeta «Difusión a grupos con IA») se pulsa **Cargar grupos**: el puente pide la lista real de grupos de la sesión vinculada (`GET /admin/groups` vía OpenWA).
+2. Se marcan los grupos destino y se escribe solo el **tema** (ej.: «sábado 20 % en menú criollo»).
+3. **Redactar borradores con IA** genera un texto breve por grupo (`POST /admin/campaign/preview`, una sola llamada a la IA). Cada borrador es editable en pantalla; nada se envía todavía.
+4. **Enviar difusión confirmada** pone los textos en una cola lenta (`POST /admin/campaign/send`): un grupo cada 8–15 s aleatorios, máximo 30 por difusión, con botón **Detener** y registro `campaign_sent` (solo JID + largo/hash del texto, nunca el contenido en logs del servidor).
+5. Las respuestas automáticas dentro de grupos siguen gobernadas por la compuerta de conversación de siempre (en grupos el bot no interrumpe de oficio); la difusión es envío del negocio, no respuestas automáticas.
+
+**Usos legítimos:** anuncios del propio negocio a comunidades donde ya es miembro y hay permiso (promos del fin de semana, cambios de horario, cierres por feriado, novedades de stock para grupos de clientes/comerciantes que pidieron avisos).
+
+**Limitaciones y reglas duras:**
+
+- Solo grupos donde el negocio **ya pertenece** y tiene permiso; nunca grupos ajenos ni listas compradas/extraídas. WhatsApp/Meta prohíbe el spam y la mensajería masiva no solicitada: envíos repetidos o masivos pueden limitar o suspender el número, y ninguna configuración nuestra lo evita.
+- La IA solo redacta: sin cerebro activo (plan suspendido/vencido) no hay borradores automáticos, aunque sí se puede enviar un texto escrito a mano (el programa no se corta, solo la IA).
+- Ritmo forzado por el puente: 8–15 s entre grupos y tope de 30; no existe modo ráfaga y no agregarlo sin cambiar esta sección: la velocidad es justamente lo que dispara los bloqueos.
+- Cada texto necesita la confirmación humana en pantalla (el endpoint exige `confirmed: true` por ítem). Ante un «ya no quiero avisos» en un grupo, esa persona/grupo sale de futuras difusiones: el envío es del negocio, no un bypass de su consentimiento.
+- Fuera de la ventana de conversación en WhatsApp Business (24 h) rigen las plantillas aprobadas de Meta para mensajes iniciados por la empresa a clientes individuales; en grupos propios con permiso el envío lo revisa siempre un humano antes de salir.
+
+### 14.2 IA que no se cae por saldo: cadena automática de modelos
+
+El puente ya no depende de un solo modelo. En `bot_state.json` vive la cadena ordenada (`models`), hoy: `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` → `particle-ai/particle-1` (de pago) → `google/gemma-4-31b-it:free` → `meta/muse-ember-1.1:free`. Cada llamada prueba en ese orden: si el modelo devuelve error de saldo (402), no existe (404), está ocupado (429) o responde vacío, pasa al siguiente; el primero que contesta queda fijo (pegajoso) para las siguientes llamadas y se guarda en `bot_state.json` con log `ai_model_fallback`. Así, cuando un gratis se cae o el de pago se queda sin saldo, el bot sigue respondiendo con el siguiente sin que nadie toque configuración.
+
+Notas de operación: los modelos `:free` de OpenRouter aparecen y desaparecen (tests reales: 404 en varios clásicos y 429 intermitentes en Gemma), por eso la cadena lleva cuatro opciones y reintenta una vez ante 429/5xx. Para cambiar el orden se edita `models` en `bot_state.json` o el campo Modelo en Configuración del panel (ese guardado conserva la cadena). Verificar con una llamada a `/admin/jarvis/input` o mirando `ai_model_fallback`/`ai_api_error` en `bot_events.log`.
+
+### 14.3 Checklist final para la IA de la otra PC (orden exacto)
+
+1. Windows con virtualización en BIOS activa; `bcdedit /set hypervisorlaunchtype auto` en PowerShell administrador + reinicio si estaba en Off.
+2. Antivirus: excluir solo `%LOCALAPPDATA%\PistonBot` (y la carpeta del instalador en Archivos de programa); no apagar el antivirus entero. Si algo cayó en cuarentena, restaurarlo desde ahí.
+3. Instalar el EXE 1.3.8 de su plan desde `https://pistonquarks.store/descargar-plan{N}` verificando el SHA-256 de §8; aceptar SmartScreen («Más información → Ejecutar de todas formas», el instalador no lleva firma comercial).
+4. Abrir Docker Desktop y esperar a `openwa-api` healthy; si OpenWA no existe en esa PC, crearlo según §4.
+5. Al terminar la instalación el panel debe abrirse solo en Cuenta: si no, ejecutar el acceso directo del escritorio (ya fija `PORT=2016`) y entrar a `http://127.0.0.1:2016/mi-panel`.
+6. En Cuenta → Reescanear QR con el número del cliente (con código de país) y escanear desde WhatsApp → Dispositivos vinculados. Confirmar píldora CONECTADO y lista de Conversaciones cargada.
+7. Copiar `tools/maint-agent.js` del repo a una carpeta fija, correr `node maint-agent.js` y dejarlo abierto; su `deviceId` debe aparecer en el panel del dueño (Cuenta → Mantenimiento remoto). Probar el botón Diagnóstico desde la PC del dueño.
+8. Probar la IA con un mensaje al asistente del panel; si no responde, revisar `ai_model_fallback` y la cadena de `bot_state.json` (§14.2) antes de culpar al enlace.
+9. Recién entonces probar la difusión a UN grupo propio con el flujo de §14.1, revisando el borrador antes de enviar.
 
 ---
 
