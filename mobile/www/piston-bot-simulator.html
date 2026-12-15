@@ -64,7 +64,7 @@ textarea{min-height:110px;resize:vertical}
       <button class="btn ghost" onclick="document.getElementById('email').scrollIntoView({behavior:'smooth',block:'center'})">Prefiero el formulario ↓</button>
       <button class="btn ghost" id="voiceToggleBtn" onclick="toggleVoiceModule()">🎙️ Mostrar voz y avatar</button>
       <div id="voiceModule" class="hide" style="margin-top:12px;text-align:center">
-        <img class="voice-avatar" id="voiceAvatar" src="/assets/personajes/piston-humanoide-base.svg" alt="Avatar de Piston Bot">
+        <canvas class="voice-avatar" id="voiceAvatar" width="360" height="360" title="Avatar de Piston Bot"></canvas>
         <p class="small" id="voiceStatus" style="margin-top:6px">Toca Escuchar y dicta tu respuesta: entra sola al chat.</p>
         <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px">
           <button class="btn ghost" style="width:auto;margin-top:0" onclick="voiceListen()">🎤 Escucharme</button>
@@ -161,6 +161,7 @@ function toggleVoiceModule(){
   const nowHidden = m.classList.toggle('hide');
   const b = $('voiceToggleBtn');
   if(b) b.textContent = nowHidden ? '🎙️ Mostrar voz y avatar' : '🎙️ Ocultar voz y avatar';
+  if(!nowHidden && window.pbSimOrbStart) pbSimOrbStart();
   if(!nowHidden && window._lastBotText) voiceSpeak(window._lastBotText);
 }
 function voiceSpeak(text){
@@ -475,6 +476,96 @@ async function saveTraining(){
   }catch(e){ if(st) st.textContent='Sin conexión con el panel. Intenta de nuevo.'; }
 }
 renderPlanInfo(); prefillDemo(); renderRules(); updateWa(); initOnboarding();
+</script>
+<!-- PistonBot: orbe de voz WebGL (adaptado de VoicePoweredOrb, 21st.dev isaiahbjork) -->
+<script>
+(function(){
+  var gl=null, prog=null, uni={}, rot=0, lastT=0, running=false, analyser=null, micData=null;
+  var VERT = 'precision highp float; attribute vec2 position; varying vec2 vUv; void main(){ vUv = position * 0.5 + 0.5; gl_Position = vec4(position, 0.0, 1.0); }';
+  var PB_FRAG = [
+'precision highp float;',
+'uniform float iTime; uniform vec3 iResolution; uniform float hue; uniform float hover; uniform float rot; uniform float hoverIntensity; varying vec2 vUv;',
+'vec3 rgb2yiq(vec3 c){ float y=dot(c,vec3(0.299,0.587,0.114)); float i=dot(c,vec3(0.596,-0.274,-0.322)); float q=dot(c,vec3(0.211,-0.523,0.312)); return vec3(y,i,q); }',
+'vec3 yiq2rgb(vec3 c){ float r=c.x+0.956*c.y+0.621*c.z; float g=c.x-0.272*c.y-0.647*c.z; float b=c.x-1.106*c.y+1.703*c.z; return vec3(r,g,b); }',
+'vec3 adjustHue(vec3 color,float hueDeg){ float hueRad=hueDeg*3.14159265/180.0; vec3 yiq=rgb2yiq(color); float cosA=cos(hueRad); float sinA=sin(hueRad); float i=yiq.y*cosA-yiq.z*sinA; float q=yiq.y*sinA+yiq.z*cosA; yiq.y=i; yiq.z=q; return yiq2rgb(yiq); }',
+'vec3 hash33(vec3 p3){ p3=fract(p3*vec3(0.1031,0.11369,0.13787)); p3+=dot(p3,p3.yxz+19.19); return -1.0+2.0*fract(vec3(p3.x+p3.y,p3.x+p3.z,p3.y+p3.z)*p3.zyx); }',
+'float snoise3(vec3 p){ const float K1=0.333333333; const float K2=0.166666667; vec3 i=floor(p+(p.x+p.y+p.z)*K1); vec3 d0=p-(i-(i.x+i.y+i.z)*K2); vec3 e=step(vec3(0.0),d0-d0.yzx); vec3 i1=e*(1.0-e.zxy); vec3 i2=1.0-e.zxy*(1.0-e); vec4 h=max(0.6-vec4(dot(d0,d0),dot(d0.yzx,d0.yzx),dot(d0.zxy,d0.zxy),dot(d0,d0)),0.0); vec4 n=h*h*vec4(dot(d0,hash33(i)),dot(d0.yzx,hash33(i+i1)),dot(d0.zxy,hash33(i+i2)),dot(d0,hash33(i+vec3(i1.x,i2.y,i1.z)))); return dot(vec4(31.316),n); }',
+'vec4 extractAlpha(vec3 colorIn){ float a=max(max(colorIn.r,colorIn.g),colorIn.b); return vec4(colorIn.rgb/(a+1e-5),a); }',
+'const vec3 baseColor1=vec3(0.611765,0.262745,0.996078); const vec3 baseColor2=vec3(0.298039,0.760784,0.913725); const vec3 baseColor3=vec3(0.062745,0.078431,0.600000); const float innerRadius=0.6; const float noiseScale=0.65;',
+'float light1(float intensity,float attenuation,float dist){ return intensity/(1.0+dist*attenuation); }',
+'float light2(float intensity,float attenuation,float dist){ return intensity/(1.0+dist*dist*attenuation); }',
+'vec4 draw(vec2 uv){ vec3 color1=adjustHue(baseColor1,hue); vec3 color2=adjustHue(baseColor2,hue); vec3 color3=adjustHue(baseColor3,hue); float ang=atan(uv.y,uv.x); float len=length(uv); float invLen=len>0.0?1.0/len:0.0;',
+'float n0=snoise3(vec3(uv*noiseScale,iTime*0.5))*0.5+0.5; float r0=mix(mix(innerRadius,1.0,0.4),mix(innerRadius,1.0,0.6),n0); float d0=distance(uv,(r0*invLen)*uv); float v0=light1(1.0,10.0,d0); v0*=smoothstep(r0*1.05,r0,len); float cl=cos(ang+iTime*2.0)*0.5+0.5;',
+'float a=iTime*-1.0; vec2 pos=vec2(cos(a),sin(a))*r0; float d=distance(uv,pos); float v1=light2(1.5,5.0,d); v1*=light1(1.0,50.0,d0);',
+'float v2=smoothstep(1.0,mix(innerRadius,1.0,n0*0.5),len); float v3=smoothstep(innerRadius,mix(innerRadius,1.0,0.5),len);',
+'vec3 col=mix(color1,color2,cl); col=mix(color3,col,v0); col=(col+v1)*v2*v3; col=clamp(col,0.0,1.0); return extractAlpha(col); }',
+'vec4 mainImage(vec2 fragCoord){ vec2 center=iResolution.xy*0.5; float size=min(iResolution.x,iResolution.y); vec2 uv=(fragCoord-center)/size*2.0;',
+'float angle=rot; float s=sin(angle); float c=cos(angle); uv=vec2(c*uv.x-s*uv.y,s*uv.x+c*uv.y);',
+'uv.x+=hover*hoverIntensity*0.1*sin(uv.y*10.0+iTime); uv.y+=hover*hoverIntensity*0.1*sin(uv.x*10.0+iTime); return draw(uv); }',
+'void main(){ vec2 fragCoord=vUv*iResolution.xy; vec4 col=mainImage(fragCoord); gl_FragColor=vec4(col.rgb*col.a,col.a); }'
+  ].join('\n');
+  function micStart(){
+    if(analyser || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(function(stream){
+      var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+      var ctx = new AC();
+      analyser = ctx.createAnalyser(); analyser.fftSize = 512; analyser.smoothingTimeConstant = 0.3; analyser.minDecibels = -90; analyser.maxDecibels = -10;
+      var src = ctx.createMediaStreamSource(stream); src.connect(analyser);
+      micData = new Uint8Array(analyser.frequencyBinCount);
+    }).catch(function(){});
+  }
+  function levelNow(t){
+    var av = document.getElementById('voiceAvatar');
+    var lvl = 0.08 + 0.04 * Math.abs(Math.sin(t*0.0013));
+    if(av && av.classList.contains('speaking')) lvl = 0.55 + 0.35 * Math.abs(Math.sin(t*0.009));
+    if(analyser && micData){
+      analyser.getByteFrequencyData(micData);
+      var sum = 0; for(var i=0;i<micData.length;i++){ var v = micData[i]/255; sum += v*v; }
+      lvl = Math.max(lvl, Math.min(1, Math.sqrt(sum/micData.length) * 4.5));
+    }
+    return lvl;
+  }
+  window.pbSimOrbStart = function(){
+    if(running) return;
+    var c = document.getElementById('voiceAvatar');
+    if(!c) return;
+    try { gl = c.getContext('webgl',{alpha:true,premultipliedAlpha:false}) || c.getContext('experimental-webgl'); } catch(e) { gl = null; }
+    if(!gl) return;
+    function sh(type,src){ var s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); return s; }
+    prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, PB_FRAG));
+    gl.linkProgram(prog); gl.useProgram(prog);
+    ['iTime','iResolution','hue','hover','rot','hoverIntensity'].forEach(function(n){ uni[n]=gl.getUniformLocation(prog,n); });
+    var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(prog,'position'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    running = true;
+    micStart();
+    requestAnimationFrame(frame);
+  };
+  function frame(t){
+    requestAnimationFrame(frame);
+    var c = document.getElementById('voiceAvatar');
+    var mod = document.getElementById('voiceModule');
+    if(!c || !mod || mod.classList.contains('hide') || !c.offsetParent) return;
+    var dpr = window.devicePixelRatio || 1;
+    var w = Math.max(50, Math.round(c.clientWidth * dpr)), h = Math.max(50, Math.round(c.clientHeight * dpr));
+    if(c.width !== w || c.height !== h){ c.width = w; c.height = h; gl.viewport(0,0,w,h); }
+    var dt = lastT ? Math.min(0.1,(t-lastT)*0.001) : 0.016; lastT = t;
+    var lvl = levelNow(t);
+    if(lvl > 0.05) rot += dt * (0.3 + lvl * 2.4); else rot += dt * 0.3;
+    gl.uniform1f(uni.iTime, t*0.001);
+    gl.uniform3f(uni.iResolution, w, h, w/Math.max(1,h));
+    gl.uniform1f(uni.hue, 140);
+    gl.uniform1f(uni.hover, Math.min(lvl*2.0,1.0));
+    gl.uniform1f(uni.rot, rot);
+    gl.uniform1f(uni.hoverIntensity, Math.min(lvl*0.64,0.8));
+    gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+})();
 </script>
 </body>
 </html>
