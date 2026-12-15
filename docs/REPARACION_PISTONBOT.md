@@ -131,11 +131,11 @@ Si la sesión **vuelve a caer** (`qr_ready` = WhatsApp cerró el vínculo y pide
 
 | Plan | Archivo | Tamaño | SHA-256 |
 |---|---|---|---|
-| 1 | `PistonBot-Plan1-Setup.exe` | 76,8 MB | `1e70b5b0c7cea6f0ebe87ced8ed27fbb0a8c29a232a2073b74572463fa8ee03c` |
-| 2 | `PistonBot-Plan2-Setup.exe` | 76,8 MB | `8d39c73c34652ea3740131d2f76af8ae6ae93111f24e1e34c5a8086db6f32406` |
-| 3 | `PistonBot-Plan3-Setup.exe` | 76,8 MB | `521d2d45b5d45961bcdeba8de9cc856f390f7b37fbebe25d14b504b1a681283d` |
+| 1 | `PistonBot-Plan1-Setup.exe` | 76,8 MB | `b18a112b6ba8f56686fbeea9126f206ff54a17d3faa6585257ed6e124cc0836b` |
+| 2 | `PistonBot-Plan2-Setup.exe` | 76,8 MB | `82a1144ce98e7cc52db4038c0160f2e34240fa825ed71bf28ecc56874f486e36` |
+| 3 | `PistonBot-Plan3-Setup.exe` | 76,8 MB | `9ac6abf948b901b87f63a9f999576298c212b93fc44a5d9046d52cb2ea765373` |
 
-Están copiados idénticos (mismo hash) en: `instaladores por plan\plan{N}\` (mensual y permanente comparten binario; lo que cambia es la licencia), `intefaz conversacional\instalador\release-final\` e `INSTALADOR-LIMPIO\release-final\` (esta última es la que sirve el puente en `/descargas/`). La URL pública `https://pistonquarks.store/descargar-plan{N}` termina ahí vía worker (versión de caché `?v=143`).
+Están copiados idénticos (mismo hash) en: `instaladores por plan\plan{N}\` (mensual y permanente comparten binario; lo que cambia es la licencia), `intefaz conversacional\instalador\release-final\` e `INSTALADOR-LIMPIO\release-final\` (esta última es la que sirve el puente en `/descargas/`). La URL pública `https://pistonquarks.store/descargar-plan{N}` termina ahí vía worker (versión de caché `?v=144`).
 
 Una sola licencia gratis: la prueba de 7 días se ata a la instalación (huella `deviceHash` + correo/número). Reinstalar en la misma PC continúa la misma ventana; otro equipo necesita su propia activación del panel. Un mismo número de WhatsApp solo puede estar vinculado a **una** sesión viva: si el cliente se muda de PC, vincula el mismo número como dispositivo nuevo y el correo/número lo identifica igual en el panel.
 
@@ -288,6 +288,7 @@ Flujo dentro del contenedor (primera pantalla):
 2. Si es nuevo, la IA lo registra conversando (negocio → rubro → nombre → correo → celular → catálogo), rellenando el mismo formulario del paso 1 a medida que responde. Al completar correo y celular llama `POST /api/demo/register`: el backend busca/crea la cuenta por correo y número y devuelve el código de acceso; si la cuenta ya existía, trae su entrenamiento guardado. Con la cuenta creada o cargada, la misma conversación pasa al entrenamiento (reglas) sin cambiar de página.
 3. El botón «Prefiero el formulario» baja al registro clásico, que sigue existiendo como respaldo.
 4. El botón oprimible **«Mostrar voz y avatar»** despliega el módulo de voz dentro del mismo contenedor (avatar que gesticula al hablar/esuchar, dictado por micrófono que responde el cuestionario sin teclear, y lectura en voz alta de lo que dice la IA si la casilla está marcada); el mismo botón lo oculta. Sin permiso de micrófono el dictado no arranca y el chat de texto sigue funcionando igual.
+5. En el panel de la PC, el modo **Avatar** muestra el avatar entero de Jarvis (robot completo Piston por defecto, con boca animada al hablar; Live2D Mao cuando el equipo lo soporta) y el modo **Orbe de voz** muestra el orbe WebGL sobre fondo negro para que sus colores no se pierdan; el orbe reacciona al nivel del micrófono y a la energía de la voz pregrabada.
 
 **PWA solo-app:** el botón grande «Instalar app Piston Bot» instala únicamente la aplicación (manifiesto propio `/piston-bot.webmanifest`, `start_url: /piston-bot-simulator`, iconos en la raíz): en el celular abre directo el chat de registro; la página web sigue publicada en Google y no se descarga con la app. El botón usa el prompt nativo de instalación cuando el navegador lo ofrece y, si no, muestra la ruta manual por navegador (iOS: Compartir → Agregar a pantalla de inicio; Android: ⋮ → Instalar aplicación). Si ya está instalada en modo standalone, el botón se oculta.
 
