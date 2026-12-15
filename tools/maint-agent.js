@@ -179,15 +179,18 @@ async function actUpdateMotor(params) {
   if (got !== expected) { try { fs.unlinkSync(tmpZip); } catch (e) {} return { error: 'sha_no_coincide', esperado: expected.slice(0, 16), recibido: got.slice(0, 16) }; }
   const bakDir = path.join(os.tmpdir(), 'pistonbot-maint-bak-' + Date.now());
   fs.mkdirSync(bakDir, { recursive: true });
-  for (const rel of ['src\\license.json', '.env', 'src\\device_keys.json']) {
+  const PRESERVE = ['src\\license.json', '.env', 'src\\device_keys.json', 'src\\bot_directives.json', 'src\\bot_state.json', 'src\\companyFacts.json', 'data\\skills_config.json', 'data\\training_versions.json', 'data\\sim_conversations.json'];
+  for (const rel of PRESERVE) {
     const src = path.join(APP_DIR, rel);
-    if (fs.existsSync(src)) { try { fs.copyFileSync(src, path.join(bakDir, path.basename(rel))); } catch (e) {} }
+    if (fs.existsSync(src)) { try { const dst = path.join(bakDir, rel); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.copyFileSync(src, dst); } catch (e) {} }
   }
+  try { const sk = path.join(APP_DIR, 'data', 'skills'); if (fs.existsSync(sk)) fs.cpSync(sk, path.join(bakDir, 'data', 'skills'), { recursive: true }); } catch (e) {}
   const ps = await execFileP('powershell.exe', ['-NoProfile', '-Command', "Expand-Archive -LiteralPath '" + tmpZip.replace(/'/g, "''") + "' -DestinationPath '" + APP_DIR.replace(/'/g, "''") + "' -Force"], 300000);
-  for (const rel of ['src\\license.json', '.env', 'src\\device_keys.json']) {
-    const bak = path.join(bakDir, path.basename(rel));
-    if (fs.existsSync(bak)) { try { fs.copyFileSync(bak, path.join(APP_DIR, rel)); } catch (e) {} }
+  for (const rel of PRESERVE) {
+    const bak = path.join(bakDir, rel);
+    if (fs.existsSync(bak)) { try { const dst = path.join(APP_DIR, rel); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.copyFileSync(bak, dst); } catch (e) {} }
   }
+  try { const bakSk = path.join(bakDir, 'data', 'skills'); if (fs.existsSync(bakSk)) fs.cpSync(bakSk, path.join(APP_DIR, 'data', 'skills'), { recursive: true }); } catch (e) {}
   try { fs.unlinkSync(tmpZip); } catch (e) {}
   const restarted = await restartMotor();
   return { sha256: got, expandOk: ps.ok, expandErr: ps.ok ? null : (ps.err || ps.out).slice(0, 300), restart: restarted };
