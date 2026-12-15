@@ -62,8 +62,8 @@ textarea{min-height:110px;resize:vertical}
       <div class="chat" id="onboardChat" style="height:260px"></div>
       <div class="row"><input id="onboardInput" placeholder="Escribe tu respuesta..." onkeydown="if(event.key==='Enter')onboardSend()"><button class="btn" onclick="onboardSend()">Responder</button></div>
       <button class="btn ghost" onclick="document.getElementById('email').scrollIntoView({behavior:'smooth',block:'center'})">Prefiero el formulario ↓</button>
-      <button class="btn ghost" id="voiceToggleBtn" onclick="toggleVoiceModule()">🎙️ Mostrar voz y avatar</button>
-      <div id="voiceModule" class="hide" style="margin-top:12px;text-align:center">
+      <button class="btn ghost" id="voiceToggleBtn" onclick="toggleVoiceModule()">🎙️ Ocultar voz y avatar</button>
+      <div id="voiceModule" style="margin-top:12px;text-align:center">
         <div style="display:flex;gap:14px;justify-content:center;align-items:flex-end;flex-wrap:wrap">
           <img id="voiceAvatarImg" class="voice-avatar" src="/assets/personajes/piston-humanoide-base.svg" alt="Avatar entero de Piston Bot" style="height:210px;width:auto">
           <canvas class="voice-avatar" id="voiceAvatar" width="360" height="360" title="Avatar de Piston Bot"></canvas>
@@ -164,6 +164,7 @@ function toggleVoiceModule(){
   const nowHidden = m.classList.toggle('hide');
   const b = $('voiceToggleBtn');
   if(b) b.textContent = nowHidden ? '🎙️ Mostrar voz y avatar' : '🎙️ Ocultar voz y avatar';
+  if(!nowHidden && 'speechSynthesis' in window) speechSynthesis.getVoices();
   if(!nowHidden && window.pbSimOrbStart) pbSimOrbStart();
   if(!nowHidden && window._lastBotText) voiceSpeak(window._lastBotText);
 }
@@ -172,7 +173,11 @@ function voiceSpeak(text){
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(String(text||'').slice(0, 400));
-    u.lang = 'es-PE'; u.rate = 1; u.pitch = 1;
+    const vs = speechSynthesis.getVoices() || [];
+    const pref = ['dalia','elena','maria','monica','lupe','conchita','paulina','isabella','sofia','valentina','camila','natural'];
+    const v = vs.find(x => x.lang && x.lang.toLowerCase().startsWith('es') && pref.some(p => x.name.toLowerCase().includes(p))) || vs.find(x => x.lang && x.lang.toLowerCase().startsWith('es')) || null;
+    if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = 'es-PE'; }
+    u.pitch = 1.12; u.rate = 0.98;
     const av = $('voiceAvatar');
     const avImg = $('voiceAvatarImg');
     u.onstart = () => { if(av) av.classList.add('speaking'); if(avImg) avImg.classList.add('speaking'); };
@@ -569,6 +574,8 @@ renderPlanInfo(); prefillDemo(); renderRules(); updateWa(); initOnboarding();
     gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLES,0,3);
   }
+  var _vm0 = document.getElementById('voiceModule');
+  if (_vm0 && !_vm0.classList.contains('hide')) window.pbSimOrbStart();
 })();
 </script>
 </body>
