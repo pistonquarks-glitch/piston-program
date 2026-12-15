@@ -64,7 +64,10 @@ textarea{min-height:110px;resize:vertical}
       <button class="btn ghost" onclick="document.getElementById('email').scrollIntoView({behavior:'smooth',block:'center'})">Prefiero el formulario ↓</button>
       <button class="btn ghost" id="voiceToggleBtn" onclick="toggleVoiceModule()">🎙️ Mostrar voz y avatar</button>
       <div id="voiceModule" class="hide" style="margin-top:12px;text-align:center">
-        <canvas class="voice-avatar" id="voiceAvatar" width="360" height="360" title="Avatar de Piston Bot"></canvas>
+        <div style="display:flex;gap:14px;justify-content:center;align-items:flex-end;flex-wrap:wrap">
+          <img id="voiceAvatarImg" class="voice-avatar" src="/assets/personajes/piston-humanoide-base.svg" alt="Avatar entero de Piston Bot" style="height:210px;width:auto">
+          <canvas class="voice-avatar" id="voiceAvatar" width="360" height="360" title="Avatar de Piston Bot"></canvas>
+        </div>
         <p class="small" id="voiceStatus" style="margin-top:6px">Toca Escuchar y dicta tu respuesta: entra sola al chat.</p>
         <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px">
           <button class="btn ghost" style="width:auto;margin-top:0" onclick="voiceListen()">🎤 Escucharme</button>
@@ -171,9 +174,10 @@ function voiceSpeak(text){
     const u = new SpeechSynthesisUtterance(String(text||'').slice(0, 400));
     u.lang = 'es-PE'; u.rate = 1; u.pitch = 1;
     const av = $('voiceAvatar');
-    u.onstart = () => { if(av) av.classList.add('speaking'); };
-    u.onend = () => { if(av) av.classList.remove('speaking'); };
-    u.onerror = () => { if(av) av.classList.remove('speaking'); };
+    const avImg = $('voiceAvatarImg');
+    u.onstart = () => { if(av) av.classList.add('speaking'); if(avImg) avImg.classList.add('speaking'); };
+    u.onend = () => { if(av) av.classList.remove('speaking'); if(avImg) avImg.classList.remove('speaking'); };
+    u.onerror = () => { if(av) av.classList.remove('speaking'); if(avImg) avImg.classList.remove('speaking'); };
     speechSynthesis.speak(u);
   } catch(e) {}
 }
