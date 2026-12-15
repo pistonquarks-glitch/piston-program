@@ -131,11 +131,11 @@ Si la sesión **vuelve a caer** (`qr_ready` = WhatsApp cerró el vínculo y pide
 
 | Plan | Archivo | Tamaño | SHA-256 |
 |---|---|---|---|
-| 1 | `PistonBot-Plan1-Setup.exe` | 76,8 MB | `fd692d85c589f329d86ab763f17a117386010e8c4a44cdf870111ec93efd6c89` |
-| 2 | `PistonBot-Plan2-Setup.exe` | 76,8 MB | `5bfddc46eee7ce393f83be266fe3399983dd0bb56c17f49815221814967a135d` |
-| 3 | `PistonBot-Plan3-Setup.exe` | 76,8 MB | `3c5eeb24156090bad8a8401376c5d0218adb32c5ea9c36f6b5201355ae6a3357` |
+| 1 | `PistonBot-Plan1-Setup.exe` | 76,8 MB | `1e70b5b0c7cea6f0ebe87ced8ed27fbb0a8c29a232a2073b74572463fa8ee03c` |
+| 2 | `PistonBot-Plan2-Setup.exe` | 76,8 MB | `8d39c73c34652ea3740131d2f76af8ae6ae93111f24e1e34c5a8086db6f32406` |
+| 3 | `PistonBot-Plan3-Setup.exe` | 76,8 MB | `521d2d45b5d45961bcdeba8de9cc856f390f7b37fbebe25d14b504b1a681283d` |
 
-Están copiados idénticos (mismo hash) en: `instaladores por plan\plan{N}\` (mensual y permanente comparten binario; lo que cambia es la licencia), `intefaz conversacional\instalador\release-final\` e `INSTALADOR-LIMPIO\release-final\` (esta última es la que sirve el puente en `/descargas/`). La URL pública `https://pistonquarks.store/descargar-plan{N}` termina ahí vía worker (versión de caché `?v=142`).
+Están copiados idénticos (mismo hash) en: `instaladores por plan\plan{N}\` (mensual y permanente comparten binario; lo que cambia es la licencia), `intefaz conversacional\instalador\release-final\` e `INSTALADOR-LIMPIO\release-final\` (esta última es la que sirve el puente en `/descargas/`). La URL pública `https://pistonquarks.store/descargar-plan{N}` termina ahí vía worker (versión de caché `?v=143`).
 
 Una sola licencia gratis: la prueba de 7 días se ata a la instalación (huella `deviceHash` + correo/número). Reinstalar en la misma PC continúa la misma ventana; otro equipo necesita su propia activación del panel. Un mismo número de WhatsApp solo puede estar vinculado a **una** sesión viva: si el cliente se muda de PC, vincula el mismo número como dispositivo nuevo y el correo/número lo identifica igual en el panel.
 
