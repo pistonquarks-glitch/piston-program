@@ -131,11 +131,11 @@ Si la sesión **vuelve a caer** (`qr_ready` = WhatsApp cerró el vínculo y pide
 
 | Plan | Archivo | Tamaño | SHA-256 |
 |---|---|---|---|
-| 1 | `PistonBot-Plan1-Setup.exe` | 76,8 MB | `37dda1b98f22ee87f6eebabfc8224d5f050867a9b1d8e889fffecb5956def2d9` |
-| 2 | `PistonBot-Plan2-Setup.exe` | 76,8 MB | `87f4b97ad0424aecbc554d768c7821dbb39269261edbcdc4c1af2f5e6d176e8b` |
-| 3 | `PistonBot-Plan3-Setup.exe` | 76,8 MB | `d0f9315276b0e56e6ae87fc8bed9c1e150a04b42c89052fc877c1dcf7066a289` |
+| 1 | `PistonBot-Plan1-Setup.exe` | 76,8 MB | `86706a4e9bb7869a2bd0c79d6412c40713f0d5f46ba008db5cccfe44d633f360` |
+| 2 | `PistonBot-Plan2-Setup.exe` | 76,8 MB | `011f8f26dc8589f63226db91521677ffdc7f928893c409a86d35347d507a2fc5` |
+| 3 | `PistonBot-Plan3-Setup.exe` | 76,8 MB | `9dd0c01b0547a4598f403c1d154420a4d795a27bcd4c35a638f16dcbc6827132` |
 
-Están copiados idénticos (mismo hash) en: `instaladores por plan\plan{N}\` (mensual y permanente comparten binario; lo que cambia es la licencia), `intefaz conversacional\instalador\release-final\` e `INSTALADOR-LIMPIO\release-final\` (esta última es la que sirve el puente en `/descargas/`). La URL pública `https://pistonquarks.store/descargar-plan{N}` termina ahí vía worker (versión de caché `?v=160`).
+Están copiados idénticos (mismo hash) en: `instaladores por plan\plan{N}\` (mensual y permanente comparten binario; lo que cambia es la licencia), `intefaz conversacional\instalador\release-final\` e `INSTALADOR-LIMPIO\release-final\` (esta última es la que sirve el puente en `/descargas/`). La URL pública `https://pistonquarks.store/descargar-plan{N}` termina ahí vía worker (versión de caché `?v=161`).
 
 Una sola licencia gratis: la prueba de 7 días se ata a la instalación (huella `deviceHash` + correo/número). Reinstalar en la misma PC continúa la misma ventana; otro equipo necesita su propia activación del panel. Un mismo número de WhatsApp solo puede estar vinculado a **una** sesión viva: si el cliente se muda de PC, vincula el mismo número como dispositivo nuevo y el correo/número lo identifica igual en el panel.
 
@@ -330,6 +330,8 @@ Cuatro modos visuales en el módulo conversacional, sin imagen estática en ning
 **Tema oscuro «fase oscura»:** aplicado por variables CSS sobre el panel actual (sin migrar a Tailwind ni tocar handlers): fondo negro con resplandores radiales cian/morado/verde, superficies obsidiana `#070709→#15151C→#1E1E28`, bordes `#1F2029/#3B3D4D`, activo lima `#A3E635` sobre verde `#25D366`, marca de modelo en cian mono, botones lima→verde con texto oscuro. Fuentes de tus referencias **vendorizadas** en `assets\live2d\libs\fonts\` (Space Grotesk, Plus Jakarta Sans, JetBrains Mono; la ruta de librerías del puente ahora también sirve `.woff2`), así el panel se ve igual sin internet. Los temas claro/grafito/whatsapp del selector siguen mandando sobre estas variables cuando el usuario los elige.
 
 Verificado con capturas en esta PC: Avatar muestra a Mao Live2D completa siguiendo el mouse, Flor 3D se ve metálica verde/cian flotando sobre el tema nuevo, y la imagen estática no aparece en ningún modo.
+
+**Correcciones en Avatar y apariencia (1.6.1):** en modo Avatar manda **siempre** la chica Live2D original — el respaldo de flor solo aparece si Live2D falla de verdad (`jarvisLive2dFailed`), nunca mientras carga; antes el cálculo automático de fluidez (44–49 fps oscilando en el umbral) dejaba el modo en «pregrabado» y la flor o un hueco vacío ocupaban el Avatar, que era el reclamo. La preferencia de personaje quedó fija en Mao: se borró la fila de botones Mao/Piston/Shizuku (intentos de cambio de personaje que no servían) y ningún modo vuelve a mostrar la foto estática. La flor quedó solo en su modo **Flor 3D**, con rótulo «APARIENCIA DEL ASISTENTE · ELIGE UNA» sobre los cuatro botones. La elección de tema quedó **visible en el encabezado** (`#appearancePill`: «Oscura nueva» | «Verde original», esta última con las variables verdes antiguas en `html[data-theme="verde"]`, persistida como `piston_theme` y sincronizada con el selector de Configuración). Y se quitó la cuadrícula de puntos del fondo (`body::before` en `display:none`): era la textura de puntos que se veía sobre todo el panel y no aportaba nada.
 
 ---
 
