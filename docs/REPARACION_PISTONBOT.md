@@ -131,11 +131,11 @@ Si la sesión **vuelve a caer** (`qr_ready` = WhatsApp cerró el vínculo y pide
 
 | Plan | Archivo | Tamaño | SHA-256 |
 |---|---|---|---|
-| 1 | `PistonBot-Plan1-Setup.exe` | 76,8 MB | `86706a4e9bb7869a2bd0c79d6412c40713f0d5f46ba008db5cccfe44d633f360` |
-| 2 | `PistonBot-Plan2-Setup.exe` | 76,8 MB | `011f8f26dc8589f63226db91521677ffdc7f928893c409a86d35347d507a2fc5` |
-| 3 | `PistonBot-Plan3-Setup.exe` | 76,8 MB | `9dd0c01b0547a4598f403c1d154420a4d795a27bcd4c35a638f16dcbc6827132` |
+| 1 | `PistonBot-Plan1-Setup.exe` | 76,8 MB | `d018158a7c5956c8af940019719a927fb121ee5df35d5d040e4d0c0a9f545a3e` |
+| 2 | `PistonBot-Plan2-Setup.exe` | 76,8 MB | `9c05e0fce5b94c8df933ba3dd251b7a304d11d343e74754315f37d85a1fd64d1` |
+| 3 | `PistonBot-Plan3-Setup.exe` | 76,8 MB | `d22313aa63ec670fa73d08776cb527e92bafc0501989aef8f5544769210c2449` |
 
-Están copiados idénticos (mismo hash) en: `instaladores por plan\plan{N}\` (mensual y permanente comparten binario; lo que cambia es la licencia), `intefaz conversacional\instalador\release-final\` e `INSTALADOR-LIMPIO\release-final\` (esta última es la que sirve el puente en `/descargas/`). La URL pública `https://pistonquarks.store/descargar-plan{N}` termina ahí vía worker (versión de caché `?v=161`).
+Están copiados idénticos (mismo hash) en: `instaladores por plan\plan{N}\` (mensual y permanente comparten binario; lo que cambia es la licencia), `intefaz conversacional\instalador\release-final\` e `INSTALADOR-LIMPIO\release-final\` (esta última es la que sirve el puente en `/descargas/`). La URL pública `https://pistonquarks.store/descargar-plan{N}` termina ahí vía worker (versión de caché `?v=170`).
 
 Una sola licencia gratis: la prueba de 7 días se ata a la instalación (huella `deviceHash` + correo/número). Reinstalar en la misma PC continúa la misma ventana; otro equipo necesita su propia activación del panel. Un mismo número de WhatsApp solo puede estar vinculado a **una** sesión viva: si el cliente se muda de PC, vincula el mismo número como dispositivo nuevo y el correo/número lo identifica igual en el panel.
 
@@ -332,6 +332,17 @@ Cuatro modos visuales en el módulo conversacional, sin imagen estática en ning
 Verificado con capturas en esta PC: Avatar muestra a Mao Live2D completa siguiendo el mouse, Flor 3D se ve metálica verde/cian flotando sobre el tema nuevo, y la imagen estática no aparece en ningún modo.
 
 **Correcciones en Avatar y apariencia (1.6.1):** en modo Avatar manda **siempre** la chica Live2D original — el respaldo de flor solo aparece si Live2D falla de verdad (`jarvisLive2dFailed`), nunca mientras carga; antes el cálculo automático de fluidez (44–49 fps oscilando en el umbral) dejaba el modo en «pregrabado» y la flor o un hueco vacío ocupaban el Avatar, que era el reclamo. La preferencia de personaje quedó fija en Mao: se borró la fila de botones Mao/Piston/Shizuku (intentos de cambio de personaje que no servían) y ningún modo vuelve a mostrar la foto estática. La flor quedó solo en su modo **Flor 3D**, con rótulo «APARIENCIA DEL ASISTENTE · ELIGE UNA» sobre los cuatro botones. La elección de tema quedó **visible en el encabezado** (`#appearancePill`: «Oscura nueva» | «Verde original», esta última con las variables verdes antiguas en `html[data-theme="verde"]`, persistida como `piston_theme` y sincronizada con el selector de Configuración). Y se quitó la cuadrícula de puntos del fondo (`body::before` en `display:none`): era la textura de puntos que se veía sobre todo el panel y no aportaba nada.
+
+## 18. Cuatro apariencias generales (1.7.0): selector único del encabezado
+
+Un solo control manda en todo el aplicativo: el desplegable **Apariencia** del encabezado (`#appearanceSel`, junto a la marca del modelo) y su gemelo en Configuración → Tema visual (`#cfgTheme`), sincronizados por `setTheme()` y persistidos en `localStorage piston_theme`. Cuatro valores:
+
+- `''` **Oscura nueva** (fase oscura, §17): obsidiana + verde lima/cian/morado.
+- `'verde'` **Verde original**: las variables verdes antiguas (`--card:#0e332c`, acento `#50c878`).
+- `'claro'` **Claro y azules** (de `interfaces\CLARO Y AZULES`): fondo `#F0F7FF`, tarjetas blancas, tinta `#0F172A`, primario `#2563EB`, celeste `#38BDF8/#0EA5E9`, bordes `#BAE6FD`, y el toque anime de la referencia (botones con borde tinta y sombra dura que se levanta al pasar el mouse).
+- `'grises'` **Grises** (de `interfaces\GRISES`): escala neutra `#09090B→#26262C`, texto `#F4F4F5`, botones casi blancos; el único color que sobrevive es el indicador de vivo (`--ok:#4ADE80`).
+
+Los temas viejos `grafito`/`whatsapp` salieron de la oferta: al arrancar, lo guardado se migra (`whatsapp→verde`, `grafito→oscura`) y sus bloques CSS quedaron inertes. Cada tema define el set completo de variables (`--bg/--bg-soft/--card/--card-2/--line/--line-strong/--outline-v/--text/--muted/--accent/--accent2/--cyan/--violet/--on-accent/--radius/--shadow`) más su `body` con resplandores propios y `color-scheme` (light solo en claro; sin eso Chromium pinta los controles nativos oscuros). **Trampa ya pagada:** las tarjetas y los campos tenían colores oscuros fijos (`#15151C` en `.card`, `#0E0E13` en inputs) — en Claro se veían tarjetas negras con texto invisible. Todo color estructural va ahora por variable o `color-mix(var(--accent)…)`, y hubo que barrer verdes quemados en nav, píldoras, chat-items, `.msgs`, foco y scrollbars. Verificado con capturas: las cuatro variables computan bien y Claro/Grises se leen perfectos en Dashboard y Configuración; la Flor 3D y el orbe conservan su escenario oscuro en todos los temas (son visualizaciones, no fondo).
 
 ---
 
