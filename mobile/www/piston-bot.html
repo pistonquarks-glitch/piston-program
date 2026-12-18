@@ -226,6 +226,7 @@
 <body>
 <div class="wrap">
   <div class="solo-screen" id="soloScreen" data-view="orb" data-orb="petals" aria-label="Escena de conversación de Piston Bot">
+    <button class="solo-theme-dot" id="soloThemeDot" type="button" aria-label="Cambiar entre tono claro y oscuro"></button>
     <div class="solo-stage" id="soloStage">
       <div class="solo-orb3d" id="soloOrb" role="img" aria-label="Orbe 3D animado de Piston Bot">
         <canvas class="orb-canvas" id="orbCanvas" aria-hidden="true"></canvas>
@@ -248,9 +249,10 @@
           <span class="orb-ring r2"></span>
         </div>
       </div>
-      <div class="solo-actions" id="soloActions">
-        <button class="solo-petal-btn" id="soloPetalBtn" type="button" aria-label="Hablar">Hablar</button>
-        <button class="solo-write-btn" id="soloWriteBtn" type="button">Escribir</button>
+      <div class="solo-dial" id="soloDial" data-mode="talk">
+        <button type="button" class="dial-opt active" data-mode="talk">Hablar</button>
+        <button type="button" class="dial-knob" id="dialKnob" aria-label="Girar la rueda entre Hablar y Escribir"><span class="dial-pointer"></span></button>
+        <button type="button" class="dial-opt" data-mode="write">Escribir</button>
       </div>
       <p class="solo-caption" id="soloCaption" aria-live="polite"></p>
       <div class="solo-orb-pick" id="soloOrbPick" role="group" aria-label="Elegir orbe">
@@ -320,6 +322,38 @@
   .level,.card,.detalle-box{background:#f7faff !important;color:#0b1f4a !important}
   .level.featured{background:#eaf1ff !important;color:#0b1f4a !important}
   .marquee{background:#f2f6ff !important;color:#2563eb !important}
+  .solo-theme-dot{position:absolute;top:14px;right:14px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#8fb6ff,#2563eb 60%,#0b1f4a);border:none;cursor:pointer;box-shadow:0 0 12px rgba(37,99,235,.45);transition:transform .3s,box-shadow .3s,background .3s;z-index:3}
+  .solo-theme-dot:hover{transform:scale(1.12)}
+  .solo-dial{display:flex;align-items:center;gap:16px;justify-content:center}
+  .dial-opt{background:none;border:none;color:#7c8db3;font-weight:800;font-size:.85rem;cursor:pointer;letter-spacing:.03em;transition:color .25s;padding:6px 2px}
+  .dial-opt.active{color:#2563eb}
+  .dial-knob{width:56px;height:56px;border-radius:50%;border:none;background:#eef3ff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .25s;box-shadow:inset 0 0 0 1px #dbe4f5}
+  .dial-knob:hover{background:#e2ebff}
+  .dial-pointer{width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:16px solid #2563eb;transition:transform .45s ease;transform:rotate(-90deg)}
+  #soloDial[data-mode="write"] .dial-pointer{transform:rotate(90deg)}
+  html[data-theme="dark"], html[data-theme="dark"] body{background:#05070d !important;color:#e8eefc}
+  html[data-theme="dark"] .solo-screen{background:#05070d;color:#e8eefc}
+  html[data-theme="dark"] .section, html[data-theme="dark"] .final{background:#05070d !important;color:#e8eefc !important}
+  html[data-theme="dark"] .solo-note{color:#94a3c4}
+  html[data-theme="dark"] .solo-msg{background:#0f1b33;color:#d7e5ff}
+  html[data-theme="dark"] .solo-msg.user{background:#2563eb;color:#fff}
+  html[data-theme="dark"] .solo-input input{background:#0b1428;color:#e8eefc}
+  html[data-theme="dark"] .solo-orb-pick button{background:#0f1b33;color:#c3d4f2}
+  html[data-theme="dark"] .solo-orb-pick button.active{background:#2563eb;color:#fff}
+  html[data-theme="dark"] .solo-write-btn{background:#0f1b33;color:#e8eefc}
+  html[data-theme="dark"] .solo-sound{background:#0f1b33;border-color:#27406e;color:#c3d4f2}
+  html[data-theme="dark"] .solo-caption{color:#b7c7e6}
+  html[data-theme="dark"] .solo-caption b{color:#8fb6ff}
+  html[data-theme="dark"] .hero{background:#0a1224 !important;color:#e8eefc !important}
+  html[data-theme="dark"] .final{background:#0a1224 !important}
+  html[data-theme="dark"] .level, html[data-theme="dark"] .card, html[data-theme="dark"] .detalle-box{background:#0a1224 !important;color:#e8eefc !important}
+  html[data-theme="dark"] .level.featured{background:#101c38 !important;color:#e8eefc !important}
+  html[data-theme="dark"] .marquee{background:#0a1224 !important;color:#8fb6ff !important}
+  html[data-theme="dark"] .dial-opt{color:#7f93bb}
+  html[data-theme="dark"] .dial-opt.active{color:#8fb6ff}
+  html[data-theme="dark"] .dial-knob{background:#0f1b33;box-shadow:inset 0 0 0 1px #27406e}
+  html[data-theme="dark"] .dial-pointer{border-bottom-color:#8fb6ff}
+  html[data-theme="dark"] .solo-theme-dot{background:radial-gradient(circle at 32% 30%,#f7fbff,#c9d8f5 55%,#7a90b8);box-shadow:0 0 12px rgba(200,220,255,.5)}
   .orb-petal{position:absolute;top:50%;left:50%;width:30%;height:52%;margin:-26% 0 0 -15%;border-radius:50% 50% 50% 50%/70% 70% 30% 30%;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.85),rgba(141,247,201,.35) 26%,rgba(31,180,130,.25) 55%,rgba(4,42,33,0) 78%),linear-gradient(165deg,rgba(93,240,191,.75),rgba(25,183,132,.35) 55%,rgba(4,42,33,.05));border:1px solid rgba(141,247,201,.55);box-shadow:inset 0 0 22px rgba(20,120,90,.35),0 0 14px rgba(52,211,153,.25);transform:rotateY(var(--a)) translateZ(var(--z,64px)) rotateX(18deg);animation:petalFlutter 4.5s ease-in-out infinite;backface-visibility:visible}
   .orb-petal:nth-child(even){filter:brightness(.55);opacity:.8}
   .orb-petal:nth-child(3n){animation-delay:-1.5s}
@@ -358,7 +392,10 @@
 (function(){
   var screen=document.getElementById('soloScreen');
   var orb=document.getElementById('soloOrb');
-  var petalBtn=document.getElementById('soloPetalBtn');
+  var dial=document.getElementById('soloDial');
+  var dialKnob=document.getElementById('dialKnob');
+  var talkOpt=dial?dial.querySelector('[data-mode="talk"]'):null;
+  var writeOpt=dial?dial.querySelector('[data-mode="write"]'):null;
   var chat=document.getElementById('soloChat');
   var caption=document.getElementById('soloCaption');
   var writeBtn=document.getElementById('soloWriteBtn');
@@ -897,8 +934,8 @@
     if(chat.scrollIntoView){ try{ chat.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){ chat.scrollIntoView(); } }
   }
   function setTalkLabel(){
-    if(!petalBtn) return;
-    petalBtn.textContent = voiceOn ? 'Escuchando…' : 'Hablar';
+    if(!talkOpt) return;
+    talkOpt.textContent = voiceOn ? 'Escuchando…' : 'Hablar';
   }
   function toggleTalk(){
     if(chat.classList.contains('open')){
@@ -910,9 +947,32 @@
     startMic(); startRecognition();
     setTalkLabel();
   }
-  if(petalBtn){ petalBtn.addEventListener('click',toggleTalk); }
-  if(writeBtn){ writeBtn.addEventListener('click',openWrite); }
-  if(orb){ orb.addEventListener('click',function(){ if(orb.__noClick && Date.now()-orb.__noClick<400) return; toggleTalk(); }); }
+  function setDial(m, activate){
+    if(dial) dial.setAttribute('data-mode', m==='write'?'write':'talk');
+    if(talkOpt) talkOpt.classList.toggle('active', m!=='write');
+    if(writeOpt) writeOpt.classList.toggle('active', m==='write');
+    if(!activate) return;
+    if(m==='write'){
+      if(voiceOn){ voiceOn=false; stopRecognition(); setTalkLabel(); }
+      openWrite();
+    } else {
+      toggleTalk();
+    }
+  }
+  if(dialKnob){ dialKnob.addEventListener('click',function(){ setDial(dial.getAttribute('data-mode')==='write'?'talk':'write', true); }); }
+  if(talkOpt){ talkOpt.addEventListener('click',function(){ setDial('talk', true); }); }
+  if(writeOpt){ writeOpt.addEventListener('click',function(){ setDial('write', true); }); }
+  if(orb){ orb.addEventListener('click',function(){ if(orb.__noClick && Date.now()-orb.__noClick<400) return; setDial('talk', true); }); }
+  var themeDot=document.getElementById('soloThemeDot');
+  try{ var savedTheme=localStorage.getItem('pb_theme'); if(savedTheme) document.documentElement.setAttribute('data-theme',savedTheme); }catch(e){}
+  if(themeDot){
+    themeDot.addEventListener('click',function(){
+      var dark=document.documentElement.getAttribute('data-theme')==='dark';
+      var next=dark?'light':'dark';
+      document.documentElement.setAttribute('data-theme',next);
+      try{ localStorage.setItem('pb_theme',next); }catch(e){}
+    });
+  }
 })();
 </script>
 <section class="hero">
