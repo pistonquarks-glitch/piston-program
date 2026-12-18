@@ -116,12 +116,16 @@ function systemPrompt(cfg) {
   ].join('\n');
 }
 
-async function callAI(env, cfg, messages) {
+async function callAI(env, cfg, messages, memory) {
   const key = env.OPENROUTER_API_KEY;
   if (!key) return 'Lo siento, el simulador no está disponible en este momento. Intenta más tarde.';
+  const sys = [{ role: 'system', content: systemPrompt(cfg) }];
+  if (memory && memory.length) {
+    sys.push({ role: 'system', content: 'Memoria de conversaciones anteriores con este mismo cliente (úsala para no repetir preguntas y mantener el contexto): ' + memory.map(m => (m.role === 'user' ? 'Cliente: ' : 'Bot: ') + String(m.content || '').slice(0, 300)).join(' | ') });
+  }
   const body = {
     model: env.MODEL || 'baidu/ernie-5.5-flash-preview:free',
-    messages: [{ role: 'system', content: systemPrompt(cfg) }].concat(
+    messages: sys.concat(
       (messages || []).slice(-12).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: String(m.content || '').slice(0, 1200) }))
     ),
     max_tokens: 400,
@@ -161,6 +165,35 @@ async function callRuleAI(env, cfg, text) {
 
 function configKey(email, code) {
   return String(email || '').trim().toLowerCase() + '|' + String(code || '').trim().toUpperCase();
+}
+
+// Memoria por cliente (base de conversaciones). Guarda en KV los ultimos mensajes
+// de cada cliente y recupera los mas relevantes por coincidencia de palabras.
+// Cuando se cree un indice Vectorize se puede cambiar memoryRelevant por busqueda semantica.
+async function memoryLoad(env, clientId) {
+  if (!env.PISTON_SIM || !clientId) return [];
+  try {
+    const raw = await env.PISTON_SIM.get('MEM:' + clientId);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch { return []; }
+}
+async function memorySave(env, clientId, mem) {
+  if (!env.PISTON_SIM || !clientId) return;
+  try { await env.PISTON_SIM.put('MEM:' + clientId, JSON.stringify(mem.slice(-60)), { expirationTtl: 2592000 }); } catch {}
+}
+function memoryRelevant(mem, text) {
+  if (!mem || !mem.length) return [];
+  const words = String(text || '').toLowerCase().match(/[a-záéíóúñü]{4,}/g) || [];
+  if (!words.length) return mem.slice(-6);
+  const scored = mem.map((m, i) => {
+    const t = String(m.content || '').toLowerCase();
+    let score = 0;
+    for (const w of words) if (t.includes(w)) score++;
+    return { m, i, score };
+  });
+  const hits = scored.filter(x => x.score > 0).sort((a, b) => b.score - a.score || b.i - a.i).slice(0, 6);
+  return hits.length ? hits.map(x => x.m) : mem.slice(-6);
 }
 
 export class LicenseDO {
@@ -238,7 +271,16 @@ export default {
           if (cur >= 10) return json({ ok: false, error: 'trial_limite' }, 429);
           await env.PISTON_SIM.put(tk, String(cur + 1), { expirationTtl: 172800 });
         }
-        const reply = await callAI(env, b.config || {}, b.messages || []);
+        const clientId = String(b.clientId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80);
+        const mem = await memoryLoad(env, clientId);
+        const lastText = (b.messages && b.messages.length) ? String(b.messages[b.messages.length - 1].content || '') : '';
+        const relevant = memoryRelevant(mem, lastText);
+        const reply = await callAI(env, b.config || {}, b.messages || [], relevant);
+        if (clientId && lastText) {
+          mem.push({ role: 'user', content: lastText.slice(0, 800) });
+          mem.push({ role: 'assistant', content: String(reply || '').slice(0, 1200) });
+          await memorySave(env, clientId, mem);
+        }
         return json({ ok: true, reply });
       }
       if (p === '/api/simulator/save' && request.method === 'POST') {
