@@ -248,7 +248,11 @@
           <span class="orb-ring r2"></span>
         </div>
       </div>
-      <button class="solo-petal-btn" id="soloPetalBtn" type="button" aria-label="Hablar">Hablar</button>
+      <div class="solo-actions" id="soloActions">
+        <button class="solo-petal-btn" id="soloPetalBtn" type="button" aria-label="Hablar">Hablar</button>
+        <button class="solo-write-btn" id="soloWriteBtn" type="button">Escribir</button>
+      </div>
+      <p class="solo-caption" id="soloCaption" aria-live="polite"></p>
       <div class="solo-orb-pick" id="soloOrbPick" role="group" aria-label="Elegir orbe">
         <button type="button" data-orb="petals" class="active">Pétalos</button>
         <button type="button" data-orb="sphere">Esfera</button>
@@ -256,15 +260,12 @@
       </div>
     </div>
     <div class="solo-chat" id="soloChat" hidden>
-      <div class="solo-chat-body">
-        <aside class="solo-evidence" id="soloEvidence" aria-label="Mensajes de la conversación como prueba"></aside>
-        <div class="solo-chat-main">
-          <div class="solo-chat-tools"><button id="soloListenBtn" class="solo-sound" type="button">🎙️ Escuchar</button><button id="soloSoundBtn" class="solo-sound" type="button" aria-pressed="true">🔊 Sonido</button></div>
-          <div class="solo-msgs" id="soloMsgs" aria-live="polite"></div>
-          <div class="solo-input">
-            <input id="soloInput" placeholder="Escribe como si fueras el cliente…" autocomplete="off">
-            <button id="soloSend" type="button">Enviar</button>
-          </div>
+      <div class="solo-chat-main">
+        <div class="solo-chat-tools"><button id="soloSoundBtn" class="solo-sound" type="button" aria-pressed="true">🔊 Sonido</button></div>
+        <div class="solo-msgs" id="soloMsgs" aria-live="polite"></div>
+        <div class="solo-input">
+          <input id="soloInput" placeholder="Escribe como si fueras el cliente…" autocomplete="off">
+          <button id="soloSend" type="button">Enviar</button>
         </div>
       </div>
     </div>
@@ -274,8 +275,7 @@
   /* Escena de conversación única (landing) */
   .solo-screen{position:relative;inset:auto;background:radial-gradient(circle at 50% 0%,#0d1a10 0%,#050505 62%);border:1px solid #1e2a1e;border-radius:20px;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 18px;gap:20px;margin:0 0 20px;overflow:visible}
   .solo-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px}
-  .solo-orb3d{position:relative;width:min(260px,66vw);max-width:100%;overflow:hidden;aspect-ratio:1;perspective:700px}
-  @media (min-width:900px){ .solo-orb3d{width:min(260px,16vw,36vh)} }
+  .solo-orb3d{position:relative;width:min(420px,74vw,46vh);max-width:100%;overflow:hidden;aspect-ratio:1;perspective:700px}
   .solo-orb3d::before{content:'';position:absolute;inset:10%;border-radius:50%;background:radial-gradient(circle,rgba(52,211,153,.35),rgba(216,255,61,.08) 45%,transparent 70%);filter:blur(16px);pointer-events:none}
   .orb-canvas{position:absolute;inset:26%;width:48%;height:48%;border-radius:50%;pointer-events:none;z-index:0}
   .orb-bloom{position:absolute;inset:0;z-index:1}
@@ -284,8 +284,8 @@
   .orb-spinner{position:absolute;inset:0;transform-style:preserve-3d;animation:orbSpin 18s linear infinite;pointer-events:none;z-index:1}
   .solo-screen[data-view="orb"] .solo-orb3d{cursor:pointer}
   .solo-orb-pick{display:flex;gap:8px;justify-content:center}
-  .solo-orb-pick button{background:#101010;border:1px solid #2a2a2a;color:#d8d8d8;border-radius:999px;padding:5px 12px;font-size:.72rem;font-weight:700;cursor:pointer}
-  .solo-orb-pick button.active{background:#d8ff3d;color:#000;border-color:#d8ff3d}
+  .solo-orb-pick button{background:#101010;border:none;color:#d8d8d8;border-radius:999px;padding:5px 12px;font-size:.72rem;font-weight:700;cursor:pointer}
+  .solo-orb-pick button.active{background:#d8ff3d;color:#000}
   .solo-screen[data-orb="petals"] .orb-canvas{display:none}
   .solo-screen[data-orb="sphere"] .orb-spinner{display:none}
   .solo-screen[data-orb="sphere"] .orb-canvas{inset:0;width:100%;height:100%}
@@ -311,31 +311,25 @@
   @keyframes ringSpin{from{transform:rotateX(70deg) rotateY(0deg)}to{transform:rotateX(70deg) rotateY(360deg)}}
   @keyframes corePulse{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.06);filter:brightness(1.18)}}
   @media (prefers-reduced-motion: reduce){.orb-spinner,.orb-core,.orb-petal,.orb-ring{animation-duration:0s;animation-iteration-count:1}}
-  .solo-petal-btn{background:#d8ff3d;color:#000;border:none;padding:11px 26px;border-radius:999px;font-weight:800;cursor:pointer;letter-spacing:.04em;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  .solo-petal-btn{background:#d8ff3d;color:#000;border:none;padding:12px 28px;border-radius:999px;font-weight:800;cursor:pointer;letter-spacing:.04em;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  .solo-write-btn{background:#151515;color:#f5f5f5;border:none;padding:12px 24px;border-radius:999px;font-weight:800;cursor:pointer;letter-spacing:.04em}
+  .solo-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .solo-caption{min-height:2.4em;max-width:min(560px,92vw);text-align:center;color:#cfcfcf;font-size:.85rem;line-height:1.4;margin:0}
+  .solo-caption b{color:#d8ff3d}
   .solo-note{position:static;max-width:100%;white-space:normal;text-align:center;color:#a3a3a3;font-size:.72rem;line-height:1.5}
-  .solo-chat{position:relative;bottom:auto;left:auto;transform:none;width:min(520px,100%);height:min(460px,72vh);background:#0a0a0a;border:1px solid #262626;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.8);display:none;flex-direction:column;z-index:2}
+  .solo-chat{position:relative;width:min(560px,100%);height:min(420px,64vh);background:transparent;box-shadow:none;display:none;flex-direction:column;z-index:2}
   .solo-chat.open{display:flex}
-  .solo-chat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid #262626;font-weight:800;color:#f5f5f5}
-  .solo-chat-close{background:#1a1a1a;color:#f5f5f5;border:1px solid #333;border-radius:999px;min-width:44px;min-height:36px;font-weight:800;cursor:pointer}
-  .solo-chat-body{flex:1;position:relative;display:flex;gap:8px;min-height:0;padding:8px}
-  .solo-chat-main{flex:1;display:flex;flex-direction:column;min-width:0;background:#0d0d0d;border:1px solid #1f1f1f;border-radius:12px;overflow:hidden}
-  .solo-msgs{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
-  .solo-msg{max-width:85%;padding:8px 10px;border-radius:12px;font-size:.8rem;line-height:1.35;background:#132a20;color:#d6f8e9;border:1px solid #1f4a37}
+  .solo-chat-main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;background:transparent;border:none;border-radius:0;overflow:hidden}
+  .solo-msgs{flex:1;overflow:auto;padding:10px 2px;display:flex;flex-direction:column;gap:8px}
+  .solo-msg{max-width:85%;padding:9px 12px;border-radius:14px;font-size:.82rem;line-height:1.35;background:#132a20;color:#d6f8e9;border:1px solid #1f4a37}
   .solo-msg.user{align-self:flex-end;background:#1c2a10;color:#eaffb8;border-color:#3c4a1f}
-  .solo-input{display:flex;gap:6px;padding:8px;border-top:1px solid #1f1f1f}
-  .solo-input input{flex:1;background:#101010;border:1px solid #262626;border-radius:999px;padding:8px 12px;color:#f5f5f5;outline:none;font-size:.8rem}
-  .solo-input button{background:#d8ff3d;color:#000;border:none;padding:8px 14px;border-radius:999px;font-weight:800;cursor:pointer}
-  .solo-chat-tools{display:flex;justify-content:flex-end;padding:6px 8px;border-bottom:1px solid #1f1f1f}
-  .solo-sound{background:#101010;border:1px solid #2a2a2a;color:#d8d8d8;border-radius:999px;padding:4px 12px;font-size:.72rem;font-weight:700;cursor:pointer}
+  .solo-input{display:flex;gap:8px;padding:8px 0;border-top:none}
+  .solo-input input{flex:1;background:#0d0d0d;border:none;border-radius:999px;padding:10px 14px;color:#f5f5f5;outline:none;font-size:.82rem}
+  .solo-input button{background:#d8ff3d;color:#000;border:none;padding:10px 16px;border-radius:999px;font-weight:800;cursor:pointer}
+  .solo-chat-tools{display:flex;justify-content:flex-end;padding:4px 0;border-bottom:none}
+  .solo-sound{background:#101010;border:1px solid #2a2a2a;color:#d8d8d8;border-radius:999px;padding:5px 12px;font-size:.72rem;font-weight:700;cursor:pointer}
   .solo-sound[aria-pressed="true"]{background:#1c2a10;border-color:#3c4a1f;color:#eaffb8}
-  .solo-evidence{width:min(150px,32%);display:flex;flex-direction:column;justify-content:flex-end;gap:8px;overflow:hidden;padding:4px}
-  .solo-evidence-msg{font-size:.7rem;line-height:1.3;padding:6px 8px;border-radius:10px;background:#132a20;color:#c9f7e4;border:1px solid #1f4a37;animation:evRise .5s ease}
-  .solo-evidence-msg.user{background:#1c2a10;color:#e8ffb0;border-color:#3c4a1f;align-self:flex-end}
-  @keyframes evRise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
-  .solo-switch{display:flex;gap:8px;justify-content:center}
-  .solo-switch button{background:#101010;border:1px solid #2a2a2a;color:#d8d8d8;border-radius:999px;padding:6px 14px;font-size:.78rem;font-weight:700;cursor:pointer}
-  .solo-switch button.active{background:#d8ff3d;color:#000;border-color:#d8ff3d}
-  .solo-screen[data-view="chat"] .solo-orb3d{width:min(120px,34vw)}
+  .solo-screen[data-view="chat"] .solo-orb3d{width:min(180px,44vw)}
   .solo-screen[data-view="chat"] .solo-stage{gap:10px}
 .btn-sm{padding:6px 12px;font-size:.8rem}
 </style>
@@ -346,7 +340,8 @@
   var orb=document.getElementById('soloOrb');
   var petalBtn=document.getElementById('soloPetalBtn');
   var chat=document.getElementById('soloChat');
-  var ev=document.getElementById('soloEvidence');
+  var caption=document.getElementById('soloCaption');
+  var writeBtn=document.getElementById('soloWriteBtn');
   var msgsBox=document.getElementById('soloMsgs');
   var input=document.getElementById('soloInput');
   var sendBtn=document.getElementById('soloSend');
@@ -370,17 +365,6 @@
       if(!soundOn && 'speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){} }
       renderSound();
       if(soundOn && voiceOn) startRecognition();
-    });
-  }
-  var listenBtn=document.getElementById('soloListenBtn');
-  if(listenBtn){
-    listenBtn.addEventListener('click',function(){
-      var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-      if(!SR){ addMsg('assistant','Este navegador no soporta dictado por voz. Puedes escribir tu mensaje.'); return; }
-      voiceOn=true;
-      stopRecognition();
-      startMic();
-      startRecognition();
     });
   }
   var orbPick=document.querySelectorAll('#soloOrbPick button');
@@ -415,20 +399,23 @@
     return 't'+h.toString(36);
   }
 
-  function pushEvidence(who,text){
-    if(!ev) return;
-    var d=document.createElement('div');
-    d.className='solo-evidence-msg '+(who==='user'?'user':'bot');
-    d.textContent=text;
-    ev.appendChild(d);
-    while(ev.children.length>8){ ev.removeChild(ev.firstChild); }
+  var captionTimer=null;
+  function setCaption(who,text){
+    if(!caption) return;
+    caption.innerHTML='';
+    var b=document.createElement('b');
+    b.textContent=(who==='user'?'Tú: ':'Bot: ');
+    caption.appendChild(b);
+    caption.appendChild(document.createTextNode(text));
+    if(captionTimer){ clearTimeout(captionTimer); }
+    captionTimer=setTimeout(function(){ if(caption) caption.textContent=''; }, 9000);
   }
   function addMsg(who,text){
     var d=document.createElement('div');
     d.className='solo-msg '+(who==='user'?'user':'bot');
     d.textContent=text;
     if(msgsBox){ msgsBox.appendChild(d); msgsBox.scrollTop=msgsBox.scrollHeight; }
-    pushEvidence(who,text);
+    setCaption(who,text);
     if(who==='user'){ history.push({role:'user',content:text}); }
     else { lastBotText=text; history.push({role:'assistant',content:text}); if(voiceOn) speak(text); }
   }
@@ -491,12 +478,14 @@
     try{
       recognition=new SR();
       recognition.lang='es-PE';
-      recognition.interimResults=false;
+      recognition.interimResults=true;
       recognition.maxAlternatives=1;
       recognition.onresult=function(e){
         captured='';
         for(var i=0;i<e.results.length;i++){ if(e.results[i].isFinal){ captured+=e.results[i][0].transcript; } }
-        if(!captured){ for(var j=e.resultIndex;j<e.results.length;j++){ captured+=e.results[j][0].transcript; } }
+        var interim='';
+        for(var j=e.resultIndex;j<e.results.length;j++){ if(!e.results[j].isFinal){ interim+=e.results[j][0].transcript; } }
+        if(captured || interim){ setCaption('user', (captured || interim).trim()); }
       };
       recognition.onend=function(){
         if(recTimer){ clearTimeout(recTimer); recTimer=null; }
@@ -508,7 +497,7 @@
       recognition.onerror=function(e){
         if(recTimer){ clearTimeout(recTimer); recTimer=null; }
         recognition=null;
-        if(e && (e.error==='not-allowed' || e.error==='service-not-allowed')){ voiceOn=false; }
+        if(e && (e.error==='not-allowed' || e.error==='service-not-allowed')){ voiceOn=false; setTalkLabel(); }
       };
       recognition.start();
       recTimer=setTimeout(function(){ if(recognition){ try{ recognition.stop(); }catch(e){} } }, 12000);
@@ -884,20 +873,29 @@
     requestAnimationFrame(frame);
   })();
 
-  function openChat(){
+  function openWrite(){
     chat.hidden=false; chat.classList.add('open');
     screen.setAttribute('data-view','chat');
+    if(input) input.focus();
+    if(chat.scrollIntoView){ try{ chat.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){ chat.scrollIntoView(); } }
+  }
+  function setTalkLabel(){
+    if(!petalBtn) return;
+    petalBtn.textContent = voiceOn ? 'Escuchando…' : 'Hablar';
+  }
+  function toggleTalk(){
+    if(chat.classList.contains('open')){
+      chat.hidden=true; chat.classList.remove('open');
+      screen.setAttribute('data-view','orb');
+    }
+    if(voiceOn){ voiceOn=false; stopRecognition(); setTalkLabel(); return; }
     voiceOn=true;
     startMic(); startRecognition();
-    if(input) input.focus();
+    setTalkLabel();
   }
-  function backToOrb(){
-    screen.setAttribute('data-view','orb');
-    chat.hidden=true; chat.classList.remove('open');
-    stopRecognition();
-  }
-  if(petalBtn){ petalBtn.addEventListener('click',function(){ if(screen.getAttribute('data-view')==='chat'){ backToOrb(); } else { openChat(); } }); }
-  if(orb){ orb.addEventListener('click',function(){ if(orb.__noClick && Date.now()-orb.__noClick<400) return; if(screen.getAttribute('data-view')!=='chat'){ openChat(); } }); }
+  if(petalBtn){ petalBtn.addEventListener('click',toggleTalk); }
+  if(writeBtn){ writeBtn.addEventListener('click',openWrite); }
+  if(orb){ orb.addEventListener('click',function(){ if(orb.__noClick && Date.now()-orb.__noClick<400) return; toggleTalk(); }); }
 })();
 </script>
 <section class="hero">
@@ -1397,34 +1395,23 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').c
   .pqrail--collapsed{width:68px}
   .pqrail--collapsed .pqrail__body,.pqrail--collapsed .pqrail__brand{display:none}
   @media(min-width:901px){
-    body.pqrail-open{padding-left:232px}
-    body.pqrail-collapsed{padding-left:68px}
+    .pqrail{width:min(300px,86vw)}
   }
-  @media(max-width:900px){
-    .pqrail{transform:translateX(-105%);width:min(300px,86vw)}
-    .pqrail.is-open{transform:none}
-    #pqRailFab{display:flex}
-    body.pqrail-open,body.pqrail-collapsed{padding-left:0}
-  }
+  .pqrail{transform:translateX(-105%)}
+  .pqrail.is-open{transform:none}
+  #pqRailFab{display:flex}
 </style>
 <script>
 (function(){
   var rail=document.getElementById('pq-apps-rail'), fab=document.getElementById('pqRailFab'), tog=document.getElementById('pqRailToggle');
   if(!rail||!tog) return;
   function sync(){
-    var desktop=window.innerWidth>900;
-    var open=desktop ? !rail.classList.contains('pqrail--collapsed') : rail.classList.contains('is-open');
-    document.body.classList.toggle('pqrail-open', desktop && open);
-    document.body.classList.toggle('pqrail-collapsed', desktop && !open);
+    var open=rail.classList.contains('is-open');
     tog.setAttribute('aria-expanded', String(open));
-    tog.textContent = desktop ? (open ? '‹' : '›') : '✕';
-    if(fab) fab.setAttribute('aria-expanded', String(rail.classList.contains('is-open')));
+    tog.textContent='✕';
+    if(fab) fab.setAttribute('aria-expanded', String(open));
   }
-  tog.addEventListener('click',function(){
-    if(window.innerWidth>900){ rail.classList.toggle('pqrail--collapsed'); }
-    else { rail.classList.remove('is-open'); }
-    sync();
-  });
+  tog.addEventListener('click',function(){ rail.classList.remove('is-open'); sync(); });
   if(fab) fab.addEventListener('click',function(){ rail.classList.add('is-open'); sync(); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape' && rail.classList.contains('is-open')){ rail.classList.remove('is-open'); sync(); }});
   window.addEventListener('resize',sync);
