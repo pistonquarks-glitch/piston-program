@@ -225,7 +225,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="solo-screen" id="soloScreen" data-view="orb" aria-label="Escena de conversación de Piston Bot">
+  <div class="solo-screen" id="soloScreen" data-view="orb" data-orb="petals" aria-label="Escena de conversación de Piston Bot">
     <div class="solo-stage" id="soloStage">
       <div class="solo-orb3d" id="soloOrb" role="img" aria-label="Orbe 3D animado de Piston Bot">
         <canvas class="orb-canvas" id="orbCanvas" aria-hidden="true"></canvas>
@@ -247,12 +247,16 @@
         </div>
       </div>
       <button class="solo-petal-btn" id="soloPetalBtn" type="button" aria-label="Hablar">Hablar</button>
+      <div class="solo-orb-pick" id="soloOrbPick" role="group" aria-label="Elegir orbe">
+        <button type="button" data-orb="petals" class="active">Pétalos</button>
+        <button type="button" data-orb="sphere">Esfera</button>
+      </div>
     </div>
     <div class="solo-chat" id="soloChat" hidden>
       <div class="solo-chat-body">
         <aside class="solo-evidence" id="soloEvidence" aria-label="Mensajes de la conversación como prueba"></aside>
         <div class="solo-chat-main">
-          <div class="solo-chat-tools"><button id="soloSoundBtn" class="solo-sound" type="button" aria-pressed="true">🔊 Sonido</button></div>
+          <div class="solo-chat-tools"><button id="soloListenBtn" class="solo-sound" type="button">🎙️ Escuchar</button><button id="soloSoundBtn" class="solo-sound" type="button" aria-pressed="true">🔊 Sonido</button></div>
           <div class="solo-msgs" id="soloMsgs" aria-live="polite"></div>
           <div class="solo-input">
             <input id="soloInput" placeholder="Escribe como si fueras el cliente…" autocomplete="off">
@@ -272,6 +276,12 @@
   .orb-canvas{position:absolute;inset:26%;width:48%;height:48%;border-radius:50%;pointer-events:none;z-index:0}
   .orb-spinner{position:absolute;inset:0;transform-style:preserve-3d;animation:orbSpin 18s linear infinite;pointer-events:none;z-index:1}
   .solo-screen[data-view="orb"] .solo-orb3d{cursor:pointer}
+  .solo-orb-pick{display:flex;gap:8px;justify-content:center}
+  .solo-orb-pick button{background:#101010;border:1px solid #2a2a2a;color:#d8d8d8;border-radius:999px;padding:5px 12px;font-size:.72rem;font-weight:700;cursor:pointer}
+  .solo-orb-pick button.active{background:#d8ff3d;color:#000;border-color:#d8ff3d}
+  .solo-screen[data-orb="petals"] .orb-canvas{display:none}
+  .solo-screen[data-orb="sphere"] .orb-spinner{display:none}
+  .solo-screen[data-orb="sphere"] .orb-canvas{inset:0;width:100%;height:100%}
   .orb-petal{position:absolute;top:50%;left:50%;width:30%;height:52%;margin:-26% 0 0 -15%;border-radius:50% 50% 50% 50%/70% 70% 30% 30%;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.85),rgba(141,247,201,.35) 26%,rgba(31,180,130,.25) 55%,rgba(4,42,33,0) 78%),linear-gradient(165deg,rgba(93,240,191,.75),rgba(25,183,132,.35) 55%,rgba(4,42,33,.05));border:1px solid rgba(141,247,201,.55);box-shadow:inset 0 0 22px rgba(20,120,90,.35),0 0 14px rgba(52,211,153,.25);transform:rotateY(var(--a)) translateZ(var(--z,64px)) rotateX(18deg);animation:petalFlutter 4.5s ease-in-out infinite;backface-visibility:visible}
   .orb-petal:nth-child(even){filter:brightness(.55);opacity:.8}
   .orb-petal:nth-child(3n){animation-delay:-1.5s}
@@ -341,6 +351,25 @@
       if(!soundOn && 'speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){} }
       renderSound();
       if(soundOn && voiceOn) startRecognition();
+    });
+  }
+  var listenBtn=document.getElementById('soloListenBtn');
+  if(listenBtn){
+    listenBtn.addEventListener('click',function(){
+      var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      if(!SR){ addMsg('assistant','Este navegador no soporta dictado por voz. Puedes escribir tu mensaje.'); return; }
+      voiceOn=true;
+      stopRecognition();
+      startMic();
+      startRecognition();
+    });
+  }
+  var orbPick=document.querySelectorAll('#soloOrbPick button');
+  for(var op=0;op<orbPick.length;op++){
+    orbPick[op].addEventListener('click',function(){
+      var v=this.getAttribute('data-orb');
+      screen.setAttribute('data-orb',v);
+      for(var q=0;q<orbPick.length;q++){ orbPick[q].classList.toggle('active', orbPick[q]===this); }
     });
   }
 
