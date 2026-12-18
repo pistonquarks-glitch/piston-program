@@ -232,6 +232,12 @@ export default {
           const reply = await callRuleAI(env, b.config || {}, b.text || '');
           return json({ ok: true, reply });
         }
+        if (b.trialKey && !b.registered) {
+          const tk = 'trial:' + String(b.trialKey).slice(0, 160);
+          const cur = parseInt((await env.PISTON_SIM.get(tk)) || '0', 10) || 0;
+          if (cur >= 10) return json({ ok: false, error: 'trial_limite' }, 429);
+          await env.PISTON_SIM.put(tk, String(cur + 1), { expirationTtl: 172800 });
+        }
         const reply = await callAI(env, b.config || {}, b.messages || []);
         return json({ ok: true, reply });
       }
@@ -327,6 +333,7 @@ export default {
         const rec = {
           ...prev,
           deviceHash,
+          serial: String(b.serial || prev.serial || '').trim(),
           email: String(b.email || prev.email || '').trim().toLowerCase(),
           phone: String(b.phone || prev.phone || '').trim(),
           name: String(b.name || prev.name || '').trim(),
@@ -635,7 +642,7 @@ export default {
       // --- Descarga de instaladores por plan (prueba gratis 7 dias, servido por el puente) ---
       const DL = { '/descargar-plan1': 'PistonBot-Plan1-Setup.exe', '/descargar-plan2': 'PistonBot-Plan2-Setup.exe', '/descargar-plan3': 'PistonBot-Plan3-Setup.exe' };
       if (DL[p]) {
-        const dest = new URL('/descargas/' + DL[p] + '?v=180', env.ORIGIN || ORIGIN_FALLBACK);
+        const dest = new URL('/descargas/' + DL[p] + '?v=190', env.ORIGIN || ORIGIN_FALLBACK);
         try { return await proxy(env, new Request(dest, request)); }
         catch (e) { return json({ ok: false, error: 'instalador_no_disponible' }, 503); }
       }

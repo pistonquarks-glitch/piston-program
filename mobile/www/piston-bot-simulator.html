@@ -30,10 +30,31 @@ textarea{min-height:110px;resize:vertical}
 .msg.bot{background:rgba(52,211,153,.14);margin-right:auto}.msg.user{background:rgba(34,211,238,.12);margin-left:auto}
 .row{display:flex;gap:8px}.row input{flex:1}.row .btn{width:auto;margin:0;padding:11px 14px}
 .small{font-size:11px;color:var(--muted);line-height:1.6}.hide{display:none}.ok{color:var(--neon)}
-.voice-avatar{width:118px;height:auto;display:block;margin:0 auto;background:#000;border-radius:12px;transition:transform .18s ease,filter .18s ease}
-.voice-avatar.speaking{animation:pbTalk .5s infinite alternate ease-in-out}
-.voice-avatar.listening{filter:drop-shadow(0 0 14px rgba(52,211,153,.85));transform:scale(1.04)}
-@keyframes pbTalk{from{transform:scale(1)}to{transform:scale(1.05) translateY(-2px)}}
+.voice-module{margin-top:12px;background:radial-gradient(circle at 30% 20%,#0a1f1a 0%,#000 60%);border:1px solid rgba(52,211,153,.18);border-radius:16px;padding:14px}
+.voice-orb-wrap{display:flex;align-items:center;gap:14px}
+.voice-orb-stage{position:relative;flex:0 0 auto;width:min(220px,46vw);height:min(220px,46vw)}
+.voice-orb-stage .voice-avatar{width:100%;height:100%}
+.orb-petal{position:absolute;width:18%;height:18%;border-radius:50%;background:radial-gradient(circle at 30% 30%,#d7fff1,#34d399 45%,#0b6a52 100%);box-shadow:0 0 14px rgba(52,211,153,.35);top:50%;left:50%;margin:-9% 0 0 -9%;pointer-events:none}
+.orb-petal.p1{animation:petalOrbit 5s linear infinite}
+.orb-petal.p2{animation:petalOrbit 6.5s linear infinite reverse; width:14%;height:14%;margin:-7% 0 0 -7%; opacity:.85}
+.orb-petal.p3{animation:petalOrbit2 7s linear infinite; width:12%;height:12%;margin:-6% 0 0 -6%; opacity:.75}
+.orb-petal.p4{animation:petalOrbit2 5.8s linear infinite reverse; width:10%;height:10%;margin:-5% 0 0 -5%; opacity:.65}
+@keyframes petalOrbit{0%{transform:rotate(0deg) translateX(72%) rotate(0deg) scale(1)}25%{transform:rotate(90deg) translateX(72%) rotate(-90deg) scale(.75)}50%{transform:rotate(180deg) translateX(72%) rotate(-180deg) scale(1)}75%{transform:rotate(270deg) translateX(72%) rotate(-270deg) scale(1.2)}100%{transform:rotate(360deg) translateX(72%) rotate(-360deg) scale(1)}}
+@keyframes petalOrbit2{0%{transform:rotate(40deg) translateX(62%) rotate(-40deg) scale(.8)}25%{transform:rotate(130deg) translateX(62%) rotate(-130deg) scale(1.15)}50%{transform:rotate(220deg) translateX(62%) rotate(-220deg) scale(.85)}75%{transform:rotate(310deg) translateX(62%) rotate(-310deg) scale(1.1)}100%{transform:rotate(400deg) translateX(62%) rotate(-400deg) scale(.8)}}
+.voice-avatar{width:min(220px,46vw);height:min(220px,46vw);flex:0 0 auto;display:block;background:radial-gradient(circle at 35% 30%,#b8ffe8 0%,#5df0bf 16%,#19b784 34%,#0a6a52 58%,#042a21 82%,#010b09 100%);border-radius:50%;transition:filter .18s ease;box-shadow:inset -18px -24px 40px rgba(0,0,0,.55),inset 14px 16px 28px rgba(190,255,235,.16),0 0 28px rgba(52,211,153,.16);animation:orbFloat 4.5s ease-in-out infinite}
+.voice-avatar.speaking{filter:drop-shadow(0 0 18px rgba(52,211,153,.45))}
+.voice-avatar.listening{filter:drop-shadow(0 0 18px rgba(34,211,238,.55))}
+.voice-side{min-width:0;flex:1}
+.voice-name{margin:0 0 6px;font-size:20px;font-weight:800;color:#ecfdf5;letter-spacing:.02em}
+.voice-state{margin:0;color:#d8fff1;font-size:13px;line-height:1.5}
+.voice-hint{margin:8px 0 0;color:#7fb5a6;font-size:11px;line-height:1.5}
+.voice-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.voice-btn{width:auto !important;min-width:120px;flex:1 1 120px;margin-top:0 !important;padding:11px 12px}
+.voice-toggle-btn{width:auto !important;display:inline-flex !important;margin-top:10px !important;padding:10px 14px}
+.voice-auto{display:flex;gap:8px;align-items:flex-start;margin-top:10px;color:#93b5ab}
+@keyframes orbFloat{0%,100%{transform:translateY(0) scale(1);box-shadow:inset -18px -24px 40px rgba(0,0,0,.55),inset 14px 16px 28px rgba(190,255,235,.16),0 0 28px rgba(52,211,153,.16)}50%{transform:translateY(-5px) scale(1.02);box-shadow:inset -16px -20px 36px rgba(0,0,0,.5),inset 16px 18px 32px rgba(190,255,235,.2),0 0 40px rgba(52,211,153,.24)}}
+@media(max-width:520px){.voice-orb-wrap{flex-direction:column;text-align:center}.voice-side{text-align:center}.voice-orb-stage{width:min(240px,72vw);height:min(240px,72vw)}}
+
 </style>
 
 <style id="pb-neon-logo">
@@ -50,6 +71,16 @@ textarea{min-height:110px;resize:vertical}
   <div class="steps"><span id="s1" class="on">1 REGISTRO Y NEGOCIO</span><span id="s2">2 ENTRENA Y PRUEBA</span><span id="s3">3 LISTO</span></div>
 
   <div id="planInfo" class="card" style="margin-bottom:12px"></div>
+  <section id="trialBox" class="card" style="margin-bottom:12px">
+    <div class="kicker">PRUEBA SIN REGISTRO</div>
+    <h1 style="margin:6px 0;font-size:20px">Prueba tu Piston Bot ahora</h1>
+    <p class="lead" style="margin:0">Escribe como si fueras un cliente y mira cómo responde. Sin registro tienes <b>10 mensajes hoy</b>; al registrarte guardamos lo que probaste y sigues sin perder nada.</p>
+    <div class="chat" id="trialChat" style="height:240px;margin-top:10px"></div>
+    <div class="row"><input id="trialInput" placeholder="Escribe tu mensaje de prueba..." onkeydown="if(event.key==='Enter')trialSend()"><button class="btn" onclick="trialSend()">Probar</button></div>
+    <p class="small" id="trialStatus"></p>
+    <p class="small muted">Piston Bot responde mensajes que te escriben por WhatsApp. No es para enviar mensajes masivos a desconocidos: Meta puede limitar o suspender cuentas que hacen spam. <a href="/piston-bot-politicas" target="_blank" rel="noopener">Ver reglas de WhatsApp</a></p>
+  </section>
+
 
   <section id="step1" class="card">
     <div class="kicker">PASO 1 DE 3</div>
@@ -59,15 +90,24 @@ textarea{min-height:110px;resize:vertical}
       <div class="kicker">EMPIEZA HABLANDO</div>
       <h2 style="margin:6px 0">Te registro conversando</h2>
       <p class="lead" style="margin:0">Respóndeme aquí y armo tu cuenta y tu entrenamiento. Si ya te registraste, dime tu correo y te cargo todo lo guardado.</p>
-      <button class="btn ghost" id="voiceToggleBtn" onclick="toggleVoiceModule()">🎙️ Ocultar voz y avatar</button>
-      <div id="voiceModule" style="margin-top:12px;text-align:center;background:#000;border-radius:14px;padding:12px">
-        <canvas class="voice-avatar" id="voiceAvatar" width="360" height="360" title="Avatar de Piston Bot"></canvas>
-        <p class="small" id="voiceStatus" style="margin-top:6px">Toca Escuchar y dicta tu respuesta: entra sola al chat.</p>
-        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px">
-          <button class="btn ghost" style="width:auto;margin-top:0" onclick="voiceListen()">🎤 Escucharme</button>
-          <button class="btn ghost" style="width:auto;margin-top:0" onclick="voiceSpeakLast()">🔊 Repetir lo último</button>
+      <button class="btn ghost voice-toggle-btn" id="voiceToggleBtn" type="button" onclick="toggleVoiceModule()">Ocultar voz y avatar</button>
+      <div id="voiceModule" class="voice-module">
+        <div class="voice-orb-wrap">
+          <div class="voice-orb-stage">
+            <canvas class="voice-avatar" id="voiceAvatar" width="480" height="480" title="Avatar de Piston Bot"></canvas>
+            <span class="orb-petal p1"></span><span class="orb-petal p2"></span><span class="orb-petal p3"></span><span class="orb-petal p4"></span>
+          </div>
+          <div class="voice-side">
+            <p class="voice-name">Piston Bot</p>
+            <p class="voice-state" id="voiceStatus">Toca Escuchar y dicta tu respuesta. Entra sola al chat.</p>
+            <p class="voice-hint">El orbe 3D reacciona a tu voz y al microfono.</p>
+          </div>
         </div>
-        <label class="small" style="display:block;margin-top:8px"><input type="checkbox" id="voiceAutoChk" checked style="width:auto"> Que la IA me responda hablando</label>
+        <div class="voice-actions">
+          <button class="btn ghost voice-btn" type="button" onclick="voiceListen()">Escucharme</button>
+          <button class="btn ghost voice-btn" type="button" onclick="voiceSpeakLast()">Repetir</button>
+        </div>
+        <label class="small voice-auto"><input type="checkbox" id="voiceAutoChk" checked style="width:auto"> Que la IA me responda hablando</label>
       </div>
       <div class="chat" id="onboardChat" style="height:260px"></div>
       <div class="row"><input id="onboardInput" placeholder="Escribe tu respuesta..." onkeydown="if(event.key==='Enter')onboardSend()"><button class="btn" onclick="onboardSend()">Responder</button></div>
@@ -122,7 +162,7 @@ textarea{min-height:110px;resize:vertical}
   <section id="step3" class="card hide">
     <div class="kicker">PASO 3 DE 3</div>
     <h1>Tu entrenamiento está listo</h1>
-    <p class="lead">Guardamos negocio, reglas y pruebas. Cuando pagues, te enviamos el enlace de acceso para que uses tu bot de frente, sin volver a entrenarlo.</p>
+    <p class="lead">Guardamos negocio, reglas y pruebas. Descarga el instalador sellado para instalar el bot en tu PC.</p>
     <div class="card" style="margin:0 0 12px"><p class="small" id="summary"></p><p class="small" id="rulesSummary"></p></div>
     <button class="btn" onclick="saveTraining()">Guardar entrenamiento</button>
     <button class="btn ghost" onclick="downloadTraining()">Descargar mi entrenamiento (JSON)</button>
@@ -132,18 +172,19 @@ textarea{min-height:110px;resize:vertical}
     <label>Importar entrenamiento (JSON)</label>
     <input type="file" id="importFile" accept=".json,application/json" onchange="importTrainingFile(this)">
     <p class="small">Sube el JSON de tu demo web o de otro dispositivo: se une a tus reglas, catálogo y árboles, y se guarda en tu cuenta del panel.</p>
-    <a class="btn ghost" id="waOrder" target="_blank" rel="noopener" href="#">Pedir mi Piston Bot por WhatsApp</a>
+    <a class="btn" id="dlInstaller" target="_blank" rel="noopener" href="https://pistonquarks.store/downloads/PistonBot.exe">Descargar instalador sellado (PistonBot.exe)</a>
   </section>
 </div>
 <script>
 const KEY='piston_sim_config';
+const FRESH=new URLSearchParams(location.search).get('fresh')==='1';
 let cfg=JSON.parse(localStorage.getItem(KEY)||'{}');
 cfg.rules=cfg.rules||[];
 cfg.ocrRecords=cfg.ocrRecords||[];
 cfg.catalog=cfg.catalog||'';
 cfg.decisionTrees=cfg.decisionTrees||[];
 const PLAN_NUM=[1,2,3].includes(parseInt(new URLSearchParams(location.search).get('plan'),10))?parseInt(new URLSearchParams(location.search).get('plan'),10):1;
-const PLAN_INFO={1:{name:'Plan 1 · Arranque',price:'S/300/mes o S/4,000 permanente',desc:'500 respuestas pregrabadas/mes desde tu catálogo (hasta 50 productos). Responde sin IA pensada.'},2:{name:'Plan 2 · Cerebro IA',price:'S/700/mes o S/12,000 permanente',desc:'1,000 mensajes pensados/mes + 1,000,000 tokens. Lee la memoria y el contexto antes de responder.'},3:{name:'Plan 3 · Control + OCR',price:'S/1,300/mes o S/15,000 permanente',desc:'3,000 mensajes pensados/mes + 3,000,000 tokens + OCR inteligente de comprobantes.'}};
+const PLAN_INFO={1:{name:'Plan 1 · Arranque',price:'S/300/mes o S/4,000 permanente',desc:'500 respuestas pregrabadas/mes desde tu catálogo (hasta 50 productos). Responde sin IA pensada.'},2:{name:'Plan 2 · IA que piensa',price:'S/700/mes o S/12,000 permanente',desc:'1,000 mensajes pensados/mes + 1,000,000 tokens. Lee la memoria y el contexto antes de responder.'},3:{name:'Plan 3 · Control + OCR',price:'S/1,300/mes o S/15,000 permanente',desc:'3,000 mensajes pensados/mes + 3,000,000 tokens + OCR inteligente de comprobantes.'}};
 cfg.planNumber=PLAN_NUM;
 let messages=[];
 const $=id=>document.getElementById(id);
@@ -174,7 +215,7 @@ function voiceSpeak(text){
     const pref = ['dalia','elena','maria','monica','lupe','conchita','paulina','isabella','sofia','valentina','camila','natural'];
     const v = vs.find(x => x.lang && x.lang.toLowerCase().startsWith('es') && pref.some(p => x.name.toLowerCase().includes(p))) || vs.find(x => x.lang && x.lang.toLowerCase().startsWith('es')) || null;
     if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = 'es-PE'; }
-    u.pitch = 1.12; u.rate = 0.98;
+    u.pitch = 1.05; u.rate = 0.9; u.volume = 0.7;
     const av = $('voiceAvatar');
     const avImg = $('voiceAvatarImg');
     u.onstart = () => { if(av) av.classList.add('speaking'); if(avImg) avImg.classList.add('speaking'); };
@@ -217,6 +258,62 @@ document.querySelectorAll('.tones button').forEach(b=>b.addEventListener('click'
   b.classList.add('on'); cfg.tone=b.dataset.tone;
 }));
 
+cfg.trialTranscript=cfg.trialTranscript||[];
+const TRIAL_LIMIT=10;
+function trialFingerprint(){
+  try{
+    let fp=localStorage.getItem('piston_trial_fp');
+    if(!fp){
+      const raw=[navigator.userAgent||'',navigator.language||'',String(screen.width)+'x'+String(screen.height),Intl.DateTimeFormat().resolvedOptions().timeZone||'',String(navigator.hardwareConcurrency||'')].join('|');
+      let h=0; for(let i=0;i<raw.length;i++){ h=((h<<5)-h+raw.charCodeAt(i))|0; }
+      fp='fp'+Math.abs(h).toString(36)+'-'+Math.random().toString(36).slice(2,8);
+      localStorage.setItem('piston_trial_fp',fp);
+    }
+    return fp;
+  }catch(e){ return 'fp-local'; }
+}
+function trialTodayKey(){ return 'piston_trial_'+trialFingerprint()+'_'+new Date().toISOString().slice(0,10); }
+function trialUsed(){ try{ return parseInt(localStorage.getItem(trialTodayKey())||'0',10)||0; }catch(e){ return 0; } }
+function trialBump(){ try{ localStorage.setItem(trialTodayKey(), String(trialUsed()+1)); }catch(e){} }
+function trialShowRegistration(msg){
+  const st=$('trialStatus');
+  if(st) st.innerHTML='Prueba gratuita de hoy alcanzada. <b>Regístrate</b> para seguir: tu prueba queda guardada en tu cuenta. <button class="btn ghost" style="width:auto" onclick="document.getElementById(\'email\').scrollIntoView({behavior:\'smooth\',block:\'center\'});document.getElementById(\'email\').focus()">Registrarme ahora</button>';
+  addChatMessage($('trialChat'),'assistant',msg||'Llegaste al límite de prueba de hoy. Regístrate abajo y sigues desde donde ibas: guardo esta conversación en tu cuenta.');
+}
+async function trialSend(){
+  const inp=$('trialInput'); const text=String(inp.value||'').trim(); if(!text) return;
+  if(!FRESH && cfg.email && cfg.code){ $('trialBox').classList.add('hide'); return; }
+  if(trialUsed()>=TRIAL_LIMIT){ trialShowRegistration(); return; }
+  inp.value='';
+  addChatMessage($('trialChat'),'user',text);
+  cfg.trialTranscript.push({role:'user',content:text});
+  localStorage.setItem(KEY,JSON.stringify(cfg));
+  const pending=document.createElement('div'); pending.className='msg bot'; pending.textContent='Escribiendo...'; $('trialChat').appendChild(pending);
+  try{
+    const r=await fetch('/api/simulator/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({config:cfg,messages:cfg.trialTranscript,trialKey:trialTodayKey(),registered:false})});
+    const d=await r.json();
+    if(!d.ok && d.error==='trial_limite'){ pending.remove(); trialBump(); trialShowRegistration(); return; }
+    const reply=String(d.reply||'No pude responder ahora.');
+    pending.textContent=reply;
+    trialBump();
+    cfg.trialTranscript.push({role:'assistant',content:reply});
+    localStorage.setItem(KEY,JSON.stringify(cfg));
+    const left=TRIAL_LIMIT-trialUsed();
+    const st=$('trialStatus'); if(st) st.textContent= left>0 ? ('Te quedan '+left+' mensajes de prueba hoy. Al registrarte, esta conversación se guarda en tu cuenta.') : '';
+    if(left<=0) trialShowRegistration('Último mensaje de prueba de hoy. Regístrate abajo y sigues sin perder esta conversación.');
+  }catch(e){ pending.textContent='Sin conexión. Intenta de nuevo.'; }
+}
+function initTrial(){
+  const box=$('trialBox'); if(!box) return;
+  if(!FRESH && cfg.email && cfg.code){ box.classList.add('hide'); return; }
+  const chat=$('trialChat');
+  if(chat && !chat.children.length){
+    addChatMessage(chat,'assistant','Hola, soy Piston Bot. Prueba escribiéndome como si fueras mi cliente: respondo al instante. Sin registro tienes 10 mensajes hoy; si te registras, guardo esta prueba en tu cuenta.');
+    (cfg.trialTranscript||[]).forEach(m=>{ if(m.role==='user') addChatMessage(chat,'user',m.content); else if(m.role==='assistant') addChatMessage(chat,'assistant',m.content); });
+  }
+  const left=TRIAL_LIMIT-trialUsed();
+  const st=$('trialStatus'); if(st && left<=0) st.innerHTML='Prueba de hoy alcanzada. <b>Regístrate abajo</b> para seguir.';
+}
 function renderPlanInfo(){
   const info=PLAN_INFO[PLAN_NUM];
   const el=$('planInfo');
@@ -228,6 +325,7 @@ function renderPlanInfo(){
   renderOcrRecords();
 }
 function prefillDemo(){
+  if(FRESH) return;
   if(cfg.name && $('name')) $('name').value=cfg.name;
   if(cfg.email && $('email')) $('email').value=cfg.email;
   if(cfg.phone && $('phone')) $('phone').value=cfg.phone;
@@ -289,7 +387,7 @@ async function onboardSend(){
     cfg.planNumber = PLAN_NUM;
     localStorage.setItem(KEY, JSON.stringify(cfg));
     addChatMessage($('onboardChat'), 'assistant', '¡Listo! Tu cuenta quedó registrada y cargo tu entrenamiento guardado si ya existía. Tu código de acceso es ' + cfg.code + ' — guárdalo. Ahora sí, entrenemos tu bot.');
-    await loadTrainingFromPanel();
+    await loadTrainingFromPanel(); try{ await saveTraining(); }catch(e){}
     enterTraining();
   } catch (e) {
     addChatMessage($('onboardChat'), 'assistant', 'Sin conexión con el panel. Revisa tu internet e inténtalo de nuevo.');
@@ -299,12 +397,12 @@ async function onboardSend(){
 function initOnboarding(){
   const chat = $('onboardChat');
   if (!chat) return;
-  if (cfg.email && cfg.code) {
-    addChatMessage(chat, 'assistant', 'Hola de nuevo' + (cfg.name ? ', ' + String(cfg.name).split(' ')[0] : '') + '. Ya tienes cuenta guardada: cargo tu negocio y tu entrenamiento.');
-    loadTrainingFromPanel().then(() => { if (cfg.business) addChatMessage(chat, 'assistant', 'Negocio cargado: ' + cfg.business + '. Abajo está también el formulario por si quieres ajustar algo.'); });
+  if (!FRESH && cfg.email && cfg.code) {
+    addChatMessage(chat, 'assistant', 'Hola, bienvenido al Piston Bot, el robot virtual oficial de Piston Quarks. Soy tu asistente para registrar tus ventas por WhatsApp.' + (cfg.name ? ' Qué bueno verte de nuevo, ' + String(cfg.name).split(' ')[0] + '.' : ''));
+    loadTrainingFromPanel();
     return;
   }
-  addChatMessage(chat, 'assistant', '¡Hola! Soy tu Piston Bot. Te registro conversando en menos de un minuto y de paso armo tu entrenamiento. ¿Cómo se llama tu negocio?');
+  addChatMessage(chat, 'assistant', '¡Hola! Soy Piston Bot, el robot virtual oficial de Piston Quarks. Te ayudo a registrar tus ventas por WhatsApp: te registro conversando en menos de un minuto y armo tu entrenamiento. ¿Cómo se llama tu negocio?');
 }
 async function startTraining(){
   const name=$('name').value.trim(), email=$('email').value.trim().toLowerCase(), phone=$('phone').value.replace(/\D/g,''), business=$('business').value.trim();
@@ -317,7 +415,7 @@ async function startTraining(){
     cfg.name=d.user.name||name; cfg.email=d.user.email; cfg.code=d.user.accessCode; cfg.phone=d.user.phone; cfg.business=business; cfg.rubro=$('rubro').value; cfg.description=$('description').value.trim(); cfg.catalog=$('catalog')?$('catalog').value.trim():(cfg.catalog||''); cfg.planNumber=PLAN_NUM;
     localStorage.setItem(KEY,JSON.stringify(cfg));
     $('regStatus').innerHTML='<span class="ok">Cuenta creada. Tu código de acceso es <b>'+esc(cfg.code)+'</b> — guárdalo para entrar con tu correo o celular desde cualquier plan.</span>';
-    await loadTrainingFromPanel();
+    await loadTrainingFromPanel(); try{ await saveTraining(); }catch(e){}
     enterTraining();
   }catch(e){ $('regStatus').textContent='Sin conexión con el panel. Intenta de nuevo.'; }
 }
@@ -333,7 +431,7 @@ async function loginDemo(){
     if(d.user.business) cfg.business=d.user.business;
     localStorage.setItem(KEY,JSON.stringify(cfg));
     $('loginStatus').innerHTML='<span class="ok">Sesión iniciada como '+esc(cfg.email)+'. Tu demo de Plan '+PLAN_NUM+' quedó registrada en el panel.</span>';
-    await loadTrainingFromPanel();
+    await loadTrainingFromPanel(); try{ await saveTraining(); }catch(e){}
     enterTraining();
   }catch(e){ $('loginStatus').textContent='Sin conexión con el panel. Intenta de nuevo.'; }
 }
@@ -404,13 +502,13 @@ function finish(){
   renderRules(); renderTrees(); setStep(3); updateWa(); saveTraining();
 }
 function downloadTraining(){
-  const data={planNumber:PLAN_NUM,phone:cfg.phone||'',name:cfg.name||'',ocrRecords:cfg.ocrRecords||[],catalog:cfg.catalog||'',decisionTrees:cfg.decisionTrees||[],email:cfg.email,business:cfg.business,rubro:cfg.rubro,tone:cfg.tone,description:cfg.description,rules:cfg.rules||[],transcript:messages,exportedAt:new Date().toISOString()};
+  const data={planNumber:PLAN_NUM,phone:cfg.phone||'',name:cfg.name||'',ocrRecords:cfg.ocrRecords||[],catalog:cfg.catalog||'',decisionTrees:cfg.decisionTrees||[],email:cfg.email,business:cfg.business,rubro:cfg.rubro,tone:cfg.tone,description:cfg.description,rules:cfg.rules||[],transcript:(messages&&messages.length?messages:(cfg.trialTranscript||[])),trialTranscript:cfg.trialTranscript||[],exportedAt:new Date().toISOString()};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=(cfg.business||'entrenamiento').replace(/[^a-z0-9_-]+/gi,'_')+'_pistonbot.json'; a.click(); URL.revokeObjectURL(a.href);
 }
 function updateWa(){
     const msg='Hola Piston Quarks, ya registré mi cuenta demo y entrené mi bot en la web. Plan demo: '+PLAN_NUM+'. Negocio: '+(cfg.business||'')+'. Correo: '+(cfg.email||'')+'. Celular: '+(cfg.phone||'')+'. Rubro: '+(cfg.rubro||'')+'. Tono: '+(cfg.tone||'')+'. Reglas: '+(cfg.rules||[]).join(' | ')+'. Descripción: '+(cfg.description||'')+'. Quiero que me indiquen el plan y me envíen el enlace de acceso tras el pago.';
-  $('waOrder').href='https://wa.me/51930640071?text='+encodeURIComponent(msg);
+  const w=$('waOrder'); if(w) w.href='https://wa.me/51930640071?text='+encodeURIComponent(msg);
 }
 function applyTraining(t){
   if(!t || typeof t!=='object') return;
@@ -472,7 +570,7 @@ async function saveTraining(){
   if(!cfg.email||!cfg.code){ if(st) st.textContent='Primero crea tu cuenta demo (paso 1) para guardar en el panel.'; return; }
   if($('catalog')) cfg.catalog=$('catalog').value.trim()||cfg.catalog||'';
   if(st) st.textContent='Guardando entrenamiento en tu cuenta del panel...';
-  const config={name:cfg.name||'',phone:cfg.phone||'',business:cfg.business||'',rubro:cfg.rubro||'',tone:cfg.tone||'',description:cfg.description||'',catalog:cfg.catalog||'',decisionTrees:cfg.decisionTrees||[],rules:cfg.rules||[],ocrRecords:cfg.ocrRecords||[],planNumber:PLAN_NUM};
+  const config={name:cfg.name||'',phone:cfg.phone||'',business:cfg.business||'',rubro:cfg.rubro||'',tone:cfg.tone||'',description:cfg.description||'',catalog:cfg.catalog||'',decisionTrees:cfg.decisionTrees||[],rules:cfg.rules||[],ocrRecords:cfg.ocrRecords||[],trialTranscript:cfg.trialTranscript||[],planNumber:PLAN_NUM};
   try{
     const r=await fetch('/api/demo/training',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:cfg.email,code:cfg.code,config})});
     const d=await r.json();
@@ -481,34 +579,57 @@ async function saveTraining(){
     if(st) st.innerHTML='<span class="ok">Entrenamiento guardado en tu cuenta ('+esc(cfg.email)+'): '+(d.counts?d.counts.rules:0)+' reglas, '+(d.counts?d.counts.trees:0)+' árboles. Al instalar el EXE con este correo, importa tu JSON y sigue con todo entrenado.</span>';
   }catch(e){ if(st) st.textContent='Sin conexión con el panel. Intenta de nuevo.'; }
 }
-renderPlanInfo(); prefillDemo(); renderRules(); updateWa(); initOnboarding();
+renderPlanInfo(); setStep(1); prefillDemo(); renderRules(); updateWa(); initOnboarding(); initTrial();
 </script>
 <!-- PistonBot: orbe de voz WebGL (adaptado de VoicePoweredOrb, 21st.dev isaiahbjork) -->
 <script>
 (function(){
   var gl=null, prog=null, uni={}, rot=0, lastT=0, running=false, analyser=null, micData=null;
-  var VERT = 'precision highp float; attribute vec2 position; varying vec2 vUv; void main(){ vUv = position * 0.5 + 0.5; gl_Position = vec4(position, 0.0, 1.0); }';
+  var VERT = 'precision mediump float; attribute vec2 position; varying vec2 vUv; void main(){ vUv = position * 0.5 + 0.5; gl_Position = vec4(position, 0.0, 1.0); }';
   var PB_FRAG = [
-'precision highp float;',
+'precision mediump float;',
 'uniform float iTime; uniform vec3 iResolution; uniform float hue; uniform float hover; uniform float rot; uniform float hoverIntensity; varying vec2 vUv;',
-'vec3 rgb2yiq(vec3 c){ float y=dot(c,vec3(0.299,0.587,0.114)); float i=dot(c,vec3(0.596,-0.274,-0.322)); float q=dot(c,vec3(0.211,-0.523,0.312)); return vec3(y,i,q); }',
-'vec3 yiq2rgb(vec3 c){ float r=c.x+0.956*c.y+0.621*c.z; float g=c.x-0.272*c.y-0.647*c.z; float b=c.x-1.106*c.y+1.703*c.z; return vec3(r,g,b); }',
-'vec3 adjustHue(vec3 color,float hueDeg){ float hueRad=hueDeg*3.14159265/180.0; vec3 yiq=rgb2yiq(color); float cosA=cos(hueRad); float sinA=sin(hueRad); float i=yiq.y*cosA-yiq.z*sinA; float q=yiq.y*sinA+yiq.z*cosA; yiq.y=i; yiq.z=q; return yiq2rgb(yiq); }',
-'vec3 hash33(vec3 p3){ p3=fract(p3*vec3(0.1031,0.11369,0.13787)); p3+=dot(p3,p3.yxz+19.19); return -1.0+2.0*fract(vec3(p3.x+p3.y,p3.x+p3.z,p3.y+p3.z)*p3.zyx); }',
-'float snoise3(vec3 p){ const float K1=0.333333333; const float K2=0.166666667; vec3 i=floor(p+(p.x+p.y+p.z)*K1); vec3 d0=p-(i-(i.x+i.y+i.z)*K2); vec3 e=step(vec3(0.0),d0-d0.yzx); vec3 i1=e*(1.0-e.zxy); vec3 i2=1.0-e.zxy*(1.0-e); vec4 h=max(0.6-vec4(dot(d0,d0),dot(d0.yzx,d0.yzx),dot(d0.zxy,d0.zxy),dot(d0,d0)),0.0); vec4 n=h*h*vec4(dot(d0,hash33(i)),dot(d0.yzx,hash33(i+i1)),dot(d0.zxy,hash33(i+i2)),dot(d0,hash33(i+vec3(i1.x,i2.y,i1.z)))); return dot(vec4(31.316),n); }',
-'vec4 extractAlpha(vec3 colorIn){ float a=max(max(colorIn.r,colorIn.g),colorIn.b); return vec4(colorIn.rgb/(a+1e-5),a); }',
-'const vec3 baseColor1=vec3(0.611765,0.262745,0.996078); const vec3 baseColor2=vec3(0.298039,0.760784,0.913725); const vec3 baseColor3=vec3(0.062745,0.078431,0.600000); const float innerRadius=0.6; const float noiseScale=0.65;',
-'float light1(float intensity,float attenuation,float dist){ return intensity/(1.0+dist*attenuation); }',
-'float light2(float intensity,float attenuation,float dist){ return intensity/(1.0+dist*dist*attenuation); }',
-'vec4 draw(vec2 uv){ vec3 color1=adjustHue(baseColor1,hue); vec3 color2=adjustHue(baseColor2,hue); vec3 color3=adjustHue(baseColor3,hue); float ang=atan(uv.y,uv.x); float len=length(uv); float invLen=len>0.0?1.0/len:0.0;',
-'float n0=snoise3(vec3(uv*noiseScale,iTime*0.5))*0.5+0.5; float r0=mix(mix(innerRadius,1.0,0.4),mix(innerRadius,1.0,0.6),n0); float d0=distance(uv,(r0*invLen)*uv); float v0=light1(1.0,10.0,d0); v0*=smoothstep(r0*1.05,r0,len); float cl=cos(ang+iTime*2.0)*0.5+0.5;',
-'float a=iTime*-1.0; vec2 pos=vec2(cos(a),sin(a))*r0; float d=distance(uv,pos); float v1=light2(1.5,5.0,d); v1*=light1(1.0,50.0,d0);',
-'float v2=smoothstep(1.0,mix(innerRadius,1.0,n0*0.5),len); float v3=smoothstep(innerRadius,mix(innerRadius,1.0,0.5),len);',
-'vec3 col=mix(color1,color2,cl); col=mix(color3,col,v0); col=(col+v1)*v2*v3; col=clamp(col,0.0,1.0); return extractAlpha(col); }',
-'vec4 mainImage(vec2 fragCoord){ vec2 center=iResolution.xy*0.5; float size=min(iResolution.x,iResolution.y); vec2 uv=(fragCoord-center)/size*2.0;',
-'float angle=rot; float s=sin(angle); float c=cos(angle); uv=vec2(c*uv.x-s*uv.y,s*uv.x+c*uv.y);',
-'uv.x+=hover*hoverIntensity*0.1*sin(uv.y*10.0+iTime); uv.y+=hover*hoverIntensity*0.1*sin(uv.x*10.0+iTime); return draw(uv); }',
-'void main(){ vec2 fragCoord=vUv*iResolution.xy; vec4 col=mainImage(fragCoord); gl_FragColor=vec4(col.rgb*col.a,col.a); }'
+'vec3 adjustHue(vec3 color,float hueDeg){ float a=hueDeg*3.14159265/180.0; float cs=cos(a), sn=sin(a); mat3 m=mat3(0.299+0.701*cs+0.168*sn, 0.587-0.587*cs+0.330*sn, 0.114-0.114*cs-0.497*sn, 0.299-0.299*cs-0.328*sn, 0.587+0.413*cs+0.035*sn, 0.114-0.114*cs+0.292*sn, 0.299-0.3*cs+1.25*sn, 0.587-0.588*cs-1.05*sn, 0.114+0.886*cs-0.203*sn); return clamp(m*color,0.0,1.0); }',
+'void main(){ vec2 uv=(gl_FragCoord.xy-iResolution.xy*0.5)/min(iResolution.x,iResolution.y)*2.0;',
+'  float energy=clamp(hover*0.8+hoverIntensity*0.5,0.0,1.0);',
+'  float pulse=1.0+energy*0.08+0.02*sin(iTime*2.0);',
+'  vec3 ro=vec3(0.0,0.0,2.5); vec3 rd=normalize(vec3(uv,-1.8));',
+'  vec3 col=vec3(0.0); float alpha=0.0;',
+'  float R=0.86*pulse; float b=dot(ro,rd); float c=dot(ro,ro)-R*R; float hh=b*b-c;',
+'  if(hh>0.0){ float t=-b-sqrt(hh); vec3 p=ro+rd*t; vec3 n=normalize(p);',
+'    float ang=rot*0.4+iTime*0.25; float ca=cos(ang), sa=sin(ang);',
+'    vec3 n2=vec3(ca*n.x+sa*n.z, n.y, -sa*n.x+ca*n.z);',
+'    float ay=0.35*sin(iTime*0.4); float cy=cos(ay), sy=sin(ay); n2=vec3(n2.x, cy*n2.y-sy*n2.z, sy*n2.y+cy*n2.z);',
+'    vec3 L=normalize(vec3(0.45,0.7,0.55)); float diff=max(dot(n2,L),0.0);',
+'    vec3 H=normalize(L-rd); float spec=pow(max(dot(n2,H),0.0),48.0);',
+'    float fres=pow(1.0-max(dot(n2,-rd),0.0),3.0);',
+'    float bands=0.5+0.5*sin(n2.y*10.0+iTime*0.8)+0.2*sin(n2.x*12.0-iTime*0.6);',
+'    vec3 base=adjustHue(vec3(0.16,0.92,0.62),hue);',
+'    vec3 dark=adjustHue(vec3(0.03,0.25,0.35),hue+20.0);',
+'    col=mix(dark,base,0.35+0.65*diff);',
+'    col+=base*bands*0.12;',
+'    col+=vec3(0.85,1.0,0.95)*spec*0.9;',
+'    col+=adjustHue(vec3(0.25,0.95,0.85),hue)*fres*(0.45+energy*0.5);',
+'    alpha=1.0;',
+'  }',
+'  for(int i=0;i<5;i++){ float fi=float(i); float a1=iTime*(0.75+fi*0.08)+fi*1.2566; float a2=0.65*sin(iTime*0.45+fi*1.3);',
+'    float orbit=1.08+0.07*sin(iTime*0.9+fi);',
+'    vec3 pc=vec3(cos(a1)*cos(a2), sin(a2)*0.55, sin(a1)*cos(a2))*orbit;',
+'    float ca=cos(rot*0.2), sa=sin(rot*0.2); pc=vec3(ca*pc.x+sa*pc.z, pc.y, -sa*pc.x+ca*pc.z);',
+'    float pr=0.12+0.02*sin(iTime*1.4+fi*2.0);',
+'    vec3 oc=ro-pc; float bb=dot(oc,rd); float cc=dot(oc,oc)-pr*pr; float hhh=bb*bb-cc;',
+'    if(hhh>0.0){ float tt=-bb-sqrt(hhh); if(tt>0.0){ vec3 pp=ro+rd*tt; vec3 nn=normalize(pp-pc);',
+'      float diff=max(dot(nn,normalize(vec3(0.4,0.8,0.5))),0.0); float fres=pow(1.0-max(dot(nn,-rd),0.0),2.0);',
+'      float depth=clamp((pp.z+1.3)/2.4,0.0,1.0);',
+'      vec3 pcol=adjustHue(vec3(0.22,0.9,1.0),hue+fi*20.0);',
+'      vec3 pcLit=pcol*(0.25+0.9*diff)+vec3(1.0)*fres*0.4;',
+'      float pA=0.55+0.35*depth; col=col*(1.0-pA)+pcLit*pA; alpha=max(alpha,pA);',
+'    }}',
+'  }',
+'  float glow=exp(-3.2*max(length(uv)-0.92,0.0)); vec3 glowCol=adjustHue(vec3(0.12,0.95,0.65),hue)*(0.22+energy*0.35)*glow;',
+'  col+=glowCol; alpha=max(alpha,glow*0.5); alpha*=smoothstep(1.5,0.2,length(uv));',
+'  gl_FragColor=vec4(col,clamp(alpha,0.0,1.0));',
+'}'
   ].join('\n');
   function micStart(){
     if(analyser || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
@@ -536,12 +657,14 @@ renderPlanInfo(); prefillDemo(); renderRules(); updateWa(); initOnboarding();
     var c = document.getElementById('voiceAvatar');
     if(!c) return;
     try { gl = c.getContext('webgl',{alpha:true,premultipliedAlpha:false}) || c.getContext('experimental-webgl'); } catch(e) { gl = null; }
-    if(!gl) return;
-    function sh(type,src){ var s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); return s; }
+    if(!gl){ c.style.background='radial-gradient(circle at 35% 30%,#7ef7d0,#19a97a 45%,#06261d 75%)'; c.style.borderRadius='50%'; return; }
+    function sh(type,src){ var s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){ console.warn('PB orb shader', gl.getShaderInfoLog(s)); } return s; }
     prog = gl.createProgram();
     gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
     gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, PB_FRAG));
-    gl.linkProgram(prog); gl.useProgram(prog);
+    gl.linkProgram(prog);
+    if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){ console.warn('PB orb link', gl.getProgramInfoLog(prog)); c.style.background='radial-gradient(circle at 35% 30%,#7ef7d0,#19a97a 45%,#06261d 75%)'; c.style.borderRadius='50%'; return; }
+    gl.useProgram(prog);
     ['iTime','iResolution','hue','hover','rot','hoverIntensity'].forEach(function(n){ uni[n]=gl.getUniformLocation(prog,n); });
     var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
