@@ -65,4 +65,4 @@ new_sqlite_classes = ["LicenseDO"]
 
 [env.production.vars]
 ORIGIN = "https://wa.pistonquarks.store"
-MODEL = "baidu/ernie-5.5-flash-preview:free"
+MODEL = "z-ai/glm-5.3"

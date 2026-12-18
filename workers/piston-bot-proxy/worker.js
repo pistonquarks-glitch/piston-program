@@ -123,23 +123,28 @@ async function callAI(env, cfg, messages, memory) {
   if (memory && memory.length) {
     sys.push({ role: 'system', content: 'Memoria de conversaciones anteriores con este mismo cliente (úsala para no repetir preguntas y mantener el contexto): ' + memory.map(m => (m.role === 'user' ? 'Cliente: ' : 'Bot: ') + String(m.content || '').slice(0, 300)).join(' | ') });
   }
-  const body = {
-    model: env.MODEL || 'baidu/ernie-5.5-flash-preview:free',
-    messages: sys.concat(
-      (messages || []).slice(-12).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: String(m.content || '').slice(0, 1200) }))
-    ),
-    max_tokens: 400,
-    temperature: 0.7
-  };
-  const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
-    body: JSON.stringify(body)
-  });
-  if (!r.ok) return 'No pude responder ahora. Vuelve a intentarlo en unos segundos.';
-  const d = await r.json();
-  return String((d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || '').trim()
-    || 'Cuéntame un poco más y te ayudo con gusto.';
+  const msgs = sys.concat(
+    (messages || []).slice(-12).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: String(m.content || '').slice(0, 1200) }))
+  );
+  const primary = env.MODEL || 'z-ai/glm-5.3';
+  const models = [primary, '~z-ai/glm-latest:free', 'liquid/lfm-3-1.7b:free', 'nvidia/nemotron-3.5-super-vl:free']
+    .filter((m, i, arr) => m && arr.indexOf(m) === i);
+  for (const model of models) {
+    try {
+      const ctrl = (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(25000) : undefined;
+      const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model, messages: msgs, max_tokens: 400, temperature: 0.7 }),
+        signal: ctrl
+      });
+      if (!r.ok) continue;
+      const d = await r.json();
+      const out = String((d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || '').trim();
+      if (out) return out;
+    } catch {}
+  }
+  return 'No pude responder ahora. Vuelve a intentarlo en unos segundos.';
 }
 
 async function callRuleAI(env, cfg, text) {

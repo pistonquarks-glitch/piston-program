@@ -268,8 +268,8 @@
   .solo-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px}
   .solo-orb3d{position:relative;width:min(260px,66vw);aspect-ratio:1;perspective:700px}
   .solo-orb3d::before{content:'';position:absolute;inset:10%;border-radius:50%;background:radial-gradient(circle,rgba(52,211,153,.35),rgba(216,255,61,.08) 45%,transparent 70%);filter:blur(16px);pointer-events:none}
-  .orb-canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none}
-  .orb-spinner{position:absolute;inset:0;transform-style:preserve-3d;animation:orbSpin 18s linear infinite;pointer-events:none}
+  .orb-canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none;z-index:0}
+  .orb-spinner{position:absolute;inset:0;transform-style:preserve-3d;animation:orbSpin 18s linear infinite;pointer-events:none;z-index:1}
   .orb-petal{position:absolute;top:50%;left:50%;width:30%;height:52%;margin:-26% 0 0 -15%;border-radius:50% 50% 50% 50%/70% 70% 30% 30%;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.85),rgba(141,247,201,.35) 26%,rgba(31,180,130,.25) 55%,rgba(4,42,33,0) 78%),linear-gradient(165deg,rgba(93,240,191,.75),rgba(25,183,132,.35) 55%,rgba(4,42,33,.05));border:1px solid rgba(141,247,201,.55);box-shadow:inset 0 0 22px rgba(20,120,90,.35),0 0 14px rgba(52,211,153,.25);transform:rotateY(var(--a)) translateZ(var(--z,64px)) rotateX(18deg);animation:petalFlutter 4.5s ease-in-out infinite;backface-visibility:visible}
   .orb-petal:nth-child(even){filter:brightness(.55);opacity:.8}
   .orb-petal:nth-child(3n){animation-delay:-1.5s}
@@ -319,6 +319,7 @@
   var history=[];
   var sending=false;
   var voiceOn=false;
+  var lastBotText='';
 
   var DEMO_CFG={
     business:'Piston Bot',
@@ -357,21 +358,24 @@
     d.textContent=text;
     if(msgsBox){ msgsBox.appendChild(d); msgsBox.scrollTop=msgsBox.scrollHeight; }
     pushEvidence(who,text);
-    history.push({role:who==='user'?'user':'assistant',content:text});
-    if(who!=='user' && voiceOn) speak(text);
+    if(who==='user'){ history.push({role:'user',content:text}); }
+    else { lastBotText=text; history.push({role:'assistant',content:text}); if(voiceOn) speak(text); }
   }
   function speak(text){
     if(!('speechSynthesis' in window)) return;
     try{
       speechSynthesis.cancel();
+      stopRecognition();
       var u=new SpeechSynthesisUtterance(String(text||'').slice(0,400));
       u.lang='es-PE'; u.rate=1;
+      u.onend=function(){ if(voiceOn) startRecognition(); };
       speechSynthesis.speak(u);
     }catch(e){}
   }
   function send(){
     var t=String(input.value||'').trim();
     if(!t || sending) return;
+    if(t===lastBotText) return;
     input.value='';
     addMsg('user',t);
     sending=true;
@@ -391,7 +395,11 @@
   // --- Microfono y voz ---
   var audioCtx=null, analyser=null, dataArr=null, micStream=null, recognition=null;
   function startMic(){
-    if(audioCtx || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    if(audioCtx) return;
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      addMsg('assistant','Este navegador no da acceso al micrófono aquí. Puedes escribir tu mensaje.');
+      return;
+    }
     navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(function(stream){
       micStream=stream;
       audioCtx=new (window.AudioContext||window.webkitAudioContext)();
@@ -400,7 +408,10 @@
       analyser.fftSize=512; analyser.smoothingTimeConstant=0.3; analyser.minDecibels=-90; analyser.maxDecibels=-10;
       src.connect(analyser);
       dataArr=new Uint8Array(analyser.frequencyBinCount);
-    }).catch(function(){});
+    }).catch(function(err){
+      var n=(err && err.name) || 'error';
+      addMsg('assistant','No tengo permiso del micrófono ('+n+'). Actívalo en el candado del navegador o escribe tu mensaje.');
+    });
   }
   function startRecognition(){
     var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -413,10 +424,13 @@
         var t='';
         for(var i=e.resultIndex;i<e.results.length;i++){ t+=e.results[i][0].transcript; }
         t=t.trim();
-        if(t){ input.value=t; send(); }
+        if(t && t!==lastBotText){ input.value=t; send(); }
       };
       recognition.onend=function(){ recognition=null; if(voiceOn){ try{ startRecognition(); }catch(e){} } };
-      recognition.onerror=function(){ recognition=null; };
+      recognition.onerror=function(e){
+        recognition=null;
+        if(e && (e.error==='not-allowed' || e.error==='service-not-allowed')){ voiceOn=false; }
+      };
       recognition.start();
     }catch(e){ recognition=null; }
   }
@@ -512,7 +526,7 @@
         var rms=Math.sqrt(sum/dataArr.length);
         voiceLevel=Math.min(rms*1.5*3.0,1);
       } else { voiceLevel*=0.95; }
-      currentRot+=dt*(0.3+voiceLevel*2.4);
+      currentRot+=dt*(0.6+voiceLevel*2.4);
       gl.uniform1f(uHover,Math.min(voiceLevel*2.0,1.0));
       gl.uniform1f(uHoverI,Math.min(voiceLevel*0.8*0.8,0.8));
       gl.uniform1f(uRot,currentRot);
