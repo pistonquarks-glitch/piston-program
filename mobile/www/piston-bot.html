@@ -229,6 +229,7 @@
     <div class="solo-stage" id="soloStage">
       <div class="solo-orb3d" id="soloOrb" role="img" aria-label="Orbe 3D animado de Piston Bot">
         <canvas class="orb-canvas" id="orbCanvas" aria-hidden="true"></canvas>
+        <canvas class="orb-tess" id="orbTess" aria-hidden="true"></canvas>
         <div class="orb-bloom" id="orbBloom" aria-hidden="true"></div>
         <div class="orb-spinner">
         <span class="orb-petal" style="--a:0deg;--z:74px"></span>
@@ -251,6 +252,7 @@
       <div class="solo-orb-pick" id="soloOrbPick" role="group" aria-label="Elegir orbe">
         <button type="button" data-orb="petals" class="active">Pétalos</button>
         <button type="button" data-orb="sphere">Esfera</button>
+        <button type="button" data-orb="tesseract">Tesseract</button>
       </div>
     </div>
     <div class="solo-chat" id="soloChat" hidden>
@@ -286,6 +288,14 @@
   .solo-screen[data-orb="petals"] .orb-canvas{display:none}
   .solo-screen[data-orb="sphere"] .orb-spinner{display:none}
   .solo-screen[data-orb="sphere"] .orb-canvas{inset:0;width:100%;height:100%}
+  .orb-tess{position:absolute;inset:4%;width:92%;height:92%;pointer-events:none;z-index:1;display:none}
+  .solo-screen[data-orb="tesseract"] .orb-tess{display:block}
+  .solo-screen[data-orb="tesseract"] .orb-canvas,.solo-screen[data-orb="tesseract"] .orb-bloom,.solo-screen[data-orb="tesseract"] .orb-spinner{display:none}
+  .solo-screen[data-orb="tesseract"] .solo-orb3d::before{background:radial-gradient(circle,rgba(216,255,61,.22),transparent 68%)}
+  html,body{background:#000 !important}
+  body{color:#f5f5f5}
+  .solo-screen{background:#000}
+  .section,.final{background:#000 !important}
   .orb-petal{position:absolute;top:50%;left:50%;width:30%;height:52%;margin:-26% 0 0 -15%;border-radius:50% 50% 50% 50%/70% 70% 30% 30%;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.85),rgba(141,247,201,.35) 26%,rgba(31,180,130,.25) 55%,rgba(4,42,33,0) 78%),linear-gradient(165deg,rgba(93,240,191,.75),rgba(25,183,132,.35) 55%,rgba(4,42,33,.05));border:1px solid rgba(141,247,201,.55);box-shadow:inset 0 0 22px rgba(20,120,90,.35),0 0 14px rgba(52,211,153,.25);transform:rotateY(var(--a)) translateZ(var(--z,64px)) rotateX(18deg);animation:petalFlutter 4.5s ease-in-out infinite;backface-visibility:visible}
   .orb-petal:nth-child(even){filter:brightness(.55);opacity:.8}
   .orb-petal:nth-child(3n){animation-delay:-1.5s}
@@ -784,6 +794,65 @@
     }
     requestAnimationFrame(loop);
     if(orb) orb.classList.add('bloom-on');
+  })();
+
+  // --- Tesseract 4D (hipercubo) dibujado en canvas 2D ---
+  (function initTesseract(){
+    var canvas=document.getElementById('orbTess');
+    if(!canvas) return;
+    var ctx=canvas.getContext('2d');
+    if(!ctx) return;
+    var verts=[], edges=[];
+    for(var i=0;i<16;i++){ verts.push([(i&1)?1:-1,(i&2)?1:-1,(i&4)?1:-1,(i&8)?1:-1]); }
+    for(var a=0;a<16;a++){
+      for(var b=a+1;b<16;b++){
+        var diff=0;
+        for(var k=0;k<4;k++){ if(verts[a][k]!==verts[b][k]) diff++; }
+        if(diff===1) edges.push([a,b]);
+      }
+    }
+    function rot4(v,t1,t2){
+      var x=v[0], y=v[1], z=v[2], w=v[3], c, s, nx, ny;
+      c=Math.cos(t1); s=Math.sin(t1); nx=x*c-w*s; w=x*s+w*c; x=nx;
+      c=Math.cos(t2); s=Math.sin(t2); ny=y*c-z*s; z=y*s+z*c; y=ny;
+      return [x,y,z,w];
+    }
+    function resize(){
+      var dpr=Math.min(window.devicePixelRatio||1,2);
+      canvas.width=Math.max(1,Math.round(canvas.clientWidth*dpr));
+      canvas.height=Math.max(1,Math.round(canvas.clientHeight*dpr));
+    }
+    window.addEventListener('resize',resize);
+    if(window.ResizeObserver){ new ResizeObserver(resize).observe(canvas); }
+    resize();
+    var t=0, last=0;
+    function frame(ts){
+      requestAnimationFrame(frame);
+      if(screen.getAttribute('data-orb')!=='tesseract') return;
+      var dt=last?Math.min((ts-last)*0.001,0.05):0.016; last=ts;
+      var voice=parseFloat(orb.getAttribute('data-voice')||'0')||0;
+      t+=dt*(0.35+voice*1.5);
+      var W=canvas.width, H=canvas.height;
+      ctx.clearRect(0,0,W,H);
+      var cx=W/2, cy=H/2, R=Math.min(W,H)*0.30;
+      var proj=[];
+      for(var i=0;i<16;i++){
+        var p=rot4(verts[i], t*0.9, t*0.6);
+        var sc=2/(2.6-p[3]);
+        var X=p[0]*sc, Y=p[1]*sc, Z=p[2]*sc;
+        var pr=2.4/(2.4+Z);
+        proj.push({x:cx+X*pr*R, y:cy+Y*pr*R, d:pr});
+      }
+      ctx.lineCap='round';
+      for(var e=0;e<edges.length;e++){
+        var A=proj[edges[e][0]], B=proj[edges[e][1]];
+        var d=(A.d+B.d)/2;
+        ctx.strokeStyle='rgba(216,255,61,'+(0.18+0.62*Math.min(1,Math.max(0,(d-0.5))))+')';
+        ctx.lineWidth=Math.max(1,1.6*d);
+        ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.stroke();
+      }
+    }
+    requestAnimationFrame(frame);
   })();
 
   function openChat(){
