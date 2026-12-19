@@ -248,14 +248,64 @@ export default {
       return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' } });
     }
     try {
-      // --- Demo por plan: registro/login guarda en la base de datos del panel (puente local) ---
+      // --- Demo por plan: registro/login y entrenamiento en KV (24/7, sin depender del puente) ---
       if (p.startsWith('/api/demo/')) {
         const rest = p.slice('/api/demo/'.length);
         if (!['register', 'me', 'training'].includes(rest)) return json({ ok: false, error: 'ruta_no_encontrada' }, 404);
-        if (rest === 'register' && await rateLimitedKv(env, 'demo:' + (request.headers.get('cf-connecting-ip') || 'unknown'), 5, 60000)) return json({ ok: false, error: 'rate_limited' }, 429);
-        const dest = new URL('/public/demo/' + rest + url.search, env.ORIGIN || ORIGIN_FALLBACK);
-        try { return await proxy(env, new Request(dest, request)); }
-        catch (e) { return json({ ok: false, error: 'puente_apagado' }, 503); }
+        if (!env.PISTON_SIM) return json({ ok: false, error: 'sin_almacen' }, 503);
+        const demoKey = (id) => 'DEMO:' + String(id || '').trim().toLowerCase().slice(0, 160);
+        const trainKey = (id) => 'DEMOTRAIN:' + String(id || '').trim().toLowerCase().slice(0, 160);
+        const demoFind = async (id) => {
+          const raw = await env.PISTON_SIM.get(demoKey(id));
+          return raw ? JSON.parse(raw) : null;
+        };
+        if (rest === 'register' && request.method === 'POST') {
+          if (await rateLimitedKv(env, 'demo:' + (request.headers.get('cf-connecting-ip') || 'unknown'), 5, 60000)) return json({ ok: false, error: 'rate_limited' }, 429);
+          const b = await request.json().catch(() => ({}));
+          const email = String(b.email || '').trim().toLowerCase().slice(0, 160);
+          if (!email) return json({ ok: false, error: 'falta_email' }, 400);
+          const prev = await demoFind(email);
+          const code = (prev && prev.accessCode) || Math.random().toString(36).slice(2, 8).toUpperCase();
+          const user = {
+            name: String(b.name || (prev && prev.name) || '').slice(0, 120),
+            email,
+            phone: String(b.phone || (prev && prev.phone) || '').slice(0, 40),
+            business: String(b.business || (prev && prev.business) || '').slice(0, 160),
+            plan: String(b.plan || (prev && prev.plan) || '').slice(0, 20),
+            accessCode: code,
+            createdAt: (prev && prev.createdAt) || new Date().toISOString()
+          };
+          await env.PISTON_SIM.put(demoKey(email), JSON.stringify(user), { expirationTtl: 31536000 });
+          if (user.phone) await env.PISTON_SIM.put(demoKey(user.phone), JSON.stringify(user), { expirationTtl: 31536000 });
+          return json({ ok: true, user });
+        }
+        if (rest === 'me' && request.method === 'GET') {
+          const identifier = url.searchParams.get('identifier') || '';
+          const code = String(url.searchParams.get('code') || '').trim().toUpperCase();
+          const user = await demoFind(identifier);
+          if (!user) return json({ ok: false, error: 'no_existe' });
+          if (code && String(user.accessCode || '').toUpperCase() !== code) return json({ ok: false, error: 'codigo_invalido' });
+          return json({ ok: true, user });
+        }
+        if (rest === 'training' && request.method === 'GET') {
+          const identifier = url.searchParams.get('identifier') || '';
+          const code = String(url.searchParams.get('code') || '').trim().toUpperCase();
+          const user = await demoFind(identifier);
+          if (!user) return json({ ok: false, error: 'no_existe' });
+          if (code && String(user.accessCode || '').toUpperCase() !== code) return json({ ok: false, error: 'codigo_invalido' });
+          const raw = await env.PISTON_SIM.get(trainKey(user.email));
+          return json(raw ? { ok: true, training: JSON.parse(raw) } : { ok: false, error: 'sin_entrenamiento' });
+        }
+        if (rest === 'training' && request.method === 'POST') {
+          const b = await request.json().catch(() => ({}));
+          const email = String(b.email || '').trim().toLowerCase();
+          if (!email || !b.config) return json({ ok: false, error: 'faltan_datos' }, 400);
+          const str = JSON.stringify(b.config);
+          if (str.length > 200000) return json({ ok: false, error: 'muy_grande' }, 413);
+          await env.PISTON_SIM.put(trainKey(email), str, { expirationTtl: 31536000 });
+          return json({ ok: true });
+        }
+        return json({ ok: false, error: 'metodo_no_permitido' }, 405);
       }
       if (p === '/demo-plan1' || p === '/demo-plan2' || p === '/demo-plan3') {
         const n = p.slice(-1);
