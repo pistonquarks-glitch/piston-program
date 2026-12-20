@@ -2,700 +2,131 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Prueba tu Piston Bot con IA | Piston Quarks</title>
-<meta name="description" content="Entrena y prueba tu bot de WhatsApp con IA antes de contratar. Tu configuración queda guardada en tu panel.">
+<title>Registro y descarga | Piston Bot</title>
+<meta name="description" content="Registra tu correo y WhatsApp, descarga el instalador sellado de Piston Bot y activa tu bot escaneando el QR.">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://pistonquarks.store/piston-bot-simulator">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Simulador Piston Bot", "description": "Prueba tu bot de WhatsApp con IA real antes de contratar.", "url": "https://pistonquarks.store/piston-bot-simulator", "applicationCategory": "BusinessApplication"}</script>
 <link rel="icon" href="/assets/logo-neon.png">
 <style>
 :root{--bg:#070b0a;--card:#0f1715;--line:rgba(52,211,153,.22);--neon:#34d399;--cyan:#22d3ee;--ink:#ecfdf5;--muted:#93b5ab}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,"Segoe UI",Arial,sans-serif;background:radial-gradient(circle at 18% 0%,#0d2520 0%,var(--bg) 55%);color:var(--ink);min-height:100vh}
 .wrap{max-width:560px;margin:0 auto;padding:18px 14px 50px}
-.steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;padding:14px 4px 6px}
+.brand img{width:42px;height:42px;border-radius:10px;filter:drop-shadow(0 0 12px rgba(34,211,238,.75))}
+.brand span{font-weight:800;letter-spacing:-.02em;font-size:19px}.brand b{color:var(--neon)}
+.steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:14px 0 18px}
 .steps span{font-size:11px;padding:7px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
 .steps span.on{background:linear-gradient(135deg,var(--neon),#0f9f78);color:#041a13;border-color:transparent;font-weight:800}
-.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 18px 40px rgba(0,0,0,.3)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:14px;box-shadow:0 18px 40px rgba(0,0,0,.3)}
 .kicker{font-size:11px;color:var(--neon);font-weight:800;letter-spacing:.06em}
-h1{font-size:22px;margin:6px 0 6px}h2{font-size:17px;margin:0 0 10px}.lead{font-size:12px;color:var(--muted);margin:0 0 16px;line-height:1.6}
+h1{font-size:22px;margin:6px 0 6px}h2{font-size:17px;margin:0 0 10px}.lead{font-size:12px;color:var(--muted);margin:0 0 14px;line-height:1.6}
 label{display:block;font-size:12px;margin:12px 0 5px;color:var(--muted)}
-input,select,textarea{width:100%;background:#0b2420;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;font-size:13px}
-textarea{min-height:110px;resize:vertical}
-.tones{display:flex;gap:8px;flex-wrap:wrap}.tones button{flex:1;min-width:90px;background:rgba(255,255,255,.04);color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:10px 6px;cursor:pointer;font-size:12px}
-.tones button.on{background:linear-gradient(135deg,var(--neon),#0f9f78);color:#041a13;font-weight:800;border-color:transparent}
+input{width:100%;background:#0b2420;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;font-size:13px}
 .btn{display:inline-block;width:100%;margin-top:16px;background:linear-gradient(135deg,var(--neon),#0f9f78);color:#041a13;padding:13px;border-radius:10px;border:0;font-weight:800;font-size:14px;cursor:pointer;text-decoration:none;text-align:center}
 .btn.ghost{background:rgba(255,255,255,.05);color:var(--ink);border:1px solid var(--line);margin-top:8px}
-.chat{height:340px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(0,0,0,.15);margin:12px 0}
-.msg{max-width:82%;padding:9px 11px;border-radius:11px;font-size:13px;margin:7px 0;white-space:pre-wrap;line-height:1.5}
-.msg.bot{background:rgba(52,211,153,.14);margin-right:auto}.msg.user{background:rgba(34,211,238,.12);margin-left:auto}
-.row{display:flex;gap:8px}.row input{flex:1}.row .btn{width:auto;margin:0;padding:11px 14px}
-.small{font-size:11px;color:var(--muted);line-height:1.6}.hide{display:none}.ok{color:var(--neon)}
-.voice-module{margin-top:12px;background:radial-gradient(circle at 30% 20%,#0a1f1a 0%,#000 60%);border:1px solid rgba(52,211,153,.18);border-radius:16px;padding:14px}
-.voice-orb-wrap{display:flex;align-items:center;gap:14px}
-.voice-orb-stage{position:relative;flex:0 0 auto;width:min(220px,46vw);height:min(220px,46vw)}
-.voice-orb-stage .voice-avatar{width:100%;height:100%}
-.orb-petal{position:absolute;width:18%;height:18%;border-radius:50%;background:radial-gradient(circle at 30% 30%,#d7fff1,#34d399 45%,#0b6a52 100%);box-shadow:0 0 14px rgba(52,211,153,.35);top:50%;left:50%;margin:-9% 0 0 -9%;pointer-events:none}
-.orb-petal.p1{animation:petalOrbit 5s linear infinite}
-.orb-petal.p2{animation:petalOrbit 6.5s linear infinite reverse; width:14%;height:14%;margin:-7% 0 0 -7%; opacity:.85}
-.orb-petal.p3{animation:petalOrbit2 7s linear infinite; width:12%;height:12%;margin:-6% 0 0 -6%; opacity:.75}
-.orb-petal.p4{animation:petalOrbit2 5.8s linear infinite reverse; width:10%;height:10%;margin:-5% 0 0 -5%; opacity:.65}
-@keyframes petalOrbit{0%{transform:rotate(0deg) translateX(72%) rotate(0deg) scale(1)}25%{transform:rotate(90deg) translateX(72%) rotate(-90deg) scale(.75)}50%{transform:rotate(180deg) translateX(72%) rotate(-180deg) scale(1)}75%{transform:rotate(270deg) translateX(72%) rotate(-270deg) scale(1.2)}100%{transform:rotate(360deg) translateX(72%) rotate(-360deg) scale(1)}}
-@keyframes petalOrbit2{0%{transform:rotate(40deg) translateX(62%) rotate(-40deg) scale(.8)}25%{transform:rotate(130deg) translateX(62%) rotate(-130deg) scale(1.15)}50%{transform:rotate(220deg) translateX(62%) rotate(-220deg) scale(.85)}75%{transform:rotate(310deg) translateX(62%) rotate(-310deg) scale(1.1)}100%{transform:rotate(400deg) translateX(62%) rotate(-400deg) scale(.8)}}
-.voice-avatar{width:min(220px,46vw);height:min(220px,46vw);flex:0 0 auto;display:block;background:radial-gradient(circle at 35% 30%,#b8ffe8 0%,#5df0bf 16%,#19b784 34%,#0a6a52 58%,#042a21 82%,#010b09 100%);border-radius:50%;transition:filter .18s ease;box-shadow:inset -18px -24px 40px rgba(0,0,0,.55),inset 14px 16px 28px rgba(190,255,235,.16),0 0 28px rgba(52,211,153,.16);animation:orbFloat 4.5s ease-in-out infinite}
-.voice-avatar.speaking{filter:drop-shadow(0 0 18px rgba(52,211,153,.45))}
-.voice-avatar.listening{filter:drop-shadow(0 0 18px rgba(34,211,238,.55))}
-.voice-side{min-width:0;flex:1}
-.voice-name{margin:0 0 6px;font-size:20px;font-weight:800;color:#ecfdf5;letter-spacing:.02em}
-.voice-state{margin:0;color:#d8fff1;font-size:13px;line-height:1.5}
-.voice-hint{margin:8px 0 0;color:#7fb5a6;font-size:11px;line-height:1.5}
-.voice-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.voice-btn{width:auto !important;min-width:120px;flex:1 1 120px;margin-top:0 !important;padding:11px 12px}
-.voice-toggle-btn{width:auto !important;display:inline-flex !important;margin-top:10px !important;padding:10px 14px}
-.voice-auto{display:flex;gap:8px;align-items:flex-start;margin-top:10px;color:#93b5ab}
-@keyframes orbFloat{0%,100%{transform:translateY(0) scale(1);box-shadow:inset -18px -24px 40px rgba(0,0,0,.55),inset 14px 16px 28px rgba(190,255,235,.16),0 0 28px rgba(52,211,153,.16)}50%{transform:translateY(-5px) scale(1.02);box-shadow:inset -16px -20px 36px rgba(0,0,0,.5),inset 16px 18px 32px rgba(190,255,235,.2),0 0 40px rgba(52,211,153,.24)}}
-@media(max-width:520px){.voice-orb-wrap{flex-direction:column;text-align:center}.voice-side{text-align:center}.voice-orb-stage{width:min(240px,72vw);height:min(240px,72vw)}}
-
-</style>
-
-<style id="pb-neon-logo">
-.brand{display:flex!important;align-items:center;gap:10px}
-.brand .brand-logo,.logo-neon{width:42px;height:42px;object-fit:contain;border-radius:10px;filter:drop-shadow(0 0 10px rgba(34,211,238,.7))}
-.pb-brand{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid rgba(52,211,153,.28);background:#07100d}
-.pb-brand img{width:44px;height:44px;border-radius:10px;filter:drop-shadow(0 0 12px rgba(34,211,238,.75))}
-.pb-brand span{font-family:'Space Grotesk',Outfit,sans-serif;font-weight:800;letter-spacing:-.03em;font-size:19px;color:#f0fdf7}
-.pb-brand b{color:#34d399}
+.btn.dl{background:linear-gradient(135deg,var(--cyan),#0e7490);color:#03181d;font-size:15px}
+.small{font-size:11px;color:var(--muted);line-height:1.6}.ok{color:var(--neon)}.err{color:#fca5a5}
+.hide{display:none}
+.pill{display:inline-block;padding:5px 10px;border-radius:999px;background:rgba(52,211,153,.12);color:#a7f3d0;font-size:.75rem;font-weight:700;margin-bottom:6px}
+.pill.code{background:rgba(34,211,238,.14);color:#a5f3fc;font-size:.9rem;letter-spacing:.12em}
+.install-steps{margin:10px 0 0 18px;padding:0;font-size:12px;color:var(--muted);line-height:1.7}
+.install-steps b{color:var(--ink)}
+.wa-note{border-left:3px solid var(--neon);padding:8px 10px;background:rgba(52,211,153,.06);border-radius:8px;font-size:11px;color:var(--muted);line-height:1.6;margin-top:12px}
 </style>
 </head>
-<body><div class="pb-brand"><a href="/piston-bot"><img src="/assets/logo-neon.png" alt="Logo Piston Quarks"></a><span>PISTON <b>BOT</b></span></div>
+<body>
 <div class="wrap">
-  <div class="steps"><span id="s1" class="on">1 REGISTRO Y NEGOCIO</span><span id="s2">2 ENTRENA Y PRUEBA</span><span id="s3">3 LISTO</span></div>
+  <div class="brand"><a href="/piston-bot"><img src="/assets/logo-neon.png" alt="Logo Piston Quarks"></a><span>PISTON <b>BOT</b></span></div>
 
-  <div id="planInfo" class="card" style="margin-bottom:12px"></div>
-  <section id="trialBox" class="card" style="margin-bottom:12px">
-    <div class="kicker">PRUEBA SIN REGISTRO</div>
-    <h1 style="margin:6px 0;font-size:20px">Prueba tu Piston Bot ahora</h1>
-    <p class="lead" style="margin:0">Escribe como si fueras un cliente y mira cómo responde. Sin registro tienes <b>10 mensajes hoy</b>; al registrarte guardamos lo que probaste y sigues sin perder nada.</p>
-    <div class="chat" id="trialChat" style="height:240px;margin-top:10px"></div>
-    <div class="row"><input id="trialInput" placeholder="Escribe tu mensaje de prueba..." onkeydown="if(event.key==='Enter')trialSend()"><button class="btn" onclick="trialSend()">Probar</button></div>
-    <p class="small" id="trialStatus"></p>
-    <p class="small muted">Piston Bot responde mensajes que te escriben por WhatsApp. No es para enviar mensajes masivos a desconocidos: Meta puede limitar o suspender cuentas que hacen spam. <a href="/piston-bot-politicas" target="_blank" rel="noopener">Ver reglas de WhatsApp</a></p>
-  </section>
+  <div class="steps"><span class="on">1 REGISTRO</span><span>2 DESCARGA</span><span>3 INSTALACIÓN + QR</span></div>
 
+  <div class="card">
+    <div class="kicker">REGISTRO RÁPIDO</div>
+    <h1>Regístrate y descarga tu instalador</h1>
+    <p class="lead">Solo tu correo y tu WhatsApp. Con eso queda registrada tu descarga; no hay entrenamiento ni configuración previa en esta página.</p>
+    <div id="planBadge" class="pill hide"></div>
+    <label>Correo</label><input id="regEmail" type="email" placeholder="tu@correo.com" autocomplete="email">
+    <label>WhatsApp / celular</label><input id="regPhone" type="tel" placeholder="51 999 999 999" autocomplete="tel">
+    <button id="regBtn" class="btn" type="button">Registrar y desbloquear descarga</button>
+    <p id="regStatus" class="small"></p>
+  </div>
 
-  <section id="step1" class="card">
-    <div class="kicker">PASO 1 DE 3</div>
-    <h1>Regístrate y cuéntanos tu negocio</h1>
-    <p class="lead">Guardamos tu configuración desde el inicio. Después entrena al bot con reglas propias y lo pruebas las veces que quieras.</p>
-    <div class="card" style="margin:0 0 14px">
-      <div class="kicker">EMPIEZA HABLANDO</div>
-      <h2 style="margin:6px 0">Te registro conversando</h2>
-      <p class="lead" style="margin:0">Respóndeme aquí y armo tu cuenta y tu entrenamiento. Si ya te registraste, dime tu correo y te cargo todo lo guardado.</p>
-      <button class="btn ghost voice-toggle-btn" id="voiceToggleBtn" type="button" onclick="toggleVoiceModule()">Ocultar voz y avatar</button>
-      <div id="voiceModule" class="voice-module">
-        <div class="voice-orb-wrap">
-          <div class="voice-orb-stage">
-            <canvas class="voice-avatar" id="voiceAvatar" width="480" height="480" title="Avatar de Piston Bot"></canvas>
-            <span class="orb-petal p1"></span><span class="orb-petal p2"></span><span class="orb-petal p3"></span><span class="orb-petal p4"></span>
-          </div>
-          <div class="voice-side">
-            <p class="voice-name">Piston Bot</p>
-            <p class="voice-state" id="voiceStatus">Toca Escuchar y dicta tu respuesta. Entra sola al chat.</p>
-            <p class="voice-hint">El orbe 3D reacciona a tu voz y al microfono.</p>
-          </div>
-        </div>
-        <div class="voice-actions">
-          <button class="btn ghost voice-btn" type="button" onclick="voiceListen()">Escucharme</button>
-          <button class="btn ghost voice-btn" type="button" onclick="voiceSpeakLast()">Repetir</button>
-        </div>
-        <label class="small voice-auto"><input type="checkbox" id="voiceAutoChk" checked style="width:auto"> Que la IA me responda hablando</label>
-      </div>
-      <div class="chat" id="onboardChat" style="height:260px"></div>
-      <div class="row"><input id="onboardInput" placeholder="Escribe tu respuesta..." onkeydown="if(event.key==='Enter')onboardSend()"><button class="btn" onclick="onboardSend()">Responder</button></div>
-      <button class="btn ghost" onclick="document.getElementById('email').scrollIntoView({behavior:'smooth',block:'center'})">Prefiero el formulario ↓</button>
-    </div>
-    <label>Correo de tu cuenta</label><input id="email" type="email" placeholder="tu@correo.com" required>
-    <label>Tu nombre</label><input id="name" placeholder="Ej: Maria Torres" required>
-    <label>Celular / WhatsApp</label><input id="phone" type="tel" placeholder="51 999 999 999" required>
-    <label>Nombre del negocio</label><input id="business" placeholder="Ej: Mi Tienda Online">
-    <label>Rubro / industria</label>
-    <select id="rubro"><option value="">Selecciona tu rubro</option><option>Clínicas y estética</option><option>Comercio y joyerías</option><option>Empresas y administración</option><option>Hoteles y alojamiento</option><option>Inmobiliarias</option><option>Restaurantes</option><option>Ventas y marcas personales</option><option>Otro</option></select>
-    <label>Tono del bot</label>
-    <div class="tones"><button data-tone="Amigable" class="on">Amigable</button><button data-tone="Formal">Formal</button><button data-tone="Divertido">Divertido</button></div>
-    <label>Describe tu negocio para la IA</label>
-    <textarea id="description" placeholder='Ejemplo: "Somos una picantería en Arequipa. Menú del día S/25, delivery en el centro, atendemos de 11am a 9pm. Aceptamos Yape y Plin."'></textarea>
-    <label>Catálogo: productos y precios (uno por línea)</label>
-    <textarea id="catalog" placeholder="Ej: Menú del día — S/25&#10;Delivery centro — S/5" style="min-height:80px"></textarea>
-    <div class="card" style="margin-top:16px"><b>Ya tengo mi cuenta demo</b>
-    <label>Correo o celular registrado</label><input id="loginId" placeholder="tu@correo.com o 51999999999">
-    <label>Código de acceso</label><input id="loginCode" placeholder="Código de 6 caracteres">
-    <button class="btn ghost" onclick="loginDemo()">Entrar a mi demo</button>
-    <p class="small" id="loginStatus"></p></div>
-    <button class="btn" onclick="startTraining()">Registrarme y entrenar →</button>
-    <p class="small" id="regStatus"></p>
-  </section>
+  <div id="downloadBox" class="card hide">
+    <div class="kicker">DESCARGA</div>
+    <h2>Tu registro quedó guardado</h2>
+    <p class="small">Código de acceso: <span class="pill code" id="accessCode">------</span></p>
+    <a class="btn dl" href="https://pistonquarks.store/downloads/PistonBot.exe" download>Descargar instalador PistonBot.exe</a>
+    <p class="small" style="margin-top:10px">También guardado para volver después: <a href="/downloads/PistonBot.exe" class="ok">enlace directo al EXE</a>.</p>
+  </div>
 
-  <section id="step2" class="card hide">
-    <div class="kicker">PASO 2 DE 3</div>
-    <h1>Entrena y prueba tu bot</h1>
-    <p class="lead">Primero crea reglas con la IA. Luego prueba al bot con esas reglas ya aplicadas. Puedes repetir cuantas veces quieras.</p>
-    <h2 id="ruleTitle">Crear reglas con IA</h2>
-    <div class="chat" id="ruleChat"></div>
-    <div class="row"><input id="ruleInput" placeholder="Ej: responde precios solo con mi lista y nunca inventes stock" onkeydown="if(event.key==='Enter')addRule()"><button class="btn" onclick="addRule()">Crear regla</button></div>
-    <div class="card hide" id="ocrBox" style="margin:12px 0"><b>OCR demo · Plan 3 Control</b>
-    <p class="small">Pega el texto de una boleta o comprobante y el bot anota el registro (monto y referencia). En tu bot real, el OCR lee la imagen automáticamente y guarda ingresos/egresos.</p>
-    <textarea id="ocrText" placeholder="Ej: YAPE pago S/ 300.00 operacion 123456789 a Piston Quarks" style="min-height:70px"></textarea>
-    <button class="btn ghost" onclick="runOcrDemo()">Anotar comprobante</button>
-    <div id="ocrList" class="small">Aún no hay comprobantes anotados.</div></div>
-    <div class="card" style="margin:12px 0"><b>Reglas guardadas</b><div id="rulesList" class="small">Aún no hay reglas.</div></div>
-    <div class="card" style="margin:12px 0"><b>Árboles de decisión</b>
-    <p class="small">Uno por línea, con el formato: si pregunta X → responde Y. La IA los lee como reglas de conversación.</p>
-    <textarea id="treesInput" placeholder="si pregunta precio → responde con la lista y ofrece el menú del día" style="min-height:70px"></textarea>
-    <button class="btn ghost" onclick="saveTrees()">Guardar árboles</button>
-    <div id="treesList" class="small">Aún no hay árboles.</div></div>
-    <button class="btn ghost" onclick="finish()">Guardar reglas y probar el bot →</button>
-    <h2 style="margin-top:18px">Prueba del bot entrenado</h2>
-    <div class="chat" id="chat"></div>
-    <div class="row"><input id="input" placeholder="Escribe como si fueras tu cliente..." onkeydown="if(event.key==='Enter')sendMsg()"><button class="btn" onclick="sendMsg()">Enviar</button></div>
-    <button class="btn ghost" onclick="finish()">Ya probé, continuar →</button>
-  </section>
+  <div class="card">
+    <div class="kicker">QUÉ PASA AL INSTALAR</div>
+    <h2>Datos, QR y listo</h2>
+    <ol class="install-steps">
+      <li><b>Abres PistonBot.exe</b>: aparece una ventana con tu correo y tu número.</li>
+      <li><b>Escribes tus datos</b>: se registra la instalación y se asigna tu serie.</li>
+      <li><b>Escaneas el QR</b> de WhatsApp en tu panel local.</li>
+      <li><b>Tu bot queda activo</b> y recibe actualizaciones del sistema.</li>
+    </ol>
+    <div class="wa-note">Piston Bot responde mensajes que te escriben por WhatsApp. No envíes mensajes masivos a desconocidos: Meta puede limitar o suspender cuentas que hacen spam.</div>
+  </div>
 
-  <section id="step3" class="card hide">
-    <div class="kicker">PASO 3 DE 3</div>
-    <h1>Tu entrenamiento está listo</h1>
-    <p class="lead">Guardamos negocio, reglas y pruebas. Descarga el instalador sellado para instalar el bot en tu PC.</p>
-    <div class="card" style="margin:0 0 12px"><p class="small" id="summary"></p><p class="small" id="rulesSummary"></p></div>
-    <button class="btn" onclick="saveTraining()">Guardar entrenamiento</button>
-    <button class="btn ghost" onclick="downloadTraining()">Descargar mi entrenamiento (JSON)</button>
-    <p class="small" id="saveStatus"></p>
-    <h2 style="margin-top:18px">¿Quieres contratarlo?</h2>
-    <p class="small">Escríbenos con tu configuración ya incluida; tras el pago te entregamos el enlace de acceso.</p>
-    <label>Importar entrenamiento (JSON)</label>
-    <input type="file" id="importFile" accept=".json,application/json" onchange="importTrainingFile(this)">
-    <p class="small">Sube el JSON de tu demo web o de otro dispositivo: se une a tus reglas, catálogo y árboles, y se guarda en tu cuenta del panel.</p>
-    <a class="btn" id="dlInstaller" target="_blank" rel="noopener" href="https://pistonquarks.store/downloads/PistonBot.exe">Descargar instalador sellado (PistonBot.exe)</a>
-  </section>
+  <div class="card">
+    <div class="kicker">YA ME REGISTRÉ</div>
+    <h2>Volver a mi descarga</h2>
+    <label>Correo o celular registrado</label><input id="logIdentifier" placeholder="tu@correo.com">
+    <label>Código de acceso</label><input id="logCode" placeholder="Ej: R8VXX1" style="text-transform:uppercase">
+    <button id="logBtn" class="btn ghost" type="button">Entrar y ver mi descarga</button>
+    <p id="logStatus" class="small"></p>
+  </div>
+
+  <p class="small" style="text-align:center"><a href="/piston-bot" style="color:var(--muted)">Volver a Piston Bot</a></p>
 </div>
 <script>
-const KEY='piston_sim_config';
-const FRESH=new URLSearchParams(location.search).get('fresh')==='1';
-let cfg=JSON.parse(localStorage.getItem(KEY)||'{}');
-cfg.rules=cfg.rules||[];
-cfg.ocrRecords=cfg.ocrRecords||[];
-cfg.catalog=cfg.catalog||'';
-cfg.decisionTrees=cfg.decisionTrees||[];
-const PLAN_NUM=[1,2,3].includes(parseInt(new URLSearchParams(location.search).get('plan'),10))?parseInt(new URLSearchParams(location.search).get('plan'),10):1;
-const PLAN_INFO={1:{name:'Plan 1 · Arranque',price:'S/300/mes o S/4,000 permanente',desc:'500 respuestas pregrabadas/mes desde tu catálogo (hasta 50 productos). Responde sin IA pensada.'},2:{name:'Plan 2 · IA que piensa',price:'S/700/mes o S/12,000 permanente',desc:'1,000 mensajes pensados/mes + 1,000,000 tokens. Lee la memoria y el contexto antes de responder.'},3:{name:'Plan 3 · Control + OCR',price:'S/1,300/mes o S/15,000 permanente',desc:'3,000 mensajes pensados/mes + 3,000,000 tokens + OCR inteligente de comprobantes.'}};
-cfg.planNumber=PLAN_NUM;
-let messages=[];
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-function setStep(n){
-  [1,2,3].forEach(i=>{ $('step'+i).classList.toggle('hide',i!==n); $('s'+i).classList.toggle('on',i===n); });
-}
-function addChatMessage(el,role,text){
-  const d=document.createElement('div'); d.className='msg '+(role==='user'?'user':'bot'); d.textContent=text; el.appendChild(d); el.scrollTop=el.scrollHeight;
-  if(role==='assistant'||role==='bot'){ window._lastBotText = String(text||''); const vm=$('voiceModule'); const auto=$('voiceAutoChk'); if(vm && !vm.classList.contains('hide') && auto && auto.checked) voiceSpeak(text); }
-}
-function toggleVoiceModule(){
-  const m = $('voiceModule'); if(!m) return;
-  const nowHidden = m.classList.toggle('hide');
-  const b = $('voiceToggleBtn');
-  if(b) b.textContent = nowHidden ? '🎙️ Mostrar voz y avatar' : '🎙️ Ocultar voz y avatar';
-  if(!nowHidden && 'speechSynthesis' in window) speechSynthesis.getVoices();
-  if(!nowHidden && window.pbSimOrbStart) pbSimOrbStart();
-  if(!nowHidden && window._lastBotText) voiceSpeak(window._lastBotText);
-}
-function voiceSpeak(text){
-  if(!('speechSynthesis' in window)) return;
-  try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(String(text||'').slice(0, 400));
-    const vs = speechSynthesis.getVoices() || [];
-    const pref = ['dalia','elena','maria','monica','lupe','conchita','paulina','isabella','sofia','valentina','camila','natural'];
-    const v = vs.find(x => x.lang && x.lang.toLowerCase().startsWith('es') && pref.some(p => x.name.toLowerCase().includes(p))) || vs.find(x => x.lang && x.lang.toLowerCase().startsWith('es')) || null;
-    if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = 'es-PE'; }
-    u.pitch = 1.05; u.rate = 0.9; u.volume = 0.7;
-    const av = $('voiceAvatar');
-    const avImg = $('voiceAvatarImg');
-    u.onstart = () => { if(av) av.classList.add('speaking'); if(avImg) avImg.classList.add('speaking'); };
-    u.onend = () => { if(av) av.classList.remove('speaking'); if(avImg) avImg.classList.remove('speaking'); };
-    u.onerror = () => { if(av) av.classList.remove('speaking'); if(avImg) avImg.classList.remove('speaking'); };
-    speechSynthesis.speak(u);
-  } catch(e) {}
-}
-function voiceSpeakLast(){ voiceSpeak(window._lastBotText || 'Hola, soy tu Piston Bot.'); }
-function voiceListen(){
-  const st = $('voiceStatus');
-  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!Rec){ if(st) st.textContent = 'Este navegador no tiene dictado por voz: escribe tu respuesta en el chat.'; return; }
-  const av = $('voiceAvatar');
-  try {
-    const rec = new Rec();
-    rec.lang = 'es-PE';
-    rec.interimResults = false;
-    if(st) st.textContent = 'Escuchando… habla ahora.';
-    if(av) av.classList.add('listening');
-    rec.onresult = (ev) => {
-      const t = String((ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || '').trim();
-      if(av) av.classList.remove('listening');
-      if(!t) return;
-      const inp = $('onboardInput');
-      if(inp){ inp.value = t; onboardSend(); }
-      else if($('ruleInput')){ $('ruleInput').value = t; addRule(); }
-    };
-    rec.onerror = (e) => { if(av) av.classList.remove('listening'); if(st) st.textContent = 'No pude escuchar: ' + (e.error || 'error') + '. Revisa el permiso de micrófono.'; };
-    rec.onend = () => { if(av) av.classList.remove('listening'); };
-    rec.start();
-  } catch(e) { if(st) st.textContent = 'No se pudo activar el micrófono.'; }
-}
-function renderRules(){
-  $('rulesList').innerHTML = cfg.rules.length ? cfg.rules.map((r,i)=>esc((i+1)+'. '+r)).join('<br>') : 'Aún no hay reglas.';
-  $('rulesSummary').innerHTML = '<b>Reglas:</b> ' + (cfg.rules.length ? cfg.rules.map(esc).join(' | ') : 'Ninguna');
-}
-document.querySelectorAll('.tones button').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('.tones button').forEach(x=>x.classList.remove('on'));
-  b.classList.add('on'); cfg.tone=b.dataset.tone;
-}));
-
-cfg.trialTranscript=cfg.trialTranscript||[];
-const TRIAL_LIMIT=10;
-function trialFingerprint(){
-  try{
-    let fp=localStorage.getItem('piston_trial_fp');
-    if(!fp){
-      const raw=[navigator.userAgent||'',navigator.language||'',String(screen.width)+'x'+String(screen.height),Intl.DateTimeFormat().resolvedOptions().timeZone||'',String(navigator.hardwareConcurrency||'')].join('|');
-      let h=0; for(let i=0;i<raw.length;i++){ h=((h<<5)-h+raw.charCodeAt(i))|0; }
-      fp='fp'+Math.abs(h).toString(36)+'-'+Math.random().toString(36).slice(2,8);
-      localStorage.setItem('piston_trial_fp',fp);
-    }
-    return fp;
-  }catch(e){ return 'fp-local'; }
-}
-function trialTodayKey(){ return 'piston_trial_'+trialFingerprint()+'_'+new Date().toISOString().slice(0,10); }
-function trialUsed(){ try{ return parseInt(localStorage.getItem(trialTodayKey())||'0',10)||0; }catch(e){ return 0; } }
-function trialBump(){ try{ localStorage.setItem(trialTodayKey(), String(trialUsed()+1)); }catch(e){} }
-function trialShowRegistration(msg){
-  const st=$('trialStatus');
-  if(st) st.innerHTML='Prueba gratuita de hoy alcanzada. <b>Regístrate</b> para seguir: tu prueba queda guardada en tu cuenta. <button class="btn ghost" style="width:auto" onclick="document.getElementById(\'email\').scrollIntoView({behavior:\'smooth\',block:\'center\'});document.getElementById(\'email\').focus()">Registrarme ahora</button>';
-  addChatMessage($('trialChat'),'assistant',msg||'Llegaste al límite de prueba de hoy. Regístrate abajo y sigues desde donde ibas: guardo esta conversación en tu cuenta.');
-}
-async function trialSend(){
-  const inp=$('trialInput'); const text=String(inp.value||'').trim(); if(!text) return;
-  if(!FRESH && cfg.email && cfg.code){ $('trialBox').classList.add('hide'); return; }
-  if(trialUsed()>=TRIAL_LIMIT){ trialShowRegistration(); return; }
-  inp.value='';
-  addChatMessage($('trialChat'),'user',text);
-  cfg.trialTranscript.push({role:'user',content:text});
-  localStorage.setItem(KEY,JSON.stringify(cfg));
-  const pending=document.createElement('div'); pending.className='msg bot'; pending.textContent='Escribiendo...'; $('trialChat').appendChild(pending);
-  try{
-    const r=await fetch('/api/simulator/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({config:cfg,messages:cfg.trialTranscript,trialKey:trialTodayKey(),registered:false})});
-    const d=await r.json();
-    if(!d.ok && d.error==='trial_limite'){ pending.remove(); trialBump(); trialShowRegistration(); return; }
-    const reply=String(d.reply||'No pude responder ahora.');
-    pending.textContent=reply;
-    trialBump();
-    cfg.trialTranscript.push({role:'assistant',content:reply});
-    localStorage.setItem(KEY,JSON.stringify(cfg));
-    const left=TRIAL_LIMIT-trialUsed();
-    const st=$('trialStatus'); if(st) st.textContent= left>0 ? ('Te quedan '+left+' mensajes de prueba hoy. Al registrarte, esta conversación se guarda en tu cuenta.') : '';
-    if(left<=0) trialShowRegistration('Último mensaje de prueba de hoy. Regístrate abajo y sigues sin perder esta conversación.');
-  }catch(e){ pending.textContent='Sin conexión. Intenta de nuevo.'; }
-}
-function initTrial(){
-  const box=$('trialBox'); if(!box) return;
-  if(!FRESH && cfg.email && cfg.code){ box.classList.add('hide'); return; }
-  const chat=$('trialChat');
-  if(chat && !chat.children.length){
-    addChatMessage(chat,'assistant','Hola, soy Piston Bot. Prueba escribiéndome como si fueras mi cliente: respondo al instante. Sin registro tienes 10 mensajes hoy; si te registras, guardo esta prueba en tu cuenta.');
-    (cfg.trialTranscript||[]).forEach(m=>{ if(m.role==='user') addChatMessage(chat,'user',m.content); else if(m.role==='assistant') addChatMessage(chat,'assistant',m.content); });
-  }
-  const left=TRIAL_LIMIT-trialUsed();
-  const st=$('trialStatus'); if(st && left<=0) st.innerHTML='Prueba de hoy alcanzada. <b>Regístrate abajo</b> para seguir.';
-}
-function renderPlanInfo(){
-  const info=PLAN_INFO[PLAN_NUM];
-  const el=$('planInfo');
-  if(el) el.innerHTML='<div class="kicker">DEMO · '+esc(info.name.toUpperCase())+'</div><h1 style="margin:6px 0;font-size:19px">'+esc(info.name)+' — prueba gratis 7 días</h1><p class="lead" style="margin:0">'+esc(info.price+'. '+info.desc)+'</p>';
-  document.title='Demo '+info.name+' | Piston Bot';
-  const rt=$('ruleTitle'); if(rt) rt.textContent = PLAN_NUM===1 ? 'Crear respuestas pregrabadas (Plan 1, sin IA pensada)' : 'Crear reglas con IA';
-  const ri=$('ruleInput'); if(ri) ri.placeholder = PLAN_NUM===1 ? 'Ej: el menú del día cuesta 25 soles' : 'Ej: responde precios solo con mi lista y nunca inventes stock';
-  const ocr=$('ocrBox'); if(ocr) ocr.classList.toggle('hide', PLAN_NUM!==3);
-  renderOcrRecords();
-}
-function prefillDemo(){
-  if(FRESH) return;
-  if(cfg.name && $('name')) $('name').value=cfg.name;
-  if(cfg.email && $('email')) $('email').value=cfg.email;
-  if(cfg.phone && $('phone')) $('phone').value=cfg.phone;
-  if(cfg.business && $('business')) $('business').value=cfg.business;
-  if(cfg.catalog && $('catalog')) $('catalog').value=typeof cfg.catalog==='string'?cfg.catalog:cfg.catalog.join('\n');
-  if(cfg.email && $('loginId')) $('loginId').value=cfg.email;
-}
-function enterTraining(){
-  const intro = PLAN_NUM===1 ? 'Listo. En Plan 1 escribes respuestas pregrabadas y el bot responde con tu catálogo y reglas, sin IA pensada. Ejemplo: “el menú del día cuesta 25 soles”.' : 'Listo. Escríbeme qué debe hacer o no hacer tu bot y convertiré eso en una regla. Ejemplo: “responde precios solo con mi lista”.';
-  addChatMessage($('ruleChat'),'assistant',intro);
-  renderRules(); renderTrees(); renderOcrRecords(); setStep(2); updateWa();
-}
-let obStep = 0;
-const obData = {};
-const OB_QUESTIONS = [
-  { key: 'business', q: '¿Cómo se llama tu negocio?' },
-  { key: 'rubro', q: '¿De qué rubro es? (ej.: restaurante, tienda, clínica…)' },
-  { key: 'name', q: 'Perfecto. ¿Cuál es tu nombre?' },
-  { key: 'email', q: '¿Cuál es tu correo? Con ese correo busco si ya tienes cuenta guardada.', validate: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || 'Ese correo no se ve válido, ¿me lo repites?' },
-  { key: 'phone', q: '¿Y tu celular/WhatsApp con código de país? (ej.: 51 999 999 999)', validate: v => String(v).replace(/\D/g, '').length >= 9 || 'Necesito al menos 9 dígitos para tu cuenta.' },
-  { key: 'catalog', q: 'Último paso: pégame tu catálogo con precios, uno por línea (puedes escribir «omitir»).' }
-];
-function obPrefill(){
-  if (obData.business && $('business')) $('business').value = obData.business;
-  if (obData.name && $('name')) $('name').value = obData.name;
-  if (obData.email && $('email')) $('email').value = obData.email;
-  if (obData.phone && $('phone')) $('phone').value = obData.phone;
-  if (obData.catalog && obData.catalog.toLowerCase() !== 'omitir' && $('catalog')) $('catalog').value = obData.catalog;
-  if (obData.rubro && $('rubro')) {
-    const sel = $('rubro');
-    const first = String(obData.rubro).toLowerCase().split(' ')[0];
-    [...sel.options].forEach(o => { if (o.text.toLowerCase().includes(first)) sel.value = o.value || o.text; });
-  }
-}
-async function onboardSend(){
-  const inp = $('onboardInput');
-  const v = String(inp.value || '').trim();
-  if (!v) return;
-  addChatMessage($('onboardChat'), 'user', v);
-  inp.value = '';
-  const step = OB_QUESTIONS[obStep];
-  if (!step) return;
-  if (step.validate) {
-    const chk = step.validate(v);
-    if (chk !== true) { addChatMessage($('onboardChat'), 'assistant', chk); return; }
-  }
-  obData[step.key] = step.key === 'phone' ? v.replace(/\D/g, '') : v;
-  obStep++;
-  if (obStep < OB_QUESTIONS.length) { obPrefill(); addChatMessage($('onboardChat'), 'assistant', OB_QUESTIONS[obStep].q); return; }
-  obPrefill();
-  addChatMessage($('onboardChat'), 'assistant', 'Perfecto, te registro ahora y cargo tu entrenamiento guardado si ya existías…');
-  try {
-    const r = await fetch('/api/demo/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: obData.name, email: obData.email.toLowerCase(), phone: obData.phone, business: obData.business, plan: PLAN_NUM }) });
-    const d = await r.json();
-    if (!d.ok || !d.user) { addChatMessage($('onboardChat'), 'assistant', 'No pude registrarte: ' + (d.detail || d.error || 'intenta de nuevo o usa el formulario.')); obStep = OB_QUESTIONS.length - 1; return; }
-    cfg.name = d.user.name || obData.name; cfg.email = d.user.email; cfg.code = d.user.accessCode; cfg.phone = d.user.phone;
-    cfg.business = obData.business; cfg.rubro = obData.rubro || '';
-    cfg.catalog = (obData.catalog && obData.catalog.toLowerCase() !== 'omitir') ? obData.catalog : (cfg.catalog || '');
-    cfg.planNumber = PLAN_NUM;
-    localStorage.setItem(KEY, JSON.stringify(cfg));
-    addChatMessage($('onboardChat'), 'assistant', '¡Listo! Tu cuenta quedó registrada y cargo tu entrenamiento guardado si ya existía. Tu código de acceso es ' + cfg.code + ' — guárdalo. Ahora sí, entrenemos tu bot.');
-    await loadTrainingFromPanel(); try{ await saveTraining(); }catch(e){}
-    enterTraining();
-  } catch (e) {
-    addChatMessage($('onboardChat'), 'assistant', 'Sin conexión con el panel. Revisa tu internet e inténtalo de nuevo.');
-    obStep = OB_QUESTIONS.length - 1;
-  }
-}
-function initOnboarding(){
-  const chat = $('onboardChat');
-  if (!chat) return;
-  if (!FRESH && cfg.email && cfg.code) {
-    addChatMessage(chat, 'assistant', 'Hola, bienvenido al Piston Bot, el robot virtual oficial de Piston Quarks. Soy tu asistente para registrar tus ventas por WhatsApp.' + (cfg.name ? ' Qué bueno verte de nuevo, ' + String(cfg.name).split(' ')[0] + '.' : ''));
-    loadTrainingFromPanel();
-    return;
-  }
-  addChatMessage(chat, 'assistant', '¡Hola! Soy Piston Bot, el robot virtual oficial de Piston Quarks. Te ayudo a registrar tus ventas por WhatsApp: te registro conversando en menos de un minuto y armo tu entrenamiento. ¿Cómo se llama tu negocio?');
-}
-async function startTraining(){
-  const name=$('name').value.trim(), email=$('email').value.trim().toLowerCase(), phone=$('phone').value.replace(/\D/g,''), business=$('business').value.trim();
-  if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||phone.length<9||!business){ $('regStatus').textContent='Completa tu nombre, correo válido, celular de 9+ dígitos y nombre del negocio.'; return; }
-  $('regStatus').textContent='Creando tu cuenta demo en el panel...';
-  try{
-    const r=await fetch('/api/demo/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,phone,business,plan:PLAN_NUM})});
-    const d=await r.json();
-    if(!d.ok||!d.user){ $('regStatus').textContent='No se pudo registrar: '+(d.detail||d.error||'intenta de nuevo'); return; }
-    cfg.name=d.user.name||name; cfg.email=d.user.email; cfg.code=d.user.accessCode; cfg.phone=d.user.phone; cfg.business=business; cfg.rubro=$('rubro').value; cfg.description=$('description').value.trim(); cfg.catalog=$('catalog')?$('catalog').value.trim():(cfg.catalog||''); cfg.planNumber=PLAN_NUM;
-    localStorage.setItem(KEY,JSON.stringify(cfg));
-    $('regStatus').innerHTML='<span class="ok">Cuenta creada. Tu código de acceso es <b>'+esc(cfg.code)+'</b> — guárdalo para entrar con tu correo o celular desde cualquier plan.</span>';
-    await loadTrainingFromPanel(); try{ await saveTraining(); }catch(e){}
-    enterTraining();
-  }catch(e){ $('regStatus').textContent='Sin conexión con el panel. Intenta de nuevo.'; }
-}
-async function loginDemo(){
-  const identifier=$('loginId').value.trim(), code=$('loginCode').value.trim();
-  if(!identifier||!code){ $('loginStatus').textContent='Escribe tu correo o celular y tu código de acceso.'; return; }
-  $('loginStatus').textContent='Entrando a tu cuenta demo...';
-  try{
-    const r=await fetch('/api/demo/me?identifier='+encodeURIComponent(identifier)+'&code='+encodeURIComponent(code)+'&plan='+PLAN_NUM);
-    const d=await r.json();
-    if(!d.ok||!d.user){ $('loginStatus').textContent='Credenciales inválidas. Revisa tu correo/celular y tu código.'; return; }
-    cfg.name=d.user.name||cfg.name||''; cfg.email=d.user.email; cfg.code=d.user.accessCode; cfg.phone=d.user.phone; cfg.planNumber=PLAN_NUM;
-    if(d.user.business) cfg.business=d.user.business;
-    localStorage.setItem(KEY,JSON.stringify(cfg));
-    $('loginStatus').innerHTML='<span class="ok">Sesión iniciada como '+esc(cfg.email)+'. Tu demo de Plan '+PLAN_NUM+' quedó registrada en el panel.</span>';
-    await loadTrainingFromPanel(); try{ await saveTraining(); }catch(e){}
-    enterTraining();
-  }catch(e){ $('loginStatus').textContent='Sin conexión con el panel. Intenta de nuevo.'; }
-}
-async function addRule(){
-  const text=$('ruleInput').value.trim(); if(!text) return;
-  $('ruleInput').value=''; addChatMessage($('ruleChat'),'user',text);
-  if (PLAN_NUM===1){
-    const rule='Regla: '+text.replace(/^regla:\s*/i,'');
-    cfg.rules.push(rule); localStorage.setItem(KEY,JSON.stringify(cfg)); renderRules();
-    addChatMessage($('ruleChat'),'assistant','Guardada como respuesta pregrabada del Plan 1: '+rule);
-    return;
-  }
-  addChatMessage($('ruleChat'),'assistant','Creando regla...');
-  try{
-    const r=await fetch('/api/simulator/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'rules',config:cfg,text})});
-    const d=await r.json(); const rule=String(d.reply||'').trim();
-    $('ruleChat').lastChild.textContent=rule;
-    if(rule.toLowerCase().startsWith('regla:')){ cfg.rules.push(rule); localStorage.setItem(KEY,JSON.stringify(cfg)); renderRules(); }
-  }catch(e){ $('ruleChat').lastChild.textContent='No pude crear la regla. Vuelve a intentarlo.'; }
-}
-function localPlan1Reply(text){
-  const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-  const t = norm(text);
-  for (const rule of (cfg.rules||[])){
-    const clean = String(rule).replace(/^regla:\s*/i,'');
-    const words = norm(clean).split(/[^a-z0-9]+/).filter(w=>w.length>3);
-    if (words.some(w=>t.includes(w))) return 'Respuesta pregrabada: ' + clean;
-  }
-  const desc = String(cfg.description||'').trim();
-  if (desc) return 'Gracias por escribir a ' + (cfg.business||'nuestro negocio') + '. ' + desc.slice(0,180);
-  return 'Gracias por escribir a ' + (cfg.business||'nuestro negocio') + '. Dinos qué producto o servicio buscas y te atendemos por este canal.';
-}
-function renderOcrRecords(){
-  const el=$('ocrList'); if(!el) return;
-  const recs=cfg.ocrRecords||[];
-  el.innerHTML = recs.length ? recs.map((r,i)=>esc((i+1)+'. '+r.tipo+' · S/ '+(r.amount||'-')+' · Ref: '+(r.reference||'-'))+'<br>').join('') : 'Aún no hay comprobantes anotados.';
-}
-function runOcrDemo(){
-  const raw=$('ocrText').value.trim(); if(!raw) return;
-  const amountM = raw.match(/S\/\s?([0-9][0-9.,]*)/i);
-  const refM = raw.match(/\b(\d{6,})\b/);
-  const tipo = /yape|plin|transferencia|depósito/i.test(raw) ? 'ingreso' : (/pago|gasto|compra|egreso/i.test(raw) ? 'egreso' : 'registro');
-  const rec={tipo, amount: amountM?amountM[1]:null, reference: refM?refM[1]:null, text: raw.slice(0,160), at:new Date().toISOString()};
-  cfg.ocrRecords=cfg.ocrRecords||[]; cfg.ocrRecords.push(rec);
-  localStorage.setItem(KEY,JSON.stringify(cfg));
-  $('ocrText').value=''; renderOcrRecords();
-  addChatMessage($('chat'),'assistant','Comprobante anotado: '+tipo+' por S/ '+(rec.amount||'-')+' (ref. '+(rec.reference||'sin referencia')+'). En tu bot real el OCR lee la imagen y guarda este registro solo.');
-}
-async function sendMsg(){
-  const text=$('input').value.trim(); if(!text) return;
-  $('input').value=''; addChatMessage($('chat'),'user',text);
-  messages.push({role:'user',content:text});
-  if (PLAN_NUM===1){
-    const reply=localPlan1Reply(text);
-    addChatMessage($('chat'),'assistant',reply);
-    messages.push({role:'assistant',content:reply});
-    return;
-  }
-  addChatMessage($('chat'),'assistant','Escribiendo...');
-  try{
-    const r=await fetch('/api/simulator/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({config:cfg,messages})});
-    const d=await r.json(); const reply=String(d.reply||'No pude responder ahora.');
-    $('chat').lastChild.textContent=reply; messages.push({role:'assistant',content:reply});
-  }catch(e){ $('chat').lastChild.textContent='Sin conexión. Intenta de nuevo.'; }
-}
-function finish(){
-  $('summary').innerHTML='<b>Plan demo:</b> '+PLAN_NUM+'<br><b>Cuenta:</b> '+esc(cfg.email||'-')+' · '+esc(cfg.phone||'-')+'<br><b>Negocio:</b> '+esc(cfg.business||'-')+'<br><b>Rubro:</b> '+esc(cfg.rubro||'-')+'<br><b>Tono:</b> '+esc(cfg.tone||'-')+'<br><b>Pruebas:</b> '+messages.length+' mensajes.';
-  renderRules(); renderTrees(); setStep(3); updateWa(); saveTraining();
-}
-function downloadTraining(){
-  const data={planNumber:PLAN_NUM,phone:cfg.phone||'',name:cfg.name||'',ocrRecords:cfg.ocrRecords||[],catalog:cfg.catalog||'',decisionTrees:cfg.decisionTrees||[],email:cfg.email,business:cfg.business,rubro:cfg.rubro,tone:cfg.tone,description:cfg.description,rules:cfg.rules||[],transcript:(messages&&messages.length?messages:(cfg.trialTranscript||[])),trialTranscript:cfg.trialTranscript||[],exportedAt:new Date().toISOString()};
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=(cfg.business||'entrenamiento').replace(/[^a-z0-9_-]+/gi,'_')+'_pistonbot.json'; a.click(); URL.revokeObjectURL(a.href);
-}
-function updateWa(){
-    const msg='Hola Piston Quarks, ya registré mi cuenta demo y entrené mi bot en la web. Plan demo: '+PLAN_NUM+'. Negocio: '+(cfg.business||'')+'. Correo: '+(cfg.email||'')+'. Celular: '+(cfg.phone||'')+'. Rubro: '+(cfg.rubro||'')+'. Tono: '+(cfg.tone||'')+'. Reglas: '+(cfg.rules||[]).join(' | ')+'. Descripción: '+(cfg.description||'')+'. Quiero que me indiquen el plan y me envíen el enlace de acceso tras el pago.';
-  const w=$('waOrder'); if(w) w.href='https://wa.me/51930640071?text='+encodeURIComponent(msg);
-}
-function applyTraining(t){
-  if(!t || typeof t!=='object') return;
-  if(t.business) cfg.business=String(t.business);
-  if(t.rubro) cfg.rubro=String(t.rubro);
-  if(t.tone) cfg.tone=String(t.tone);
-  if(t.description) cfg.description=String(t.description);
-  if(t.name) cfg.name=String(t.name);
-  if(t.phone) cfg.phone=String(t.phone);
-  if(t.catalog){
-    cfg.catalog = Array.isArray(t.catalog) ? t.catalog.map(x=>typeof x==='string'?x:String((x&&(x.name||x.product||x.title))||'')).filter(Boolean).join('\n') : String(t.catalog);
-  }
-  if(Array.isArray(t.rules)){
-    cfg.rules = cfg.rules || [];
-    for (const r of t.rules){ const s=String(r); if(s && !cfg.rules.includes(s)) cfg.rules.push(s); }
-  }
-  if(Array.isArray(t.decisionTrees)){
-    cfg.decisionTrees = cfg.decisionTrees || [];
-    const seen = new Set(cfg.decisionTrees.map(x=>typeof x==='string'?x:JSON.stringify(x)));
-    for (const tr of t.decisionTrees){ const k=typeof tr==='string'?tr:JSON.stringify(tr); if(k && !seen.has(k)){ cfg.decisionTrees.push(tr); seen.add(k); } }
-  }
-  if(Array.isArray(t.ocrRecords)){ cfg.ocrRecords = (cfg.ocrRecords || []).concat(t.ocrRecords); }
-  localStorage.setItem(KEY,JSON.stringify(cfg));
-}
-async function loadTrainingFromPanel(){
-  if(!cfg.email||!cfg.code) return;
-  try{
-    const r=await fetch('/api/demo/training?identifier='+encodeURIComponent(cfg.email)+'&code='+encodeURIComponent(cfg.code));
-    const d=await r.json();
-    if(d.ok && d.training){ applyTraining(d.training); prefillDemo(); }
-  }catch(e){ /* sin conexion: se sigue con lo local */ }
-}
-function renderTrees(){
-  const el=$('treesList'); if(!el) return;
-  const trees=cfg.decisionTrees||[];
-  el.innerHTML = trees.length ? trees.map((t,i)=>esc((i+1)+'. '+(typeof t==='string'?t:JSON.stringify(t)))).join('<br>') : 'Aún no hay árboles.';
-}
-function saveTrees(){
-  const lines=($('treesInput').value||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-  cfg.decisionTrees=lines;
-  localStorage.setItem(KEY,JSON.stringify(cfg));
-  renderTrees();
-  addChatMessage($('ruleChat'),'assistant','Árboles guardados: '+lines.length+'. La IA los leerá como reglas de conversación.');
-}
-async function importTrainingFile(input){
-  const file=input.files && input.files[0]; if(!file) return;
-  try{
-    const parsed=JSON.parse(await file.text());
-    const t=(parsed && typeof parsed.config==='object' && parsed.config) ? parsed.config : parsed;
-    applyTraining(t);
-    prefillDemo(); renderRules(); renderTrees();
-    $('saveStatus').textContent='Entrenamiento importado desde JSON. Guardando en tu cuenta del panel...';
-    await saveTraining();
-  }catch(e){ $('saveStatus').textContent='El archivo no es un JSON válido de entrenamiento.'; }
-  input.value='';
-}
-async function saveTraining(){
-  const st=$('saveStatus');
-  if(!cfg.email||!cfg.code){ if(st) st.textContent='Primero crea tu cuenta demo (paso 1) para guardar en el panel.'; return; }
-  if($('catalog')) cfg.catalog=$('catalog').value.trim()||cfg.catalog||'';
-  if(st) st.textContent='Guardando entrenamiento en tu cuenta del panel...';
-  const config={name:cfg.name||'',phone:cfg.phone||'',business:cfg.business||'',rubro:cfg.rubro||'',tone:cfg.tone||'',description:cfg.description||'',catalog:cfg.catalog||'',decisionTrees:cfg.decisionTrees||[],rules:cfg.rules||[],ocrRecords:cfg.ocrRecords||[],trialTranscript:cfg.trialTranscript||[],planNumber:PLAN_NUM};
-  try{
-    const r=await fetch('/api/demo/training',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:cfg.email,code:cfg.code,config})});
-    const d=await r.json();
-    if(!d.ok){ if(st) st.textContent='No se pudo guardar en el panel: '+(d.error||'intenta de nuevo'); return; }
-    localStorage.setItem(KEY,JSON.stringify(cfg));
-    if(st) st.innerHTML='<span class="ok">Entrenamiento guardado en tu cuenta ('+esc(cfg.email)+'): '+(d.counts?d.counts.rules:0)+' reglas, '+(d.counts?d.counts.trees:0)+' árboles. Al instalar el EXE con este correo, importa tu JSON y sigue con todo entrenado.</span>';
-  }catch(e){ if(st) st.textContent='Sin conexión con el panel. Intenta de nuevo.'; }
-}
-renderPlanInfo(); setStep(1); prefillDemo(); renderRules(); updateWa(); initOnboarding(); initTrial();
-</script>
-<!-- PistonBot: orbe de voz WebGL (adaptado de VoicePoweredOrb, 21st.dev isaiahbjork) -->
-<script>
 (function(){
-  var gl=null, prog=null, uni={}, rot=0, lastT=0, running=false, analyser=null, micData=null;
-  var VERT = 'precision mediump float; attribute vec2 position; varying vec2 vUv; void main(){ vUv = position * 0.5 + 0.5; gl_Position = vec4(position, 0.0, 1.0); }';
-  var PB_FRAG = [
-'precision mediump float;',
-'uniform float iTime; uniform vec3 iResolution; uniform float hue; uniform float hover; uniform float rot; uniform float hoverIntensity; varying vec2 vUv;',
-'vec3 adjustHue(vec3 color,float hueDeg){ float a=hueDeg*3.14159265/180.0; float cs=cos(a), sn=sin(a); mat3 m=mat3(0.299+0.701*cs+0.168*sn, 0.587-0.587*cs+0.330*sn, 0.114-0.114*cs-0.497*sn, 0.299-0.299*cs-0.328*sn, 0.587+0.413*cs+0.035*sn, 0.114-0.114*cs+0.292*sn, 0.299-0.3*cs+1.25*sn, 0.587-0.588*cs-1.05*sn, 0.114+0.886*cs-0.203*sn); return clamp(m*color,0.0,1.0); }',
-'void main(){ vec2 uv=(gl_FragCoord.xy-iResolution.xy*0.5)/min(iResolution.x,iResolution.y)*2.0;',
-'  float energy=clamp(hover*0.8+hoverIntensity*0.5,0.0,1.0);',
-'  float pulse=1.0+energy*0.08+0.02*sin(iTime*2.0);',
-'  vec3 ro=vec3(0.0,0.0,2.5); vec3 rd=normalize(vec3(uv,-1.8));',
-'  vec3 col=vec3(0.0); float alpha=0.0;',
-'  float R=0.86*pulse; float b=dot(ro,rd); float c=dot(ro,ro)-R*R; float hh=b*b-c;',
-'  if(hh>0.0){ float t=-b-sqrt(hh); vec3 p=ro+rd*t; vec3 n=normalize(p);',
-'    float ang=rot*0.4+iTime*0.25; float ca=cos(ang), sa=sin(ang);',
-'    vec3 n2=vec3(ca*n.x+sa*n.z, n.y, -sa*n.x+ca*n.z);',
-'    float ay=0.35*sin(iTime*0.4); float cy=cos(ay), sy=sin(ay); n2=vec3(n2.x, cy*n2.y-sy*n2.z, sy*n2.y+cy*n2.z);',
-'    vec3 L=normalize(vec3(0.45,0.7,0.55)); float diff=max(dot(n2,L),0.0);',
-'    vec3 H=normalize(L-rd); float spec=pow(max(dot(n2,H),0.0),48.0);',
-'    float fres=pow(1.0-max(dot(n2,-rd),0.0),3.0);',
-'    float bands=0.5+0.5*sin(n2.y*10.0+iTime*0.8)+0.2*sin(n2.x*12.0-iTime*0.6);',
-'    vec3 base=adjustHue(vec3(0.16,0.92,0.62),hue);',
-'    vec3 dark=adjustHue(vec3(0.03,0.25,0.35),hue+20.0);',
-'    col=mix(dark,base,0.35+0.65*diff);',
-'    col+=base*bands*0.12;',
-'    col+=vec3(0.85,1.0,0.95)*spec*0.9;',
-'    col+=adjustHue(vec3(0.25,0.95,0.85),hue)*fres*(0.45+energy*0.5);',
-'    alpha=1.0;',
-'  }',
-'  for(int i=0;i<5;i++){ float fi=float(i); float a1=iTime*(0.75+fi*0.08)+fi*1.2566; float a2=0.65*sin(iTime*0.45+fi*1.3);',
-'    float orbit=1.08+0.07*sin(iTime*0.9+fi);',
-'    vec3 pc=vec3(cos(a1)*cos(a2), sin(a2)*0.55, sin(a1)*cos(a2))*orbit;',
-'    float ca=cos(rot*0.2), sa=sin(rot*0.2); pc=vec3(ca*pc.x+sa*pc.z, pc.y, -sa*pc.x+ca*pc.z);',
-'    float pr=0.12+0.02*sin(iTime*1.4+fi*2.0);',
-'    vec3 oc=ro-pc; float bb=dot(oc,rd); float cc=dot(oc,oc)-pr*pr; float hhh=bb*bb-cc;',
-'    if(hhh>0.0){ float tt=-bb-sqrt(hhh); if(tt>0.0){ vec3 pp=ro+rd*tt; vec3 nn=normalize(pp-pc);',
-'      float diff=max(dot(nn,normalize(vec3(0.4,0.8,0.5))),0.0); float fres=pow(1.0-max(dot(nn,-rd),0.0),2.0);',
-'      float depth=clamp((pp.z+1.3)/2.4,0.0,1.0);',
-'      vec3 pcol=adjustHue(vec3(0.22,0.9,1.0),hue+fi*20.0);',
-'      vec3 pcLit=pcol*(0.25+0.9*diff)+vec3(1.0)*fres*0.4;',
-'      float pA=0.55+0.35*depth; col=col*(1.0-pA)+pcLit*pA; alpha=max(alpha,pA);',
-'    }}',
-'  }',
-'  float glow=exp(-3.2*max(length(uv)-0.92,0.0)); vec3 glowCol=adjustHue(vec3(0.12,0.95,0.65),hue)*(0.22+energy*0.35)*glow;',
-'  col+=glowCol; alpha=max(alpha,glow*0.5); alpha*=smoothstep(1.5,0.2,length(uv));',
-'  gl_FragColor=vec4(col,clamp(alpha,0.0,1.0));',
-'}'
-  ].join('\n');
-  function micStart(){
-    if(analyser || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(function(stream){
-      var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
-      var ctx = new AC();
-      analyser = ctx.createAnalyser(); analyser.fftSize = 512; analyser.smoothingTimeConstant = 0.3; analyser.minDecibels = -90; analyser.maxDecibels = -10;
-      var src = ctx.createMediaStreamSource(stream); src.connect(analyser);
-      micData = new Uint8Array(analyser.frequencyBinCount);
-    }).catch(function(){});
+  var params=new URLSearchParams(location.search);
+  var plan=params.get('plan')||'';
+  var planBadge=document.getElementById('planBadge');
+  if(plan){ planBadge.textContent='Plan '+plan+' seleccionado'; planBadge.classList.remove('hide'); }
+  function unlock(code){
+    document.getElementById('accessCode').textContent=code||'------';
+    document.getElementById('downloadBox').classList.remove('hide');
+    document.getElementById('downloadBox').scrollIntoView({behavior:'smooth',block:'center'});
   }
-  function levelNow(t){
-    var av = document.getElementById('voiceAvatar');
-    var lvl = 0.08 + 0.04 * Math.abs(Math.sin(t*0.0013));
-    if(av && av.classList.contains('speaking')) lvl = 0.55 + 0.35 * Math.abs(Math.sin(t*0.009));
-    if(analyser && micData){
-      analyser.getByteFrequencyData(micData);
-      var sum = 0; for(var i=0;i<micData.length;i++){ var v = micData[i]/255; sum += v*v; }
-      lvl = Math.max(lvl, Math.min(1, Math.sqrt(sum/micData.length) * 4.5));
+  document.getElementById('regBtn').addEventListener('click',async function(){
+    var email=document.getElementById('regEmail').value.trim().toLowerCase();
+    var phone=document.getElementById('regPhone').value.trim();
+    var st=document.getElementById('regStatus');
+    if(!email||email.indexOf('@')<1){ st.className='small err'; st.textContent='Escribe un correo válido.'; return; }
+    if(!phone){ st.className='small err'; st.textContent='Escribe tu número de WhatsApp.'; return; }
+    this.disabled=true; st.className='small'; st.textContent='Registrando...';
+    try{
+      var r=await fetch('/api/demo/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,phone:phone,plan:plan})});
+      var d=await r.json();
+      if(!d.ok||!d.user){ st.className='small err'; st.textContent='No se pudo registrar: '+(d.detail||d.error||'intenta de nuevo.'); this.disabled=false; return; }
+      try{ localStorage.setItem('pb_demo_user',JSON.stringify({email:d.user.email,code:d.user.accessCode,phone:d.user.phone||phone,plan:plan})); }catch(e){}
+      st.className='small ok'; st.textContent='Registrado. Descarga desbloqueada.';
+      unlock(d.user.accessCode);
+    }catch(e){
+      st.className='small err'; st.textContent='Sin conexión con el servidor. Revisa tu internet e intenta de nuevo.';
     }
-    return lvl;
-  }
-  window.pbSimOrbStart = function(){
-    if(running) return;
-    var c = document.getElementById('voiceAvatar');
-    if(!c) return;
-    try { gl = c.getContext('webgl',{alpha:true,premultipliedAlpha:false}) || c.getContext('experimental-webgl'); } catch(e) { gl = null; }
-    if(!gl){ c.style.background='radial-gradient(circle at 35% 30%,#7ef7d0,#19a97a 45%,#06261d 75%)'; c.style.borderRadius='50%'; return; }
-    function sh(type,src){ var s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){ console.warn('PB orb shader', gl.getShaderInfoLog(s)); } return s; }
-    prog = gl.createProgram();
-    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
-    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, PB_FRAG));
-    gl.linkProgram(prog);
-    if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){ console.warn('PB orb link', gl.getProgramInfoLog(prog)); c.style.background='radial-gradient(circle at 35% 30%,#7ef7d0,#19a97a 45%,#06261d 75%)'; c.style.borderRadius='50%'; return; }
-    gl.useProgram(prog);
-    ['iTime','iResolution','hue','hover','rot','hoverIntensity'].forEach(function(n){ uni[n]=gl.getUniformLocation(prog,n); });
-    var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
-    var loc = gl.getAttribLocation(prog,'position'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    running = true;
-    micStart();
-    requestAnimationFrame(frame);
-  };
-  function frame(t){
-    requestAnimationFrame(frame);
-    var c = document.getElementById('voiceAvatar');
-    var mod = document.getElementById('voiceModule');
-    if(!c || !mod || mod.classList.contains('hide') || !c.offsetParent) return;
-    var dpr = window.devicePixelRatio || 1;
-    var w = Math.max(50, Math.round(c.clientWidth * dpr)), h = Math.max(50, Math.round(c.clientHeight * dpr));
-    if(c.width !== w || c.height !== h){ c.width = w; c.height = h; gl.viewport(0,0,w,h); }
-    var dt = lastT ? Math.min(0.1,(t-lastT)*0.001) : 0.016; lastT = t;
-    var lvl = levelNow(t);
-    if(lvl > 0.05) rot += dt * (0.3 + lvl * 2.4); else rot += dt * 0.3;
-    gl.uniform1f(uni.iTime, t*0.001);
-    gl.uniform3f(uni.iResolution, w, h, w/Math.max(1,h));
-    gl.uniform1f(uni.hue, 140);
-    gl.uniform1f(uni.hover, Math.min(lvl*2.0,1.0));
-    gl.uniform1f(uni.rot, rot);
-    gl.uniform1f(uni.hoverIntensity, Math.min(lvl*0.64,0.8));
-    gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    gl.drawArrays(gl.TRIANGLES,0,3);
-  }
-  var _vm0 = document.getElementById('voiceModule');
-  if (_vm0 && !_vm0.classList.contains('hide')) window.pbSimOrbStart();
+    this.disabled=false;
+  });
+  document.getElementById('logBtn').addEventListener('click',async function(){
+    var id=document.getElementById('logIdentifier').value.trim().toLowerCase();
+    var code=document.getElementById('logCode').value.trim().toUpperCase();
+    var st=document.getElementById('logStatus');
+    if(!id||!code){ st.className='small err'; st.textContent='Escribe tu correo o celular y tu código.'; return; }
+    this.disabled=true; st.className='small'; st.textContent='Buscando tu registro...';
+    try{
+      var r=await fetch('/api/demo/me?identifier='+encodeURIComponent(id)+'&code='+encodeURIComponent(code));
+      var d=await r.json();
+      if(!d.ok||!d.user){ st.className='small err'; st.textContent='No encontramos ese registro o el código no coincide.'; this.disabled=false; return; }
+      st.className='small ok'; st.textContent='Bienvenido de nuevo, '+d.user.email+'.';
+      unlock(d.user.accessCode);
+    }catch(e){ st.className='small err'; st.textContent='Sin conexión con el servidor.'; }
+    this.disabled=false;
+  });
 })();
 </script>
 </body>

@@ -1,6 +1,7 @@
 {
-  "version": "1.9.0",
+  "version": "1.9.1",
   "url": "https://pistonquarks.store/downloads/PistonBot.exe",
+  "installer": "https://pistonquarks.store/downloads/install-piston-bot.ps1",
   "training": "https://pistonquarks.store/downloads/piston-empresa.json",
   "conversacional": "https://pistonquarks.store/downloads/motor-conversacional.zip"
 }

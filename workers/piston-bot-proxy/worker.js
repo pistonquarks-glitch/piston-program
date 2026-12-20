@@ -427,10 +427,18 @@ export default {
         const key = 'MOTOR:' + deviceHash;
         const prevRaw = await env.PISTON_SIM.get(key);
         const prev = prevRaw ? JSON.parse(prevRaw) : {};
+        // Serial oficial incremental: se asigna una sola vez por equipo y no cambia.
+        let serial = String(prev.serial || b.serial || '').trim();
+        if (!/^PB-\d{6,}$/.test(serial)) {
+          const seqRaw = await env.PISTON_SIM.get('MOTORSEQ');
+          const next = (parseInt(seqRaw, 10) || 0) + 1;
+          await env.PISTON_SIM.put('MOTORSEQ', String(next));
+          serial = 'PB-' + String(next).padStart(6, '0');
+        }
         const rec = {
           ...prev,
           deviceHash,
-          serial: String(b.serial || prev.serial || '').trim(),
+          serial,
           email: String(b.email || prev.email || '').trim().toLowerCase(),
           phone: String(b.phone || prev.phone || '').trim(),
           name: String(b.name || prev.name || '').trim(),
@@ -453,7 +461,7 @@ export default {
           lastSeenAt: new Date().toISOString()
         };
         await env.PISTON_SIM.put(key, JSON.stringify(rec));
-        return json({ ok: true, id: deviceHash, plan: rec.plan });
+        return json({ ok: true, id: deviceHash, plan: rec.plan, serial });
       }
       if (p === '/api/motor/usage' && request.method === 'POST') {
         const b = await request.json().catch(() => ({}));

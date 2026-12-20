@@ -232,7 +232,27 @@ Ok "Activacion local guardada."
 Log "Registrando instalacion..."
 try {
   $body = @{ deviceHash=$deviceId; serial=$serial; email=$Email; phone=$Phone; name=$env:COMPUTERNAME; plan=$Plan; planId=$PlanId; keyHint=$keyHint; active=$true; paid=$true; expiresAt=$exp; period=$period; trial=($period -eq 'TRIAL7'); tokens=0; messages=0; conversations=0; appVersion='1.9.0'; hostname=$env:COMPUTERNAME; platform='windows' } | ConvertTo-Json
-  Invoke-RestMethod -Method Post -Uri $RegisterUrl -ContentType 'application/json; charset=utf-8' -Body $body -TimeoutSec 20 | Out-Null
+  $reg = Invoke-RestMethod -Method Post -Uri $RegisterUrl -ContentType 'application/json; charset=utf-8' -Body $body -TimeoutSec 20
+  if ($reg -and $reg.serial) {
+    $serial = [string]$reg.serial
+    Ok "Serial oficial asignado: $serial"
+    try {
+      $actFile = Join-Path $configDir 'activation.json'
+      $actObj = Get-Content -LiteralPath $actFile -Raw | ConvertFrom-Json
+      $actObj.serial = $serial
+      ($actObj | ConvertTo-Json) | Set-Content -LiteralPath $actFile -Encoding UTF8
+    } catch { Warn "No se pudo actualizar activation.json con el serial: $($_.Exception.Message)" }
+    try {
+      $licFile = Join-Path $repoDir 'src\license.json'
+      if (Test-Path $licFile) {
+        $licObj = Get-Content -LiteralPath $licFile -Raw | ConvertFrom-Json
+        $licObj.serial = $serial
+        if ($licObj.localActivation) { $licObj.localActivation.serial = $serial }
+        ($licObj | ConvertTo-Json -Depth 6) | Set-Content -LiteralPath $licFile -Encoding UTF8
+      }
+    } catch { Warn "No se pudo actualizar license.json con el serial: $($_.Exception.Message)" }
+    try { Add-Content -LiteralPath (Join-Path $repoDir '.env') -Value "`r`nMOTOR_SERIAL=$serial" -Encoding UTF8 } catch {}
+  }
   Ok "Registro enviado."
 } catch { Warn "No se pudo enviar registro remoto: $($_.Exception.Message). Queda registro local." }
 
@@ -249,7 +269,21 @@ try {
   Ok "Acceso directo creado en escritorio."
 } catch { Warn "No se pudo crear acceso directo: $($_.Exception.Message)" }
 
-Ok "INSTALACION COMPLETA"
+# --- Version instalada y acceso a actualizaciones del sistema ---
+try {
+  Set-Content -LiteralPath (Join-Path $InstallDir 'version.txt') -Value '1.9.0' -Encoding ascii
+  $updCmd = Join-Path $env:LOCALAPPDATA 'PistonBot\ACTUALIZAR_PISTONBOT.cmd'
+  $updLine = "@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -Command `"`$m = Invoke-RestMethod 'https://pistonquarks.store/piston-bot-version.json'; `$p = Join-Path `$env:TEMP ('PistonBot-' + `$m.version + '.exe'); Invoke-WebRequest `$m.url -OutFile `$p -UseBasicParsing; Start-Process `$p`"`r`npause"
+  [IO.File]::WriteAllText($updCmd, $updLine)
+  $deskU = [Environment]::GetFolderPath('Desktop')
+  $wshU = New-Object -ComObject WScript.Shell
+  $scU = $wshU.CreateShortcut((Join-Path $deskU 'Actualizar PistonBot.lnk'))
+  $scU.TargetPath = $updCmd
+  $scU.Save()
+  Ok "Acceso a actualizaciones creado en el escritorio."
+} catch { Warn "No se pudo crear el acceso de actualizaciones: $($_.Exception.Message)" }
+
+Ok "INSTALACION COMPLETA · Serial: $serial"
 try {
   $env:PORT = '2016'
   Start-Process node -ArgumentList 'src\services\bridgeTest.js' -WorkingDirectory $repoDir -WindowStyle Hidden
