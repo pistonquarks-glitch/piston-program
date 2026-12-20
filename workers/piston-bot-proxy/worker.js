@@ -427,8 +427,9 @@ export default {
         const key = 'MOTOR:' + deviceHash;
         const prevRaw = await env.PISTON_SIM.get(key);
         const prev = prevRaw ? JSON.parse(prevRaw) : {};
-        // Serial oficial incremental: se asigna una sola vez por equipo y no cambia.
-        let serial = String(prev.serial || b.serial || '').trim();
+        // Serial oficial incremental: se asigna una sola vez por instancia y no cambia.
+        // Solo cuenta un serial oficial previo (PB-000000); el serial local del equipo no se reutiliza.
+        let serial = String(prev.officialSerial || '').trim();
         if (!/^PB-\d{6,}$/.test(serial)) {
           const seqRaw = await env.PISTON_SIM.get('MOTORSEQ');
           const next = (parseInt(seqRaw, 10) || 0) + 1;
@@ -439,6 +440,7 @@ export default {
           ...prev,
           deviceHash,
           serial,
+          officialSerial: serial,
           email: String(b.email || prev.email || '').trim().toLowerCase(),
           phone: String(b.phone || prev.phone || '').trim(),
           name: String(b.name || prev.name || '').trim(),

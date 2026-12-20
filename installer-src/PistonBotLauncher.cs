@@ -54,7 +54,9 @@ namespace PistonBotInstaller
         TextBox _log;
         Label _status;
         Label _serial;
+        Label _instanceInfo;
         Button _openPanel;
+        string _panelPort = "2016";
         bool _running;
 
         public InstallerForm(bool justUpdated)
@@ -187,6 +189,7 @@ namespace PistonBotInstaller
             Label ok = MakeLabel(_step2, "Instalación completa", 26, 20, 14f, FontStyle.Bold, Neon);
             MakeLabel(_step2, "Tu serie de instalación:", 26, 58, 9f, FontStyle.Regular, Muted);
             _serial = MakeLabel(_step2, "Se asigna al registrar", 26, 78, 12f, FontStyle.Bold, Ink);
+            _instanceInfo = MakeLabel(_step2, "", 26, 104, 8.5f, FontStyle.Regular, Muted);
 
             Label qrTitle = MakeLabel(_step2, "Paso 2 · Vincula tu WhatsApp", 26, 124, 12f, FontStyle.Bold, Ink);
             Label qrText = MakeLabel(_step2, "Se abrió tu panel local. Entra a la sección Cuenta y escanea el QR de WhatsApp con tu celular. Si el panel aún no está abierto, usa el botón de abajo.", 26, 154, 9f, FontStyle.Regular, Muted);
@@ -205,7 +208,7 @@ namespace PistonBotInstaller
             _openPanel.Cursor = Cursors.Hand;
             _openPanel.Click += delegate
             {
-                try { Process.Start("http://127.0.0.1:2016/mi-panel#panel-cuenta"); }
+                try { Process.Start("http://127.0.0.1:" + _panelPort + "/mi-panel#panel-cuenta"); }
                 catch (Exception ex) { MessageBox.Show(this, "No se pudo abrir el panel: " + ex.Message, "Piston Bot", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             };
             _step2.Controls.Add(_openPanel);
@@ -223,9 +226,9 @@ namespace PistonBotInstaller
             close.Click += delegate { Close(); };
             _step2.Controls.Add(close);
 
-            Label upd = MakeLabel(_step2, "Tu instalación recibe actualizaciones: hay un acceso 'Actualizar PistonBot' en el escritorio y el instalador se actualiza solo.", 26, 290, 8.5f, FontStyle.Regular, Muted);
+            Label upd = MakeLabel(_step2, "Tu instalación recibe actualizaciones: hay un acceso 'Actualizar PistonBot' en el escritorio y el instalador se actualiza solo. También puedes instalar el panel como app (PWA) desde el navegador.", 26, 290, 8.5f, FontStyle.Regular, Muted);
             upd.AutoSize = false;
-            upd.Size = new Size(575, 40);
+            upd.Size = new Size(575, 54);
         }
 
         static Label MakeLabel(Control parent, string text, int x, int y, float size, FontStyle style, Color color)
@@ -422,8 +425,11 @@ namespace PistonBotInstaller
                     }
                 }
 
+                string planNum = plan.Replace("Plan ", "").Trim();
+                string last4 = phone.Length >= 4 ? phone.Substring(phone.Length - 4) : phone;
+                string instanceName = "plan" + planNum + "-" + last4;
                 ProcessStartInfo psi = new ProcessStartInfo("powershell.exe",
-                    "-NoProfile -ExecutionPolicy Bypass -File \"" + ps1 + "\" -Email \"" + email.Replace("\"", "") + "\" -Phone \"" + phone.Replace("\"", "") + "\" -Plan \"" + plan + "\"");
+                    "-NoProfile -ExecutionPolicy Bypass -File \"" + ps1 + "\" -Email \"" + email.Replace("\"", "") + "\" -Phone \"" + phone.Replace("\"", "") + "\" -Plan \"" + plan + "\" -InstanceName \"" + instanceName + "\"");
                 psi.UseShellExecute = false;
                 psi.CreateNoWindow = true;
                 psi.RedirectStandardOutput = true;
@@ -457,7 +463,9 @@ namespace PistonBotInstaller
             if (exitCode == 0)
             {
                 SetStatus("Instalación terminada.", false);
-                _serial.Text = ReadSerial();
+                _serial.Text = ReadLastInstance("serial", "Se asigna al registrar");
+                _panelPort = ReadLastInstance("port", "2016");
+                _instanceInfo.Text = "Instancia " + ReadLastInstance("slug", "principal") + " · puerto " + _panelPort;
                 _step1.Visible = false;
                 _step2.Visible = true;
                 _step2.BringToFront();
@@ -472,17 +480,17 @@ namespace PistonBotInstaller
             }
         }
 
-        static string ReadSerial()
+        static string ReadLastInstance(string field, string fallback)
         {
             try
             {
-                string f = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PistonBot", "config", "activation.json");
-                if (!File.Exists(f)) return "Se asigna al registrar";
+                string f = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PistonBot", "last-instance.json");
+                if (!File.Exists(f)) return fallback;
                 string raw = File.ReadAllText(f);
-                Match m = Regex.Match(raw, "\"serial\"\\s*:\\s*\"([^\"]+)\"");
-                return m.Success ? m.Groups[1].Value : "Se asigna al registrar";
+                Match m = Regex.Match(raw, "\"" + field + "\"\\s*:\\s*\"?([^\",}]+)\"?");
+                return m.Success ? m.Groups[1].Value.Trim() : fallback;
             }
-            catch { return "Se asigna al registrar"; }
+            catch { return fallback; }
         }
     }
 }

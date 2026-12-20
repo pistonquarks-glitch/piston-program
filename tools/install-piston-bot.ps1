@@ -5,11 +5,49 @@ param(
   [string]$Plan='Plan 2',
   [string]$PlanId='annual',
   [string]$RepoUrl='https://github.com/pistonquarks-glitch/piston-program.git',
-  [string]$InstallDir="$env:LOCALAPPDATA\PistonBot\app",
+  [string]$InstallDir='',
+  [string]$InstanceName='',
   [string]$RegisterUrl='https://pistonquarks.store/api/motor/register',
   [string]$ClaimUrl='https://pistonquarks.store/api/license/claim'
 )
 $ErrorActionPreference='Continue'
+# --- Instancia: cada instalacion tiene su carpeta, puerto y serial ---
+$instancesRoot = Join-Path $env:LOCALAPPDATA 'PistonBot\instances'
+if (-not $InstanceName -or $InstanceName.Trim() -eq '') { $InstanceName = 'bot-' + (Get-Date -Format 'yyyyMMdd-HHmmss') }
+$slug = ($InstanceName.ToLower() -replace '[^a-z0-9\-_]','-')
+$instanceDir = Join-Path $instancesRoot $slug
+New-Item -ItemType Directory -Force -Path $instanceDir | Out-Null
+$instanceFile = Join-Path $instanceDir 'instance.json'
+$instance = $null
+if (Test-Path $instanceFile) { try { $instance = Get-Content -LiteralPath $instanceFile -Raw | ConvertFrom-Json } catch {} }
+if (-not $instance) { $instance = [pscustomobject]@{ id=[Guid]::NewGuid().ToString('n'); name=$InstanceName; createdAt=(Get-Date).ToString('o') } }
+$instanceId = [string]$instance.id
+if (-not $InstallDir -or $InstallDir.Trim() -eq '') { $InstallDir = Join-Path $instanceDir 'app' }
+$configDir = Join-Path $instanceDir 'config'
+New-Item -ItemType Directory -Force -Path $configDir | Out-Null
+# Puertos ya reservados por otras instancias (aunque esten apagadas)
+$usedPorts = @()
+Get-ChildItem -Path $instancesRoot -Directory -ErrorAction SilentlyContinue | ForEach-Object {
+  $f = Join-Path $_.FullName 'instance.json'
+  if (Test-Path $f) { try { $j = Get-Content -LiteralPath $f -Raw | ConvertFrom-Json; if ($j.port) { $usedPorts += [int]$j.port } } catch {} }
+}
+function Find-FreePort([int]$Start=2016,[int]$End=2099){
+  for($p=$Start;$p -le $End;$p++){
+    if ($usedPorts -contains $p) { continue }
+    $busy=$false
+    try { $l=New-Object System.Net.Sockets.TcpListener -ArgumentList $p; $l.Start(); $l.Stop() } catch { $busy=$true }
+    if(-not $busy){ return $p }
+  }
+  return 0
+}
+$port = 0
+if ($instance.port) { try { $l=New-Object System.Net.Sockets.TcpListener -ArgumentList ([int]$instance.port); $l.Start(); $l.Stop(); $port=[int]$instance.port } catch { $port=0 } }
+if (-not $port) { $port = Find-FreePort }
+if (-not $port) { $port = 2016 }
+$instance | Add-Member -NotePropertyName port -NotePropertyValue $port -Force
+$instance | Add-Member -NotePropertyName name -NotePropertyValue $InstanceName -Force
+($instance | ConvertTo-Json) | Set-Content -LiteralPath $instanceFile -Encoding UTF8
+Log "Instancia '$InstanceName' · puerto $port · carpeta $instanceDir"
 # Identidad del usuario (correo + numero de WhatsApp) para el registro sellado
 if (-not $Email -or $Email.Trim() -eq '') { $Email = Read-Host "Correo del usuario para registrar la instalacion" }
 if (-not $Phone -or $Phone.Trim() -eq '') { $Phone = Read-Host "Numero de WhatsApp del usuario (ej. 51930640071)" }
@@ -81,7 +119,7 @@ try {
   $cs = Get-CimInstance Win32_ComputerSystemProduct -ErrorAction SilentlyContinue
   $bios = Get-CimInstance Win32_BIOS -ErrorAction SilentlyContinue
   $disk = Get-CimInstance Win32_DiskDrive -ErrorAction SilentlyContinue | Select-Object -First 1
-  $raw = "$($cs.UUID)|$($bios.SerialNumber)|$($disk.SerialNumber)|$env:COMPUTERNAME"
+  $raw = "$($cs.UUID)|$($bios.SerialNumber)|$($disk.SerialNumber)|$env:COMPUTERNAME|$instanceId"
   $sha = [System.Security.Cryptography.SHA256]::Create()
   $bytes = [System.Text.Encoding]::UTF8.GetBytes($raw)
   $deviceId = ([BitConverter]::ToString($sha.ComputeHash($bytes))).Replace('-','').ToLower()
@@ -183,13 +221,15 @@ try { Push-Location $repoDir; npm install 2>&1 | Select-Object -Last 20 | ForEac
 $envFile = Join-Path $repoDir '.env'
 if(-not (Test-Path $envFile)){
   $example = Join-Path $repoDir '.env.example'
-  if(Test-Path $example){ Copy-Item $example $envFile; Ok ".env creado desde .env.example" } else { [IO.File]::WriteAllText($envFile, "PORT=2016`nOPENWA_URL=http://127.0.0.1:2785`nOPENWA_API_KEY=`nSESSION_SLUG=principal`nADMIN_TOKEN=`nOPENROUTER_API_KEY=", (New-Object Text.UTF8Encoding $false)); Ok ".env base creado." }
+  if(Test-Path $example){ Copy-Item $example $envFile; Ok ".env creado desde .env.example" } else { [IO.File]::WriteAllText($envFile, "PORT=$port`nOPENWA_URL=http://127.0.0.1:2785`nOPENWA_API_KEY=`nOPENWA_SESSION=pb-$($instanceId.Substring(0,8))`nSESSION_SLUG=pb-$($instanceId.Substring(0,8))`nADMIN_TOKEN=`nOPENROUTER_API_KEY=", (New-Object Text.UTF8Encoding $false)); Ok ".env base creado." }
 } else { Ok ".env ya existe." }
 try {
   $envContent = Get-Content -LiteralPath $envFile -Raw
   if($envContent -notmatch '(?m)^MOTOR_DEVICE_HASH=.+'){ Add-Content -LiteralPath $envFile -Value "`r`nMOTOR_DEVICE_HASH=$deviceId`r`nMOTOR_REGISTER_URL=https://pistonquarks.store/api/motor/register`r`nMOTOR_STATUS_URL=https://pistonquarks.store/api/motor/status`r`nMOTOR_USAGE_URL=https://pistonquarks.store/api/motor/usage`r`nBOT_PLAN=$Plan`r`nBOT_PLAN_ID=$PlanId`r`nOWNER_EMAIL=$Email`r`nOWNER_PHONE=$Phone" -Encoding UTF8; Ok "MOTOR_DEVICE_HASH + correo/numero guardados en .env" } else { Ok "MOTOR_DEVICE_HASH ya existe en .env" }
   $ec2 = Get-Content -LiteralPath $envFile -Raw
-  if($ec2 -notmatch '(?m)^PORT=2016'){ Add-Content -LiteralPath $envFile -Value "`r`nPORT=2016" -Encoding UTF8; Ok "PORT=2016 guardado en .env" }
+  if($ec2 -match '(?m)^PORT=\d+'){ $ec2 = [regex]::Replace($ec2, '(?m)^PORT=\d+', "PORT=$port", 1); [IO.File]::WriteAllText($envFile, $ec2, (New-Object Text.UTF8Encoding $false)); Ok "Puerto $port guardado en .env" }
+  else { Add-Content -LiteralPath $envFile -Value "`r`nPORT=$port" -Encoding UTF8; Ok "Puerto $port guardado en .env" }
+  if($ec2 -notmatch '(?m)^OPENWA_SESSION=.+'){ Add-Content -LiteralPath $envFile -Value "OPENWA_SESSION=pb-$($instanceId.Substring(0,8))" -Encoding UTF8 }
   $ec3 = Get-Content -LiteralPath $envFile -Raw
   if($ec3 -notmatch '(?m)^BOT_IDENTITY_MODE='){ Add-Content -LiteralPath $envFile -Value "`r`nBOT_IDENTITY_MODE=client" -Encoding UTF8; Ok "BOT_IDENTITY_MODE=client guardado (el bot representa al negocio del cliente)" }
 } catch { Warn "No se pudo escribir MOTOR_DEVICE_HASH en .env" }
@@ -222,8 +262,6 @@ try {
 } catch { Warn "No se pudo crear licencia local: $($_.Exception.Message)" }
 
 # --- Guardar activacion local ---
-$configDir = Join-Path $env:LOCALAPPDATA 'PistonBot\config'
-New-Item -ItemType Directory -Force -Path $configDir | Out-Null
 $activation = @{ active=$true; plan=$Plan; planId=$PlanId; email=$Email; phone=$Phone; keyHint=$keyHint; deviceHash=$deviceId; serial=$serial; installedAt=(Get-Date).ToString('o'); repo=$RepoUrl } | ConvertTo-Json
 $activation | Set-Content -LiteralPath (Join-Path $configDir 'activation.json') -Encoding UTF8
 Ok "Activacion local guardada."
@@ -258,11 +296,11 @@ try {
 
 # --- Acceso directo ---
 try {
-  $startCmd = Join-Path $env:LOCALAPPDATA 'PistonBot\INICIAR_PISTONBOT.cmd'
-  "@echo off`nset PORT=2016`ncd /d `"$repoDir`"`nnode src\services\bridgeTest.js`npause" | Set-Content -LiteralPath $startCmd -Encoding ASCII
+  $startCmd = Join-Path $instanceDir 'INICIAR_PISTONBOT.cmd'
+  "@echo off`nset PORT=$port`ncd /d `"$repoDir`"`nnode src\services\bridgeTest.js`npause" | Set-Content -LiteralPath $startCmd -Encoding ASCII
   $desk = [Environment]::GetFolderPath('Desktop')
   $wsh = New-Object -ComObject WScript.Shell
-  $sc = $wsh.CreateShortcut((Join-Path $desk "PistonBot $Plan.lnk"))
+  $sc = $wsh.CreateShortcut((Join-Path $desk "PistonBot $Plan $($instanceId.Substring(0,6)).lnk"))
   $sc.TargetPath = $startCmd
   $sc.WorkingDirectory = $repoDir
   $sc.Save()
@@ -277,18 +315,23 @@ try {
   [IO.File]::WriteAllText($updCmd, $updLine)
   $deskU = [Environment]::GetFolderPath('Desktop')
   $wshU = New-Object -ComObject WScript.Shell
-  $scU = $wshU.CreateShortcut((Join-Path $deskU 'Actualizar PistonBot.lnk'))
+  $scU = $wshU.CreateShortcut((Join-Path $deskU "Actualizar PistonBot $($instanceId.Substring(0,6)).lnk"))
   $scU.TargetPath = $updCmd
   $scU.Save()
   Ok "Acceso a actualizaciones creado en el escritorio."
 } catch { Warn "No se pudo crear el acceso de actualizaciones: $($_.Exception.Message)" }
 
-Ok "INSTALACION COMPLETA · Serial: $serial"
 try {
-  $env:PORT = '2016'
+  New-Item -ItemType Directory -Force -Path (Join-Path $env:LOCALAPPDATA 'PistonBot') | Out-Null
+  @{ id=$instanceId; name=$InstanceName; slug=$slug; dir=$InstallDir; port=$port; serial=$serial; plan=$Plan; email=$Email; phone=$Phone; updatedAt=(Get-Date).ToString('o') } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $env:LOCALAPPDATA 'PistonBot\last-instance.json') -Encoding UTF8
+} catch { Warn "No se pudo escribir last-instance.json: $($_.Exception.Message)" }
+
+Ok "INSTALACION COMPLETA · Serial: $serial · Puerto: $port"
+try {
+  $env:PORT = [string]$port
   Start-Process node -ArgumentList 'src\services\bridgeTest.js' -WorkingDirectory $repoDir -WindowStyle Hidden
   Start-Sleep -Seconds 6
-  Start-Process "http://127.0.0.1:2016/mi-panel#panel-cuenta"
-  Ok "Motor iniciado en puerto 2016 y panel abierto en el navegador."
+  Start-Process "http://127.0.0.1:$port/mi-panel#panel-cuenta"
+  Ok "Motor iniciado en puerto $port y panel abierto en el navegador."
 } catch { Warn "No se pudo auto-iniciar el motor: $($_.Exception.Message). Ejecuta INICIAR_PISTONBOT.cmd del escritorio." }
 Log "Si WhatsApp aun no esta vinculado: en el panel, Cuenta -> Reescanear QR (requiere Docker/OpenWA en 127.0.0.1:2785)."
