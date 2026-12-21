@@ -263,19 +263,27 @@
       </div>
       <div class="row">
         <div class="card">
-          <div class="toolbar"><strong>Chats</strong><button class="btn ghost" onclick="loadChats()">Actualizar</button></div>
+          <div class="toolbar"><strong>Chats</strong></div>
           <div class="small muted" style="margin-bottom:10px;display:flex;gap:10px;flex-wrap:wrap">
             <span class="status-pill"><span class="status-dot blue"></span>Solo bot</span>
             <span class="status-pill"><span class="status-dot green"></span>Humano</span>
             <span class="status-pill"><span class="status-dot yellow"></span>Bot + Humano</span>
             <span class="status-pill"><span class="status-dot red"></span>IA detectada</span>
           </div>
+          <input id="chatSearch" placeholder="Buscar chat, contacto o numero..." oninput="chatQuery=this.value;renderChatList()" style="margin-bottom:10px">
           <div class="list" id="chatList"><div class="empty">Cargando chats...</div></div>
+          <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(128,128,128,.3)">
+            <div class="small muted" style="margin-bottom:6px">Nuevo chat a un numero</div>
+            <input id="newChatPhone" placeholder="Numero con codigo de pais (ej. 51930640071)" style="margin-bottom:6px">
+            <input id="newChatText" placeholder="Escribe el primer mensaje..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendToNumber()}">
+            <button class="btn" style="margin-top:6px" onclick="sendToNumber()">Enviar a este numero</button>
+            <p class="small muted" id="newChatStatus"></p>
+          </div>
         </div>
         <div class="card">
           <div class="toolbar">
             <div><strong id="chatTitle">Selecciona un chat</strong><div class="small muted" id="chatMeta">Aquí verás el historial y podrás responder manualmente.</div></div>
-            <button class="btn ghost" onclick="refreshCurrentChat()">Actualizar</button><button class="btn ghost" onclick="loadMoreMessages()">Más mensajes</button>
+            <button class="btn ghost" id="chatRefreshBtn" onclick="refreshAll()">Actualizar</button>
           </div>
           <div class="msgs" id="msgs"><div class="empty">Sin chat seleccionado.</div></div>
           <div class="composer">
@@ -431,6 +439,7 @@
 let currentChat = '';
 let currentSendJid = '';
 let chatsCache = [];
+let chatQuery = '';
 let chatLimit = 500;
 let chatsTimer=null;
 function startChatsAutoRefresh(){ stopChatsAutoRefresh(); chatsTimer=setInterval(()=>{ const active=document.getElementById('panel-chats'); if(active && active.classList.contains('active')){ loadChats(); if(currentChat) openChat(currentChat,true); } }, 10000); }
@@ -562,16 +571,31 @@ function contactSub(c){
   return '';
 }
 
+let _lastChatsHtml = '';
+function normSearch(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
+function chatMatches(c, q){
+  if(!q) return true;
+  const hay = normSearch([c.jid, c.name, c.pushname, c.number, c.lastText, c.preview].filter(Boolean).join(' '));
+  return hay.indexOf(q) >= 0;
+}
+function prefillNewNumber(n){ const inp = $('newChatPhone'); if(inp){ inp.value = n; inp.focus(); } }
 function renderChatList(){
   const box=$('chatList');
   if(!box) return;
-  if(!chatsCache.length){ box.innerHTML='<div class="empty">No hay chats todavía.</div>'; return; }
-  box.innerHTML = chatsCache.map(c=>{
-    const active = c.jid===currentChat?'active':'';
-    const title = contactTitle(c);
-    const sub = contactSub(c);
-    const preview = chatPreview(c);
-    return `<div class="chat-item ${active}" onclick="openChat('${esc(c.jid)}')">
+  const q = normSearch(chatQuery).trim();
+  const list = chatsCache.filter(c=>chatMatches(c,q));
+  let html = '';
+  if(!chatsCache.length){ html = '<div class="empty">No hay chats todavia.</div>'; }
+  else if(!list.length){
+    const digits = q.replace(/\D/g,'');
+    html = '<div class="empty">Sin coincidencias.</div>' + (digits.length>=6 ? '<div class="chat-item" onclick="prefillNewNumber(\''+digits+'\')"><div class="jid">Enviar a este numero</div><div class="preview">'+digits+'</div></div>' : '');
+  } else {
+    html = list.map(c=>{
+      const active = c.jid===currentChat?'active':'';
+      const title = contactTitle(c);
+      const sub = contactSub(c);
+      const preview = chatPreview(c);
+      return `<div class="chat-item ${active}" onclick="openChat('${esc(c.jid)}')">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
         <div class="jid">${esc(title)}</div>
         <div class="small muted" style="white-space:nowrap;font-size:11px">${esc(fmtTs(c.lastSeenAt))}</div>
@@ -579,7 +603,11 @@ function renderChatList(){
       ${sub ? `<div class="sub">${esc(sub)}</div>` : ''}
       <div class="preview" style="margin-top:4px">${esc(preview)}</div>
     </div>`;
-  }).join('');
+    }).join('');
+  }
+  if(html === _lastChatsHtml) return;
+  _lastChatsHtml = html;
+  box.innerHTML = html;
 }
 async function loadChats(){
   const d = await api('/admin/chats?limit=500');
@@ -595,6 +623,8 @@ async function loadChats(){
   if(currentChat) openChat(currentChat, true);
 }
 
+let _lastMsgsJid = '';
+let _lastMsgsHtml = '';
 function renderMessages(events, state){
   if(!events.length){ $('msgs').innerHTML='<div class="empty">No hay eventos para este chat.</div>'; return; }
   const rows = [];
@@ -619,10 +649,22 @@ function renderMessages(events, state){
     if((sentMsgs.includes(ev.msg) || to===jid) && (ev.reply||ev.text) && from!==jid){ add('out', ev.reply||ev.text, ev.ts, 'Bot'); continue; }
     if(ev.text && from && from!==jid && to===jid){ add('out', ev.text, ev.ts, 'Bot'); }
   }
-  if(!rows.length){ $('msgs').innerHTML='<div class="empty">No hay historial visible para este chat todavA-a. Puedes escribir un mensaje manual abajo.</div>'; return; }
+  const box = $('msgs');
+  const wasBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 60;
+  const prevTop = box.scrollTop;
+  const switchedChat = _lastMsgsJid !== jid;
+  _lastMsgsJid = jid;
+  const emptyHtml = '<div class="empty">No hay historial visible para este chat todavia. Puedes escribir un mensaje manual abajo.</div>';
+  if(!rows.length){
+    if(switchedChat || emptyHtml !== _lastMsgsHtml){ _lastMsgsHtml = emptyHtml; box.innerHTML = emptyHtml; }
+    return;
+  }
   rows.sort((a,b)=>String(a.ts||'').localeCompare(String(b.ts||'')));
-  $('msgs').innerHTML = rows.map(m=>`<div class="msg ${m.dir}">${esc(m.text)}<span class="t">${esc(fmtTs(m.ts))}</span></div>`).join('');
-  $('msgs').scrollTop = $('msgs').scrollHeight;
+  const html = rows.map(m=>`<div class="msg ${m.dir}">${esc(m.text)}<span class="t">${esc(fmtTs(m.ts))}</span></div>`).join('');
+  if(!switchedChat && html === _lastMsgsHtml){ if(wasBottom) box.scrollTop = box.scrollHeight; return; }
+  _lastMsgsHtml = html;
+  box.innerHTML = html;
+  box.scrollTop = (switchedChat || wasBottom) ? box.scrollHeight : prevTop;
 }
 
 async function openChat(jid, silent){
@@ -630,7 +672,7 @@ async function openChat(jid, silent){
   const rc = chatsCache.find(c=>c.jid===jid);
   currentSendJid = (rc && rc.realJid) || jid;
   if ($('schedJid')) $('schedJid').value = currentSendJid;
-  $('chatTitle').textContent = 'Cargando...';
+  if(!silent) $('chatTitle').textContent = 'Cargando...';
   const d = await api('/admin/chat?jid='+encodeURIComponent(jid)+'&limit='+chatLimit);
   const st = d.state || {};
   const c = { ...st, jid, name: st.name||st.pushname||'', number: st.number||String(jid).replace(/@.*$/,'').replace(/\D/g,'') };
@@ -643,11 +685,13 @@ async function openChat(jid, silent){
   if(!silent) loadChats();
   document.querySelectorAll('.chat-item').forEach(el=>el.classList.toggle('active', el.getAttribute('onclick')?.includes(jid)));
 }
-async function loadMoreMessages(){
-  chatLimit = Math.min(5000, chatLimit + 500);
-  if(currentChat) await openChat(currentChat, true);
+async function refreshAll(){
+  if(!currentChat) return;
+  try { await api('/admin/chats/import-history', { method:'POST', body: JSON.stringify({ jid: currentChat, limit: 200 }) }); } catch(e){}
+  chatLimit = 5000;
+  await openChat(currentChat, true);
+  await loadChats();
 }
-async function refreshCurrentChat(){ if(currentChat) openChat(currentChat, true); }
 
 async function sendReply(){
   const text = $('replyText').value.trim();
@@ -658,6 +702,34 @@ async function sendReply(){
   if(!r.ok){ alert('No se pudo enviar: '+(r.error||r.result||'error')); }
   await openChat(currentChat, true);
   loadChats();
+}
+let _confirmedNumbers = {};
+try { _confirmedNumbers = JSON.parse(localStorage.getItem('pb_confirmed_numbers')||'{}') || {}; } catch(e){ _confirmedNumbers = {}; }
+function normalizePhone(raw){
+  let n = String(raw||'').replace(/\D/g,'');
+  if(n.length === 9) n = '51' + n;
+  return n;
+}
+async function sendToNumber(){
+  const st = $('newChatStatus');
+  const phone = normalizePhone($('newChatPhone') ? $('newChatPhone').value : '');
+  const text = $('newChatText') ? $('newChatText').value.trim() : '';
+  if(phone.length < 10 || phone.length > 15){ if(st) st.textContent='Escribe un numero valido con codigo de pais.'; return; }
+  if(!text){ if(st) st.textContent='Escribe el mensaje.'; return; }
+  if(!_confirmedNumbers[phone]){
+    if(!confirm('Enviar el mensaje al numero ' + phone + '? Solo se pregunta la primera vez.')) return;
+    _confirmedNumbers[phone] = true;
+    try { localStorage.setItem('pb_confirmed_numbers', JSON.stringify(_confirmedNumbers)); } catch(e){}
+  }
+  const chatId = phone + '@c.us';
+  if(st) st.textContent='Enviando...';
+  const r = await api('/admin/send', {method:'POST', body:JSON.stringify({chatId, text})});
+  if(!r.ok){ if(st) st.textContent='No se pudo enviar: ' + (r.error||r.result||'error'); return; }
+  if(!chatsCache.find(c=>c.jid===chatId)){ chatsCache.unshift({jid:chatId, number:phone, name:'', lastText:text, lastSeenAt:new Date().toISOString()}); }
+  if($('newChatText')) $('newChatText').value='';
+  if(st) st.textContent='Enviado a ' + phone + '.';
+  renderChatList();
+  await openChat(chatId, true);
 }
 
 async function loadDirectives(){

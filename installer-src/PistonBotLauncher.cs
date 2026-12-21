@@ -17,7 +17,7 @@ namespace PistonBotInstaller
 {
     static class Program
     {
-        public const string Build = "1.9.1";
+        public const string Build = "1.9.2";
         public const string Base = "https://pistonquarks.store/downloads/";
         public const string ManifestUrl = "https://pistonquarks.store/piston-bot-version.json";
 
@@ -421,7 +421,20 @@ namespace PistonBotInstaller
                     }
                     catch (Exception ex)
                     {
-                        AppendLog("Aviso: no se pudo descargar el motor (" + ex.Message + "). Se intentará desde el repositorio.");
+                        AppendLog("Aviso: no se pudo descargar el motor (" + ex.Message + "). Uso el motor incluido en este EXE.");
+                        try
+                        {
+                            using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream("MotorConversacional.zip"))
+                            {
+                                if (s != null)
+                                {
+                                    using (FileStream f = File.Create(zip)) s.CopyTo(f);
+                                    AppendLog("Motor incluido extraído del EXE.");
+                                }
+                                else AppendLog("Aviso: este EXE no trae motor incluido; se intentará desde el repositorio.");
+                            }
+                        }
+                        catch (Exception ex2) { AppendLog("Aviso: no se pudo extraer el motor incluido: " + ex2.Message); }
                     }
                 }
 
