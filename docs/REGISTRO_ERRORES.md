@@ -55,6 +55,17 @@ Antes de diagnosticar algo parecido, revisa este archivo primero.
 - Solución: desinstalarlos y usar el EXE publicado en `pistonquarks.store/downloads/PistonBot.exe`.
 - Regla: una sola fuente de instalación: el EXE publicado.
 
+## 2026-12-20 · Los mensajes del chat parpadeaban
+- Síntoma: el historial de la conversación se redibujaba cada pocos segundos.
+- Causa: doble temporizador de refresco y `innerHTML` reescrito aunque el contenido no cambiara; además el título volvía a "Cargando..." en cada refresco silencioso.
+- Solución: se compara el HTML antes de tocar el DOM (mensajes y lista de chats), un solo temporizador y el título solo cambia al abrir un chat.
+- Regla: en refrescos automáticos, actualizar solo si el contenido cambió y nunca reiniciar el scroll.
+
+## 2026-12-20 · El buscador y el chat nuevo a un número no existían
+- Síntoma: no se podía filtrar conversaciones ni iniciar un chat a un número desconocido desde el panel.
+- Solución: buscador por chat, contacto o número; composer de nuevo chat que crea la fila al enviar el mensaje; confirmación solo la primera vez por número; la exportación y el envío guardan solo el teléfono.
+- Regla: en el buscador no inventar contactos; un chat nuevo existe recién cuando el mensaje se envía.
+
 ## 2026-12-20 · "Importar empresa" duplica en vez de actualizar
 - Síntoma: al importar un JSON corregido aparecía una empresa nueva.
 - Causa: el importador siempre crea una empresa.
