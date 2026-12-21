@@ -1220,6 +1220,19 @@
       <details><summary>¿Dónde están mis conversaciones?</summary><p>En la modalidad nube gestionada, Piston administra el servicio. En la implementación en tu PC propia, las conversaciones y los datos permanecen en tu equipo; por eso esa modalidad requiere que tu PC funcione como servidor.</p></details>
       <details><summary>¿Qué son las licencias especiales?</summary><p>Son modalidades ampliadas para operaciones con más volumen: análisis de imágenes S/ 500; licencia permanente ampliada S/ 17,000 o S/ 1,200/mes (1 número cambiable permanente S/ 12,000); y volumen S/ 2,000/mes con 3,000 mensajes con escáner de barras e imágenes, registro en Excel y dashboard. Amplían los planes Plan 1, 2 y 3 y se confirman por WhatsApp antes de pagar.</p></details>
       <details><summary>¿Puedo cambiar de plan después?</summary><p>Sí. Escríbenos por WhatsApp y ajustamos tu plan o añadimos reportes y CRM según lo que necesites.</p></details>
+      <details id="faq-instalar"><summary>¿Qué pasa si no lo puedo instalar?</summary>
+        <p>Sigue estos pasos con los enlaces oficiales; nada se instala hasta que tú abres el EXE que descargas.</p>
+        <ol style="margin:8px 0 0 18px;padding:0;line-height:1.75">
+          <li><b>Descarga el EXE:</b> <a href="https://pistonquarks.store/downloads/PistonBot.exe">PistonBot.exe</a> y guárdalo en tu PC.</li>
+          <li><b>Si Windows lo bloquea:</b> clic derecho en el archivo → Propiedades → marca <b>Desbloquear</b> → Aplicar; luego ábrelo y elige "Más información" → "Ejecutar de todas formas".</li>
+          <li><b>Si el antivirus lo pone en cuarentena:</b> agrega la exclusión de la carpeta <code>%LOCALAPPDATA%\PistonBot</code> en Defender o tu antivirus (no apagues la protección completa).</li>
+          <li><b>Si el EXE no descarga el instalador:</b> descarga <a href="https://pistonquarks.store/downloads/install-piston-bot.ps1">install-piston-bot.ps1</a> y <a href="https://pistonquarks.store/downloads/motor-conversacional.zip">motor-conversacional.zip</a>, guárdalos en <code>%LOCALAPPDATA%\PistonBot\setup</code> y vuelve a abrir el EXE.</li>
+          <li><b>Instalación manual sin EXE:</b> en PowerShell ejecuta <code>powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\PistonBot\setup\install-piston-bot.ps1" -Email "tu@correo.com" -Phone "51999999999"</code>.</li>
+          <li><b>Si el panel no abre:</b> ejecuta el <code>INICIAR_PISTONBOT.cmd</code> de tu instalación y entra a <code>http://127.0.0.1:2016/mi-panel</code>; si instalaste otra instancia, usa el puerto que indica <code>%LOCALAPPDATA%\PistonBot\last-instance.json</code>.</li>
+          <li><b>Si sigue fallando:</b> ejecuta el <a href="https://pistonquarks.store/downloads/diagnostico-pistonbot.ps1">diagnóstico</a> y envíanos el informe por WhatsApp al +51 930 640 071.</li>
+        </ol>
+        <p class="hint">Versión publicada del instalador: <a href="https://pistonquarks.store/piston-bot-version.json">manifiesto JSON</a>.</p>
+      </details>
       <details><summary>¿Piston Bot es el mismo bot de Discord que ejecuta código?</summary><p>No. Piston Bot de Piston Quarks es un asistente de WhatsApp con IA para negocios en Perú: responde, califica y vende 24/7. El bot de Discord I Run Code (engineer-man/piston-bot) es otro proyecto open-source sin relación, para ejecutar código en Discord.</p></details>
     </div>
   </section>
