@@ -1199,19 +1199,37 @@ function userRegSend(){
 </section>
 
 
-  <section class="section">
-    <h2>Así se ve el día después</h2>
-    <p class="sub">El mismo personaje, adaptado a cada negocio. Desliza hacia los lados para ver ejemplos por rubro.</p>
-    <div class="rail">
-      <div class="card"><img src="/assets/personajes/piston-humanoide-inmobiliarias.svg" alt="Piston humanoide vestido de agente inmobiliario"><h3>Inmobiliarias</h3><p>Filtra por zona, presupuesto y habitaciones, y deja la visita agendada.</p><a href="https://pistonquarks.store/blogPISTONBOT/inmobiliarias">Ver guía</a></div>
-      <div class="card"><img src="/assets/personajes/piston-humanoide-restaurantes.svg" alt="Piston humanoide vestido de cocinero"><h3>Restaurantes</h3><p>Carta, horarios y pedidos respondidos mientras cocinas.</p><a href="https://pistonquarks.store/blogPISTONBOT/restaurantes">Ver guía</a></div>
-      <div class="card"><img src="/assets/personajes/piston-humanoide-clinicas.svg" alt="Piston humanoide vestido de médico"><h3>Clínicas</h3><p>Confirmación de citas y recordatorios sin saturar recepción.</p><a href="https://pistonquarks.store/blogPISTONBOT/clinicas">Ver guía</a></div>
-      <div class="card"><img src="/assets/personajes/piston-humanoide-comercio.svg" alt="Piston humanoide vestido de vendedor de comercio"><h3>Comercio</h3><p>Precios y stock al instante en Gamarra o tu tienda.</p><a href="https://pistonquarks.store/blogPISTONBOT/comercio">Ver guía</a></div>
-      <div class="card"><img src="/assets/personajes/piston-humanoide-hoteles.svg" alt="Piston humanoide vestido de recepcionista"><h3>Hoteles</h3><p>Disponibilidad y ubicación respondidas a cualquier hora.</p><a href="https://pistonquarks.store/blogPISTONBOT/hoteles">Ver guía</a></div>
-      <div class="card"><img src="/assets/personajes/piston-humanoide-empresas.svg" alt="Piston humanoide vestido de ejecutivo"><h3>Empresas</h3><p>Cada cliente en su hilo y el equipo entra solo cuando hace falta.</p><a href="https://pistonquarks.store/blogPISTONBOT/empresas">Ver guía</a></div>
-      <div class="card"><img src="/assets/personajes/piston-humanoide-vendedores.svg" alt="Piston humanoide vestido de vendedor"><h3>Vendedores</h3><p>Seguimiento automático para que el cliente no se enfríe.</p><a href="https://pistonquarks.store/blogPISTONBOT/vendedores">Ver guía</a></div>
+  <section class="section" id="publicaciones">
+    <h2>Publicaciones de Piston Bot</h2>
+    <p class="sub">Flyers, imágenes y videos reales del producto. Toca una imagen para ampliarla o reproduce los videos aquí mismo.</p>
+    <div class="media-grid">
+      <figure class="media-item"><img src="/publicaciones/piston-bot/flyer-01.jpg" alt="Flyer promocional de Piston Bot, diseño 1" loading="lazy" onclick="pbLightbox(this)"><figcaption>Flyer promocional · diseño 1</figcaption></figure>
+      <figure class="media-item"><img src="/publicaciones/piston-bot/flyer-02.jpg" alt="Flyer promocional de Piston Bot, diseño 2" loading="lazy" onclick="pbLightbox(this)"><figcaption>Flyer promocional · diseño 2</figcaption></figure>
+      <figure class="media-item"><img src="/publicaciones/piston-bot/flyer-03.jpg" alt="Flyer promocional de Piston Bot, diseño 3" loading="lazy" onclick="pbLightbox(this)"><figcaption>Flyer promocional · diseño 3</figcaption></figure>
+      <figure class="media-item"><video controls preload="metadata" src="/publicaciones/piston-bot/video-01.mp4"></video><figcaption>Video de Piston Bot · 1</figcaption></figure>
+      <figure class="media-item"><video controls preload="metadata" src="/publicaciones/piston-bot/video-02.mp4"></video><figcaption>Video de Piston Bot · 2</figcaption></figure>
+      <figure class="media-item"><img src="/publicaciones/piston-bot/imagen-01.jpg" alt="Publicación de Piston Bot, imagen 1" loading="lazy" onclick="pbLightbox(this)"><figcaption>Publicación · imagen 1</figcaption></figure>
+      <figure class="media-item"><img src="/publicaciones/piston-bot/imagen-02.jpg" alt="Publicación de Piston Bot, imagen 2" loading="lazy" onclick="pbLightbox(this)"><figcaption>Publicación · imagen 2</figcaption></figure>
+      <figure class="media-item"><img src="/publicaciones/piston-bot/imagen-03.jpg" alt="Publicación de Piston Bot, imagen 3" loading="lazy" onclick="pbLightbox(this)"><figcaption>Publicación · imagen 3</figcaption></figure>
     </div>
   </section>
+  <div id="pbLightbox" class="pb-lightbox" hidden onclick="this.hidden=true"><img id="pbLightboxImg" alt=""></div>
+  <style>
+  .media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:14px}
+  .media-item{margin:0;background:#0f1715;border-radius:14px;overflow:hidden}
+  .media-item img,.media-item video{width:100%;display:block;aspect-ratio:4/3;object-fit:cover}
+  .media-item img{cursor:zoom-in}
+  .media-item video{aspect-ratio:16/9;background:#000}
+  .media-item figcaption{padding:8px 10px;font-size:.78rem;color:#93b5ab}
+  html[data-theme="dark"] .media-item figcaption{color:#8fa77a}
+  .pb-lightbox{position:fixed;inset:0;background:rgba(0,0,0,.86);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+  .pb-lightbox[hidden]{display:none}
+  .pb-lightbox img{max-width:94vw;max-height:92vh;border-radius:10px}
+  </style>
+  <script>
+  function pbLightbox(img){var lb=document.getElementById('pbLightbox'),im=document.getElementById('pbLightboxImg');if(!lb||!im)return;im.src=img.src;im.alt=img.alt||'';lb.hidden=false;}
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){var lb=document.getElementById('pbLightbox');if(lb)lb.hidden=true;}});
+  </script>
 
   <!-- Precios unicos: Plan 1 S/300/S/4,000 (500 respuestas); Plan 2 S/700/S/12,000 (1,000 pensados + 1M tokens; permanente 5M tokens x6m); Plan 3 S/1,300/S/15,000 (3,000 pensados + 3M tokens + OCR; permanente 5M tokens x8m). -->
 <style>
