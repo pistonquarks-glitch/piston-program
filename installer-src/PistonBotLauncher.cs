@@ -17,7 +17,7 @@ namespace PistonBotInstaller
 {
     static class Program
     {
-        public const string Build = "1.9.2";
+        public const string Build = "1.9.3";
         public const string Base = "https://pistonquarks.store/downloads/";
         public const string ManifestUrl = "https://pistonquarks.store/piston-bot-version.json";
 

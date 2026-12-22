@@ -7,10 +7,80 @@ param(
   [string]$RepoUrl='https://github.com/pistonquarks-glitch/piston-program.git',
   [string]$InstallDir='',
   [string]$InstanceName='',
+  [switch]$NoCleanup,
   [string]$RegisterUrl='https://pistonquarks.store/api/motor/register',
   [string]$ClaimUrl='https://pistonquarks.store/api/license/claim'
 )
 $ErrorActionPreference='Continue'
+function Log($msg,$level='info'){ $ts=(Get-Date).ToString('HH:mm:ss'); Write-Output "[$ts][$level] $msg" }
+function Ok($msg){ Log $msg 'ok' }
+function Warn($msg){ Log $msg 'warn' }
+function Fail($msg){ Log $msg 'error' }
+
+# --- Protocolo de limpieza previa: retirar la instalacion vieja antes de actualizar ---
+# Nunca borra: respalda y renombra. No toca la carpeta instances ni last-instance.json.
+if (-not $NoCleanup) {
+  try {
+    $pbRoot = Join-Path $env:LOCALAPPDATA 'PistonBot'
+    $legacyApp = Join-Path $pbRoot 'app'
+    $legacyCfg = Join-Path $pbRoot 'config'
+    if (Test-Path $legacyApp) {
+      $legacyPort = 2016
+      $legacyEnv = Join-Path $legacyApp '.env'
+      if (Test-Path $legacyEnv) {
+        $foundPorts = Select-String -LiteralPath $legacyEnv -Pattern '^PORT=(\d+)' | ForEach-Object { [int]$_.Matches[0].Groups[1].Value }
+        if ($foundPorts) { $legacyPort = ($foundPorts | Select-Object -Last 1) }
+      }
+      try {
+        $conn = Get-NetTCPConnection -State Listen -LocalPort $legacyPort -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($conn) {
+          $oldPid = [int]$conn.OwningProcess
+          $oldProc = Get-CimInstance Win32_Process -Filter "ProcessId=$oldPid" -ErrorAction SilentlyContinue
+          if ($oldProc -and $oldProc.CommandLine -match 'bridgeTest\.js') {
+            Stop-Process -Id $oldPid -Force -ErrorAction SilentlyContinue
+            Ok "Servidor viejo detenido (pid $oldPid, puerto $legacyPort)."
+          } else { Warn "El puerto $legacyPort lo usa otro proceso; no se detiene." }
+        } else { Log "No hay servidor viejo escuchando en el puerto $legacyPort." }
+      } catch { Warn "No se pudo revisar el servidor viejo: $($_.Exception.Message)" }
+
+      $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+      $legacyBackup = Join-Path $pbRoot ('legacy-backup-' + $stamp)
+      New-Item -ItemType Directory -Force -Path $legacyBackup | Out-Null
+      foreach ($rel in @('config', 'app\src\license.json', 'app\data\entrena', 'app\data\sim_conversations.json', 'app\data\training_versions.json')) {
+        $src = Join-Path $pbRoot $rel
+        if (Test-Path $src) {
+          $dst = Join-Path $legacyBackup $rel
+          New-Item -ItemType Directory -Force -Path (Split-Path $dst -Parent) | Out-Null
+          Copy-Item -LiteralPath $src -Destination $dst -Recurse -Force -ErrorAction SilentlyContinue
+        }
+      }
+      Ok "Respaldo de la instalacion vieja en $legacyBackup"
+
+      try { Rename-Item -LiteralPath $legacyApp -NewName ('app.viejo-' + $stamp) -Force; Ok "Carpeta vieja retirada: app.viejo-$stamp" } catch { Warn "No se pudo renombrar la carpeta app: $($_.Exception.Message)" }
+      if (Test-Path $legacyCfg) { try { Rename-Item -LiteralPath $legacyCfg -NewName ('config.viejo-' + $stamp) -Force; Ok "Config vieja retirada: config.viejo-$stamp" } catch { Warn "No se pudo renombrar config: $($_.Exception.Message)" } }
+      $legacyStart = Join-Path $pbRoot 'INICIAR_PISTONBOT.cmd'
+      if (Test-Path $legacyStart) { Move-Item -LiteralPath $legacyStart -Destination (Join-Path $legacyBackup 'INICIAR_PISTONBOT.cmd') -Force -ErrorAction SilentlyContinue }
+
+      $deskDir = [Environment]::GetFolderPath('Desktop')
+      $wshC = New-Object -ComObject WScript.Shell
+      Get-ChildItem $deskDir -Filter '*.lnk' -ErrorAction SilentlyContinue | ForEach-Object {
+        try {
+          $sc = $wshC.CreateShortcut($_.FullName)
+          if ($sc.TargetPath -match 'pistonbot-instalador|pistonbot-plan2-instalador|PistonBot-Instalador\.exe|PistonBot-Plan2-Instalador\.exe' -or ($sc.TargetPath -match 'PistonBot\\INICIAR_PISTONBOT\.cmd')) {
+            Move-Item -LiteralPath $_.FullName -Destination (Join-Path $legacyBackup $_.Name) -Force
+            Ok "Acceso viejo retirado: $($_.Name)"
+          }
+        } catch {}
+      }
+      $progsDir = Join-Path $env:LOCALAPPDATA 'Programs'
+      if (Test-Path $progsDir) {
+        Get-ChildItem $progsDir -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^pistonbot-' } | ForEach-Object { Warn "Instalador viejo detectado: $($_.FullName) (desinstalalo desde Configuracion > Aplicaciones)." }
+      }
+      Ok "Limpieza previa completa: la instalacion nueva continua en limpio."
+    } else { Log "No hay instalacion vieja que limpiar." }
+  } catch { Warn "Limpieza previa incompleta: $($_.Exception.Message)" }
+} else { Log "Limpieza previa omitida (-NoCleanup)." }
+
 # --- Instancia: cada instalacion tiene su carpeta, puerto y serial ---
 $instancesRoot = Join-Path $env:LOCALAPPDATA 'PistonBot\instances'
 if (-not $InstanceName -or $InstanceName.Trim() -eq '') { $InstanceName = 'bot-' + (Get-Date -Format 'yyyyMMdd-HHmmss') }
@@ -53,10 +123,6 @@ if (-not $Email -or $Email.Trim() -eq '') { $Email = Read-Host "Correo del usuar
 if (-not $Phone -or $Phone.Trim() -eq '') { $Phone = Read-Host "Numero de WhatsApp del usuario (ej. 51930640071)" }
 $keyHint = ''
 if ($Key -and $Key.Trim().Length -gt 0) { $keyHint = $Key.Substring([Math]::Max(0,$Key.Length-4)) }
-function Log($msg,$level='info'){ $ts=(Get-Date).ToString('HH:mm:ss'); Write-Output "[$ts][$level] $msg" }
-function Ok($msg){ Log $msg 'ok' }
-function Warn($msg){ Log $msg 'warn' }
-function Fail($msg){ Log $msg 'error' }
 
 Log "Iniciando instalacion de PistonBot $Plan"
 # --- Pre-chequeo de virtualizacion/hipervisor (Docker/WSL2 lo necesitan) ---

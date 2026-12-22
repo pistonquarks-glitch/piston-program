@@ -55,6 +55,11 @@ Antes de diagnosticar algo parecido, revisa este archivo primero.
 - Solución: desinstalarlos y usar el EXE publicado en `pistonquarks.store/downloads/PistonBot.exe`.
 - Regla: una sola fuente de instalación: el EXE publicado.
 
+## 2026-12-22 · La instalación vieja no se retiraba antes de actualizar
+- Síntoma: al reinstalar se mezclaban el motor y los puertos con la instalación anterior.
+- Solución: el instalador ahora detecta la instalación legada, detiene solo su servidor, respalda licencia, entrenamiento y conversaciones, renombra `app`/`config` y retira accesos viejos antes de instalar; con `-NoCleanup` se puede omitir.
+- Regla: primero limpiar (de forma reversible), después instalar.
+
 ## 2026-12-20 · Los mensajes del chat parpadeaban
 - Síntoma: el historial de la conversación se redibujaba cada pocos segundos.
 - Causa: doble temporizador de refresco y `innerHTML` reescrito aunque el contenido no cambiara; además el título volvía a "Cargando..." en cada refresco silencioso.
