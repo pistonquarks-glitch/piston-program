@@ -9,33 +9,45 @@
 :root{--bg:#070b0a;--card:#0f1715;--line:rgba(52,211,153,.22);--neon:#34d399;--ink:#ecfdf5;--muted:#93b5ab}
 *{box-sizing:border-box}body{margin:0;font-family:Outfit,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}.wrap{max-width:1200px;margin:0 auto;padding:24px 20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}input{padding:10px;border-radius:10px;border:1px solid var(--line);background:#0b2420;color:var(--ink)}
-.btn{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--neon);color:#042016;font-weight:800;cursor:pointer}
+.btn{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--neon);color:#042016;font-weight:800;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--ink)}
 table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{color:#a7f3d0}
-.muted{color:var(--muted)} .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.muted{color:var(--muted)}.ok{color:var(--neon)}
 </style>
 </head>
 <body><div class="wrap">
   <h1>Panel de registro personal</h1>
-  <p class="muted">Nuevos clientes y promotores registrados por web o por WhatsApp. Usa tu código de acceso.</p>
-  <div class="card"><input id="code" type="password" placeholder="Código de acceso"> <button class="btn" onclick="load()">Cargar</button> <span id="status" class="muted"></span></div>
-  <div class="grid">
-    <div class="card"><h2>Clientes</h2><div style="overflow:auto"><table id="tClientes"><thead><tr><th>Fecha</th><th>Nombre</th><th>Negocio</th><th>WhatsApp</th><th>Plan</th><th>Origen</th></tr></thead><tbody></tbody></table></div></div>
-    <div class="card"><h2>Promotores</h2><div style="overflow:auto"><table id="tPromos"><thead><tr><th>Fecha</th><th>Nombre</th><th>Canal</th><th>WhatsApp</th><th>Plan canje</th><th>Origen</th></tr></thead><tbody></tbody></table></div></div>
+  <p class="muted">Personas que se registraron desde la página de Piston Bot con su correo y WhatsApp. Funciona en línea: no depende de que ninguna PC esté encendida.</p>
+  <div class="card"><input id="code" type="password" placeholder="Código del dueño"> <button class="btn" onclick="load()">Cargar</button> <button class="btn ghost" onclick="forget()">Olvidar código</button> <span id="status" class="muted"></span></div>
+  <div class="card">
+    <h2 style="margin-top:0">Registros</h2>
+    <div style="overflow:auto"><table id="tAll"><thead><tr><th>Fecha</th><th>Correo</th><th>WhatsApp</th><th>Plan</th><th>Origen</th><th>Tipo</th><th>Hablar</th></tr></thead><tbody></tbody></table></div>
   </div>
 </div>
 <script>
+const KEY='pqRegistroCode';
+const saved=localStorage.getItem(KEY);
+if(saved){document.getElementById('code').value=saved;}
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function forget(){localStorage.removeItem(KEY);document.getElementById('code').value='';status.textContent='Código olvidado.';}
 async function load(){
   const code=document.getElementById('code').value.trim();
+  if(!code){status.textContent='Escribe el código del dueño.';return;}
+  localStorage.setItem(KEY,code);
   status.textContent='Cargando...';
-  const r=await fetch('/api/registro/list?code='+encodeURIComponent(code));
-  const d=await r.json();
-  if(!d.ok){status.textContent='Código incorrecto o error.';return;}
-  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const rows=d.items||[];
-  const c=rows.filter(x=>x.tipo==='cliente');
-  const p=rows.filter(x=>x.tipo==='promotor');
-  tClientes.querySelector('tbody').innerHTML=c.map(x=>`<tr><td>${esc(x.ts)}</td><td>${esc(x.nombre)}</td><td>${esc(x.negocio)}</td><td>${esc(x.whatsapp)}</td><td>${esc(x.plan)}</td><td>${esc(x.origen||'web')}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">Sin registros</td></tr>';
-  tPromos.querySelector('tbody').innerHTML=p.map(x=>`<tr><td>${esc(x.ts)}</td><td>${esc(x.nombre)}</td><td>${esc(x.canal)}</td><td>${esc(x.whatsapp)}</td><td>${esc(x.plan)}</td><td>${esc(x.origen||'web')}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">Sin registros</td></tr>';
-  status.textContent=`${c.length} clientes, ${p.length} promotores.`;
+  try{
+    const r=await fetch('/api/registro/list?code='+encodeURIComponent(code));
+    const d=await r.json();
+    if(!r.ok||!d.ok){status.textContent='Código incorrecto.';return;}
+    const rows=(d.items||[]).slice().sort((a,b)=>String(b.ts||'').localeCompare(String(a.ts||'')));
+    document.querySelector('#tAll tbody').innerHTML=rows.map(x=>{
+      const num=String(x.whatsapp||x.telefono||'').replace(/\D/g,'');
+      const wa=num?`<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/${num}">WhatsApp</a>`:'-';
+      const fecha=x.ts?new Date(x.ts).toLocaleString('es-PE'):'';
+      return `<tr><td>${esc(fecha)}</td><td>${esc(x.correo||x.email||'')}</td><td>${esc(num)}</td><td>${esc(x.plan||'')}</td><td>${esc(x.origen||'web')}</td><td>${esc(x.tipo||'')}</td><td>${wa}</td></tr>`;
+    }).join('')||'<tr><td colspan="7" class="muted">Sin registros todavía.</td></tr>';
+    status.textContent=`${rows.length} registro(s) · actualizado ${new Date().toLocaleTimeString('es-PE')}`;
+  }catch(e){status.textContent='Sin conexión con el registro.';}
 }
+if(saved){load();}
 </script></body></html>
