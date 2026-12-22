@@ -1200,34 +1200,138 @@ function userRegSend(){
 
   <section class="section" id="publicaciones">
     <h2>Publicaciones de Piston Bot</h2>
-    <p class="sub">Flyers, imágenes y videos reales del producto. Toca una imagen para ampliarla o reproduce los videos aquí mismo.</p>
-    <div class="media-grid">
-      <figure class="media-item"><img src="/publicaciones/piston-bot/flyer-01.jpg" alt="Flyer promocional de Piston Bot, diseño 1" loading="lazy" onclick="pbLightbox(this)"><figcaption>Flyer promocional · diseño 1</figcaption></figure>
-      <figure class="media-item"><img src="/publicaciones/piston-bot/flyer-02.jpg" alt="Flyer promocional de Piston Bot, diseño 2" loading="lazy" onclick="pbLightbox(this)"><figcaption>Flyer promocional · diseño 2</figcaption></figure>
-      <figure class="media-item"><img src="/publicaciones/piston-bot/flyer-03.jpg" alt="Flyer promocional de Piston Bot, diseño 3" loading="lazy" onclick="pbLightbox(this)"><figcaption>Flyer promocional · diseño 3</figcaption></figure>
-      <figure class="media-item"><video controls preload="metadata" src="/publicaciones/piston-bot/video-01.mp4"></video><figcaption>Video de Piston Bot · 1</figcaption></figure>
-      <figure class="media-item"><video controls preload="metadata" src="/publicaciones/piston-bot/video-02.mp4"></video><figcaption>Video de Piston Bot · 2</figcaption></figure>
-      <figure class="media-item"><img src="/publicaciones/piston-bot/imagen-01.jpg" alt="Publicación de Piston Bot, imagen 1" loading="lazy" onclick="pbLightbox(this)"><figcaption>Publicación · imagen 1</figcaption></figure>
-      <figure class="media-item"><img src="/publicaciones/piston-bot/imagen-02.jpg" alt="Publicación de Piston Bot, imagen 2" loading="lazy" onclick="pbLightbox(this)"><figcaption>Publicación · imagen 2</figcaption></figure>
-      <figure class="media-item"><img src="/publicaciones/piston-bot/imagen-03.jpg" alt="Publicación de Piston Bot, imagen 3" loading="lazy" onclick="pbLightbox(this)"><figcaption>Publicación · imagen 3</figcaption></figure>
+    <p class="sub">Flyers, imágenes y videos reales del producto. Toca cualquiera para abrir el visor y pasa con las flechas al siguiente sin salir.</p>
+    <div class="media-grid" id="pbMediaGrid">
+      <figure class="media-item" data-src="/publicaciones/piston-bot/flyer-01.jpg" data-type="image" data-alt="Flyer promocional de Piston Bot, diseño 1" data-caption="Flyer promocional · diseño 1" onclick="pbOpenMedia(0)" tabindex="0" role="button" aria-label="Abrir Flyer promocional · diseño 1">
+        <img src="/publicaciones/piston-bot/flyer-01.jpg" alt="Flyer promocional de Piston Bot, diseño 1" loading="lazy">
+        <figcaption>Flyer promocional · diseño 1</figcaption>
+      </figure>
+      <figure class="media-item" data-src="/publicaciones/piston-bot/flyer-02.jpg" data-type="image" data-alt="Flyer promocional de Piston Bot, diseño 2" data-caption="Flyer promocional · diseño 2" onclick="pbOpenMedia(1)" tabindex="0" role="button" aria-label="Abrir Flyer promocional · diseño 2">
+        <img src="/publicaciones/piston-bot/flyer-02.jpg" alt="Flyer promocional de Piston Bot, diseño 2" loading="lazy">
+        <figcaption>Flyer promocional · diseño 2</figcaption>
+      </figure>
+      <figure class="media-item" data-src="/publicaciones/piston-bot/flyer-03.jpg" data-type="image" data-alt="Flyer promocional de Piston Bot, diseño 3" data-caption="Flyer promocional · diseño 3" onclick="pbOpenMedia(2)" tabindex="0" role="button" aria-label="Abrir Flyer promocional · diseño 3">
+        <img src="/publicaciones/piston-bot/flyer-03.jpg" alt="Flyer promocional de Piston Bot, diseño 3" loading="lazy">
+        <figcaption>Flyer promocional · diseño 3</figcaption>
+      </figure>
+      <figure class="media-item" data-src="/publicaciones/piston-bot/video-01.mp4" data-type="video" data-alt="Video de Piston Bot · 1" data-caption="Video de Piston Bot · 1" onclick="pbOpenMedia(3)" tabindex="0" role="button" aria-label="Abrir Video de Piston Bot · 1">
+        <video preload="metadata" muted playsinline poster="/publicaciones/piston-bot/poster-video-01.jpg" src="/publicaciones/piston-bot/video-01.mp4"></video><span class="media-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+        <figcaption>Video de Piston Bot · 1</figcaption>
+      </figure>
+      <figure class="media-item" data-src="/publicaciones/piston-bot/video-02.mp4" data-type="video" data-alt="Video de Piston Bot · 2" data-caption="Video de Piston Bot · 2" onclick="pbOpenMedia(4)" tabindex="0" role="button" aria-label="Abrir Video de Piston Bot · 2">
+        <video preload="metadata" muted playsinline poster="/publicaciones/piston-bot/poster-video-02.jpg" src="/publicaciones/piston-bot/video-02.mp4"></video><span class="media-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+        <figcaption>Video de Piston Bot · 2</figcaption>
+      </figure>
+      <figure class="media-item" data-src="/publicaciones/piston-bot/imagen-01.jpg" data-type="image" data-alt="Publicación de Piston Bot, imagen 1" data-caption="Publicación · imagen 1" onclick="pbOpenMedia(5)" tabindex="0" role="button" aria-label="Abrir Publicación · imagen 1">
+        <img src="/publicaciones/piston-bot/imagen-01.jpg" alt="Publicación de Piston Bot, imagen 1" loading="lazy">
+        <figcaption>Publicación · imagen 1</figcaption>
+      </figure>
+      <figure class="media-item" data-src="/publicaciones/piston-bot/imagen-02.jpg" data-type="image" data-alt="Publicación de Piston Bot, imagen 2" data-caption="Publicación · imagen 2" onclick="pbOpenMedia(6)" tabindex="0" role="button" aria-label="Abrir Publicación · imagen 2">
+        <img src="/publicaciones/piston-bot/imagen-02.jpg" alt="Publicación de Piston Bot, imagen 2" loading="lazy">
+        <figcaption>Publicación · imagen 2</figcaption>
+      </figure>
+      <figure class="media-item" data-src="/publicaciones/piston-bot/imagen-03.jpg" data-type="image" data-alt="Publicación de Piston Bot, imagen 3" data-caption="Publicación · imagen 3" onclick="pbOpenMedia(7)" tabindex="0" role="button" aria-label="Abrir Publicación · imagen 3">
+        <img src="/publicaciones/piston-bot/imagen-03.jpg" alt="Publicación de Piston Bot, imagen 3" loading="lazy">
+        <figcaption>Publicación · imagen 3</figcaption>
+      </figure>
     </div>
   </section>
-  <div id="pbLightbox" class="pb-lightbox" hidden onclick="this.hidden=true"><img id="pbLightboxImg" alt=""></div>
+  <div id="pbViewer" class="pb-viewer" hidden role="dialog" aria-modal="true" aria-label="Visor multimedia de Piston Bot">
+    <div class="pb-v-top"><span id="pbViewerCount"></span><button class="pb-v-close" type="button" onclick="pbCloseViewer()" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <button class="pb-v-arrow prev" type="button" onclick="pbMoveMedia(-1)" aria-label="Anterior"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="pb-v-stage">
+      <img id="pbViewerImg" alt="">
+      <video id="pbViewerVideo" controls playsinline></video>
+    </div>
+    <button class="pb-v-arrow next" type="button" onclick="pbMoveMedia(1)" aria-label="Siguiente"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    <div class="pb-v-caption" id="pbViewerCaption"></div>
+  </div>
   <style>
   .media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:14px}
-  .media-item{margin:0;background:#0f1715;border-radius:14px;overflow:hidden}
-  .media-item img,.media-item video{width:100%;display:block;aspect-ratio:4/3;object-fit:cover}
-  .media-item img{cursor:zoom-in}
+  .media-item{margin:0;background:#0f1715;border-radius:14px;overflow:hidden;cursor:zoom-in;position:relative;outline:none}
+  .media-item:focus-visible{box-shadow:0 0 0 3px #34d399}
+  .media-item img,.media-item video{width:100%;display:block;aspect-ratio:4/3;object-fit:cover;pointer-events:none}
   .media-item video{aspect-ratio:16/9;background:#000}
+  .media-play{position:absolute;top:calc(50% - 26px);left:calc(50% - 26px);width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;pointer-events:none}
   .media-item figcaption{padding:8px 10px;font-size:.78rem;color:#93b5ab}
   html[data-theme="dark"] .media-item figcaption{color:#8fa77a}
-  .pb-lightbox{position:fixed;inset:0;background:rgba(0,0,0,.86);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
-  .pb-lightbox[hidden]{display:none}
-  .pb-lightbox img{max-width:94vw;max-height:92vh;border-radius:10px}
+  .pb-viewer{position:fixed;inset:0;background:rgba(2,6,4,.94);z-index:10001;display:flex;align-items:center;justify-content:center;padding:18px}
+  .pb-viewer[hidden]{display:none}
+  .pb-v-stage{max-width:92vw;max-height:82vh;display:flex;align-items:center;justify-content:center}
+  .pb-v-stage img{max-width:92vw;max-height:82vh;border-radius:10px;display:block}
+  .pb-v-stage video{max-width:92vw;max-height:82vh;border-radius:10px;display:none;background:#000}
+  .pb-v-top{position:absolute;top:10px;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 16px;color:#d9f5c8;font-size:.85rem;font-weight:700}
+  .pb-v-close{background:rgba(255,255,255,.1);border:none;color:#fff;width:40px;height:40px;border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+  .pb-v-arrow{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:none;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background .2s}
+  .pb-v-arrow:hover{background:rgba(52,211,153,.55)}
+  .pb-v-arrow.prev{left:14px}.pb-v-arrow.next{right:14px}
+  .pb-v-caption{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#cfe8b8;font-size:.82rem;padding:0 60px}
+  @media(max-width:560px){.pb-v-arrow{width:42px;height:42px}.pb-v-arrow.prev{left:6px}.pb-v-arrow.next{right:6px}.pb-v-caption{font-size:.72rem}}
   </style>
   <script>
-  function pbLightbox(img){var lb=document.getElementById('pbLightbox'),im=document.getElementById('pbLightboxImg');if(!lb||!im)return;im.src=img.src;im.alt=img.alt||'';lb.hidden=false;}
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){var lb=document.getElementById('pbLightbox');if(lb)lb.hidden=true;}});
+  var pbMedia = [];
+  (function(){
+    var items = document.querySelectorAll('#pbMediaGrid .media-item');
+    for (var i = 0; i < items.length; i++) {
+      pbMedia.push({
+        src: items[i].getAttribute('data-src'),
+        type: items[i].getAttribute('data-type') || 'image',
+        alt: items[i].getAttribute('data-alt') || '',
+        caption: items[i].getAttribute('data-caption') || ''
+      });
+    }
+  })();
+  var pbIndex = 0;
+  function pbOpenMedia(i){
+    pbIndex = i || 0;
+    pbViewerShow();
+    var v = document.getElementById('pbViewer');
+    if (v) v.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function pbCloseViewer(){
+    var v = document.getElementById('pbViewer');
+    if (v) v.hidden = true;
+    var vid = document.getElementById('pbViewerVideo');
+    if (vid) { try { vid.pause(); vid.removeAttribute('src'); vid.load(); } catch(e){} }
+    document.body.style.overflow = '';
+  }
+  function pbMoveMedia(dir){
+    if (!pbMedia.length) return;
+    pbIndex = (pbIndex + dir + pbMedia.length) % pbMedia.length;
+    pbViewerShow();
+  }
+  function pbViewerShow(){
+    var it = pbMedia[pbIndex];
+    if (!it) return;
+    var img = document.getElementById('pbViewerImg');
+    var vid = document.getElementById('pbViewerVideo');
+    var cap = document.getElementById('pbViewerCaption');
+    var cnt = document.getElementById('pbViewerCount');
+    if (it.type === 'video') {
+      if (img) img.style.display = 'none';
+      if (vid) { vid.style.display = 'block'; vid.src = it.src; try { vid.play().catch(function(){}); } catch(e){} }
+    } else {
+      if (vid) { try { vid.pause(); vid.style.display = 'none'; vid.removeAttribute('src'); vid.load(); } catch(e){} }
+      if (img) { img.style.display = 'block'; img.src = it.src; img.alt = it.alt; }
+    }
+    if (cap) cap.textContent = it.caption;
+    if (cnt) cnt.textContent = (pbIndex + 1) + ' / ' + pbMedia.length;
+  }
+  document.addEventListener('keydown', function(e){
+    var v = document.getElementById('pbViewer');
+    if (!v || v.hidden) return;
+    if (e.key === 'ArrowLeft') pbMoveMedia(-1);
+    else if (e.key === 'ArrowRight') pbMoveMedia(1);
+    else if (e.key === 'Escape') pbCloseViewer();
+  });
+  (function(){
+    var v = document.getElementById('pbViewer');
+    if (!v) return;
+    var x0 = null;
+    v.addEventListener('touchstart', function(e){ x0 = e.changedTouches[0].clientX; }, {passive:true});
+    v.addEventListener('touchend', function(e){ if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) pbMoveMedia(dx > 0 ? -1 : 1); }, {passive:true});
+  })();
   </script>
 
   <!-- Precios unicos: Plan 1 S/300/S/4,000 (500 respuestas); Plan 2 S/700/S/12,000 (1,000 pensados + 1M tokens; permanente 5M tokens x6m); Plan 3 S/1,300/S/15,000 (3,000 pensados + 3M tokens + OCR; permanente 5M tokens x8m). -->
