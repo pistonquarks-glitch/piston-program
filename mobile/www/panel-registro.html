@@ -23,6 +23,10 @@ table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{border-bottom:1
     <h2 style="margin-top:0">Registros</h2>
     <div style="overflow:auto"><table id="tAll"><thead><tr><th>Fecha</th><th>Correo</th><th>WhatsApp</th><th>Plan</th><th>Origen</th><th>Tipo</th><th>Hablar</th></tr></thead><tbody></tbody></table></div>
   </div>
+  <div class="card">
+    <h2 style="margin-top:0">Citas registradas</h2>
+    <div style="overflow:auto"><table id="tCitas"><thead><tr><th>Registrada</th><th>Nombre</th><th>Día</th><th>Hora</th><th>Negocio</th></tr></thead><tbody></tbody></table></div>
+  </div>
 </div>
 <script>
 const KEY='pqRegistroCode';
@@ -39,14 +43,18 @@ async function load(){
     const r=await fetch('/api/registro/list?code='+encodeURIComponent(code));
     const d=await r.json();
     if(!r.ok||!d.ok){status.textContent='Código incorrecto.';return;}
-    const rows=(d.items||[]).slice().sort((a,b)=>String(b.ts||'').localeCompare(String(a.ts||'')));
+    const all=(d.items||[]).slice().sort((a,b)=>String(b.ts||'').localeCompare(String(a.ts||'')));
+    const citas=all.filter(x=>x.tipo==='cita');
+    const rows=all.filter(x=>x.tipo!=='cita');
+    const fechaCita=x=>x.ts?new Date(x.ts).toLocaleString('es-PE'):'';
+    document.querySelector('#tCitas tbody').innerHTML=citas.map(x=>`<tr><td>${esc(fechaCita(x))}</td><td>${esc(x.nombre||'')}</td><td>${esc(x.dia||'')}</td><td>${esc(x.hora||'')}</td><td>${esc(x.negocio||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Sin citas todavía.</td></tr>';
     document.querySelector('#tAll tbody').innerHTML=rows.map(x=>{
       const num=String(x.whatsapp||x.telefono||'').replace(/\D/g,'');
       const wa=num?`<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/${num}">WhatsApp</a>`:'-';
       const fecha=x.ts?new Date(x.ts).toLocaleString('es-PE'):'';
       return `<tr><td>${esc(fecha)}</td><td>${esc(x.correo||x.email||'')}</td><td>${esc(num)}</td><td>${esc(x.plan||'')}</td><td>${esc(x.origen||'web')}</td><td>${esc(x.tipo||'')}</td><td>${wa}</td></tr>`;
     }).join('')||'<tr><td colspan="7" class="muted">Sin registros todavía.</td></tr>';
-    status.textContent=`${rows.length} registro(s) · actualizado ${new Date().toLocaleTimeString('es-PE')}`;
+    status.textContent=`${rows.length} registro(s), ${citas.length} cita(s) · actualizado ${new Date().toLocaleTimeString('es-PE')}`;
   }catch(e){status.textContent='Sin conexión con el registro.';}
 }
 if(saved){load();}

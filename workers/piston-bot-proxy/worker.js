@@ -359,9 +359,9 @@ export default {
       // --- Alianzas / registro ---
       if (p === '/alianzas-piston-bot') return asset(env, request, '/alianzas-piston-bot.html');
       if (p === '/registro-piston-bot') return asset(env, request, '/registro-piston-bot.html');
-      if ((p === '/api/registro/cliente' || p === '/api/registro/promotor') && request.method === 'POST') {
+      if ((p === '/api/registro/cliente' || p === '/api/registro/promotor' || p === '/api/registro/cita') && request.method === 'POST') {
         const b = await request.json().catch(() => ({}));
-        const tipo = p.endsWith('/promotor') ? 'promotor' : 'cliente';
+        const tipo = p.endsWith('/promotor') ? 'promotor' : (p.endsWith('/cita') ? 'cita' : 'cliente');
         // Rate-limit por IP: máx 10 registros/min (anti-spam/flood al KV)
         const ipReg = request.headers.get('CF-Connecting-IP') || 'unknown';
         const rlKey = 'RLREG:' + ipReg + ':' + Math.floor(Date.now() / 60000);
@@ -369,7 +369,7 @@ export default {
         if (rlCount >= 10) return json({ ok: false, error: 'rate_limited' }, 429);
         await env.PISTON_SIM.put(rlKey, String(rlCount + 1), { expirationTtl: 120 }).catch(() => {});
         // Allowlist + limpieza: solo campos conocidos, sin tags HTML, recortados (anti XSS almacenado/spam)
-        const ALLOWED = ['nombre','correo','email','telefono','whatsapp','negocio','rubro','sector','plan','servicio','canal','notas','mensaje','origen'];
+        const ALLOWED = ['nombre','correo','email','telefono','whatsapp','negocio','rubro','sector','plan','servicio','canal','notas','mensaje','origen','dia','hora'];
         const clean = {};
         for (const k of ALLOWED) {
           if (b[k] === undefined || b[k] === null) continue;
