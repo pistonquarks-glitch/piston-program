@@ -24,6 +24,7 @@ const contactProfile = require('./contactProfile');
 const companyFacts = require('./companyFacts');
 const truthGuard = require('./truthGuard');
 const topicGate = require('./topicGate');
+const chatAgentsMod = require('./chatAgents');
 
 const PORT = parseInt(process.env.PORT || '2013', 10);
 const ADMIN_BIND = process.env.ADMIN_BIND || '127.0.0.1';
@@ -43,6 +44,23 @@ const SESSION_NAME = process.env.SESSION_NAME || 'Principal';
 const SESSION_SLUG = process.env.SESSION_SLUG || 'principal';
 try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch (e) {}
 try { contactProfile.init(path.join(DATA_DIR, 'contacts_profile.json')); } catch (e) { /* no romper arranque */ }
+let chatAgents = null;
+try { chatAgents = new chatAgentsMod.ChatAgents(DATA_DIR); } catch (e) { chatAgents = null; }
+async function runOpenCodeTask(task) {
+    const clean = (s) => String(s || '').replace(/["&|<>^%\r\n]+/g, ' ').slice(0, 4000);
+    const prompt = ('Eres OpenCode en la PC del dueno de Piston Bot. Tarea recibida por WhatsApp del dueno: ' + clean(task && task.text) + '\nEstado resumido:\n' + (chatAgents ? chatAgents.summaryText() : '') + '\nReglas: solo analiza y propone. No instales ni ejecutes codigo de repositorios desconocidos, no envies mensajes de WhatsApp, no toques credenciales ni claves. Si hay un repo o pagina, explica que se necesitaria para implementarlo en Piston Bot paso a paso. Responde en espanol, breve y accionable.').slice(0, 6000);
+    return await new Promise((resolve) => {
+        let child = null;
+        try { child = spawn('opencode', ['run', prompt], { cwd: path.join(__dirname, '..', '..'), shell: true, windowsHide: true }); } catch (e) { resolve({ ok: false, error: String((e && e.message) || e) }); return; }
+        let out = ''; let err = '';
+        const timer = setTimeout(() => { try { child.kill(); } catch (e) {} }, 180000);
+        if (child.stdout) child.stdout.on('data', (d) => { out += d; if (out.length > 30000) out = out.slice(0, 30000); });
+        if (child.stderr) child.stderr.on('data', (d) => { err += d; if (err.length > 4000) err = err.slice(0, 4000); });
+        child.on('error', (e) => { clearTimeout(timer); resolve({ ok: false, error: String((e && e.message) || e) }); });
+        child.on('close', (code) => { clearTimeout(timer); resolve({ ok: code === 0 && !!out.trim(), code, out: out.trim(), error: err.trim().slice(0, 500) }); });
+    });
+}
+
 const salesStore = new SalesStore(DATA_DIR);
 const proofStore = new ProofStore(DATA_DIR);
 const CLIENTS_ROOT = clientLaunchers.CLIENTS_ROOT;
@@ -1981,6 +1999,29 @@ const server = http.createServer(async (req, res) => {
                 // Notas de voz: transcribir audio -> texto y procesar como mensaje normal.
                 const pType = String((payload && (payload.type || (payload._data && payload._data.type))) || '').toLowerCase();
                 const pMime = String((payload && (payload.mimetype || (payload.media && payload.media.mimetype) || (payload._data && payload._data.mimetype))) || '').toLowerCase();
+                const chatAgentProfile = (() => { try { return chatAgents ? chatAgents.resolve({ jid: remoteJid, altIds, name: (contactInfo && (contactInfo.name || contactInfo.pushname)) || senderName || '', isGroup: String(remoteJid || '').endsWith('@g.us') }) : null; } catch (e) { return null; } })();
+                let chatAgentScopeNote = '';
+                if (chatAgentProfile && chatAgentProfile.id === 'pistonquarks') chatAgentScopeNote = String(chatAgentProfile.instructions || '');
+                const chatAgentWaId = String((payload && (payload.id || payload.messageId || (payload._data && (payload._data.id || payload._data.messageId)))) || '').trim();
+                if (chatAgentProfile && chatAgentProfile.autoReply === 'never' && (pType === 'video' || /video/.test(pMime))) {
+                    let _videoTranscript = '';
+                    try {
+                        const _vidId = String((payload && (payload.id || payload.messageId || (payload._data && (payload._data.id || payload._data.messageId)))) || '').trim();
+                        const _vidBuf = _vidId ? await downloadMediaBuffer(sessionId, String((payload && (payload.chatId || payload.from)) || remoteJid), _vidId) : null;
+                        if (_vidBuf && _vidBuf.length) {
+                            const _tmpIn = path.join(os.tmpdir(), 'piston-vid-' + Date.now() + '.mp4');
+                            const _tmpWav = _tmpIn + '.wav';
+                            try {
+                                fs.writeFileSync(_tmpIn, _vidBuf);
+                                const _ffOk = await new Promise((res) => { try { require('child_process').execFile('ffmpeg', ['-y', '-i', _tmpIn, '-ac', '1', '-ar', '16000', _tmpWav], { timeout: 60000 }, (e) => res(!e && fs.existsSync(_tmpWav))); } catch (e) { res(false); } });
+                                if (_ffOk) { const _trv = await transcribeAudio(fs.readFileSync(_tmpWav), 'audio/wav'); if (_trv && _trv.ok && _trv.text) _videoTranscript = String(_trv.text); }
+                            } catch (e) {} finally { try { fs.unlinkSync(_tmpWav); } catch (e) {} try { fs.unlinkSync(_tmpIn); } catch (e) {} }
+                        }
+                    } catch (e) {}
+                    try { if (chatAgents) chatAgents.capture({ profile: chatAgentProfile, jid: remoteJid, senderName, text: _videoTranscript || msgText, waId: chatAgentWaId, mediaType: pType, mediaMime: pMime, fromMe }); } catch (e) {}
+                    logEvent('info', 'chat_agent_captured', { sessionId, from: remoteJid, profile: chatAgentProfile.id, kind: 'video', transcribed: !!_videoTranscript });
+                    return;
+                }
                 const isVoice = pType === 'ptt' || pType === 'audio' || pType === 'voice' || /audio|ogg|opus|mp4|m4a|wav/.test(pMime);
                 if (isVoice) {
                     const vMsgId = String(payload?.id || payload?.messageId || payload?._data?.id || '').trim();
@@ -2008,6 +2049,64 @@ const server = http.createServer(async (req, res) => {
                 }
 
                 // Activación diferida: el agente de WhatsApp pide abrir SOLO su puente.
+                // Agentes por conversacion: grupos observados (REPOS/Videos) nunca responden; el chat del dueno habla con su agente.
+                if (chatAgentProfile && chatAgentProfile.autoReply === 'never') {
+                    let _capItems = [];
+                    try { if (chatAgents) _capItems = chatAgents.capture({ profile: chatAgentProfile, jid: remoteJid, senderName, text: msgText, waId: chatAgentWaId, fromMe }); } catch (e) {}
+                    logEvent('info', 'chat_agent_captured', { sessionId, from: remoteJid, profile: chatAgentProfile.id, items: _capItems.length });
+                    return;
+                }
+                if (chatAgents && chatAgentProfile && chatAgentProfile.id === 'owner-control' && msgText && !isImagePayload(payload)) {
+                    const _rawOwner = String(msgText).trim();
+                    const _isOwnerCmdBlocked = /^(AUTORIZAR|ACTIVAR MOTOR|DESACTIVAR)\b/i.test(_rawOwner);
+                    const _botEchoOwner = conversationGate.isBotEcho(remoteJid, msgText) || conversationGate.isRecentBotText(remoteJid, msgText) || /^(ALERTA|MOTOR BLOQUEADO|LISTO\. MOTOR)/i.test(_rawOwner);
+                    const _ownerSender = fromMe || String(remoteJid || '').replace(/\D/g, '') === chatAgents.ownerDigits || (altIds || []).some((x) => String(x || '').replace(/\D/g, '') === chatAgents.ownerDigits);
+                    if (!_isOwnerCmdBlocked && !_botEchoOwner && _ownerSender) {
+                        const _raw = _rawOwner.replace(/^(AGENTE|OPENCODE|PISTON AGENTE)\s*[:\-]\s*/i, '');
+                        const _cmd = _raw.toUpperCase();
+                        if (/^(ESTADO|RESUMEN|STATUS)\b/.test(_cmd)) {
+                            await sendToWhatsApp(sessionId, remoteJid, 'Estado de tu agente:\n' + chatAgents.summaryText());
+                            logEvent('info', 'owner_agent_status', { sessionId, from: remoteJid });
+                            return;
+                        }
+                        if (/^REPOS\b/.test(_cmd)) {
+                            const _rows = chatAgents.list('repos', 15);
+                            const _txt = _rows.length ? ('REPOS capturados (' + _rows.length + ' ultimos):\n' + _rows.map((x) => '- [' + x.kind + '] ' + String(x.value).slice(0, 220)).join('\n')) : 'Sin capturas en REPOS todavia.';
+                            await sendToWhatsApp(sessionId, remoteJid, _txt);
+                            logEvent('info', 'owner_agent_repos', { sessionId, from: remoteJid, count: _rows.length });
+                            return;
+                        }
+                        if (/^VIDEOS\b/.test(_cmd)) {
+                            const _rows = chatAgents.list('videos', 15);
+                            const _txt = _rows.length ? ('Videos capturados (' + _rows.length + ' ultimos):\n' + _rows.map((x) => '- [' + x.kind + '] ' + String(x.value).slice(0, 220)).join('\n')) : 'Sin videos capturados todavia.';
+                            await sendToWhatsApp(sessionId, remoteJid, _txt);
+                            logEvent('info', 'owner_agent_videos', { sessionId, from: remoteJid, count: _rows.length });
+                            return;
+                        }
+                        if (/^TAREA\s+/i.test(_raw)) {
+                            const _taskText = _raw.replace(/^TAREA\s+/i, '').trim();
+                            const _task = chatAgents.createTask(_taskText, String(remoteJid || ''));
+                            await sendToWhatsApp(sessionId, remoteJid, 'Tarea registrada (' + _task.id + '). La ejecuto con OpenCode en esta PC; solo analiza y propone, no instala nada sin tu OK.');
+                            const _run = await runOpenCodeTask(_task);
+                            if (_run && _run.ok && _run.out) {
+                                try { fs.mkdirSync(path.join(DATA_DIR, 'reports'), { recursive: true }); fs.writeFileSync(path.join(DATA_DIR, 'reports', _task.id + '.md'), _run.out, 'utf8'); } catch (e) {}
+                                chatAgents.updateTask(_task.id, { status: 'done', report: 'reports/' + _task.id + '.md' });
+                                await sendToWhatsApp(sessionId, remoteJid, ('Tarea ' + _task.id + ' lista. Resumen:\n' + String(_run.out).slice(0, 1500)));
+                            } else {
+                                chatAgents.updateTask(_task.id, { status: 'pending_opencode', error: String((_run && (_run.error || _run.out)) || 'sin salida').slice(0, 300) });
+                                await sendToWhatsApp(sessionId, remoteJid, 'La tarea ' + _task.id + ' quedó registrada para OpenCode en esta PC. No se instaló nada; revisa ESTADO para verla.');
+                            }
+                            logEvent('info', 'owner_agent_task', { sessionId, from: remoteJid, task: _task.id, ok: !!(_run && _run.ok) });
+                            return;
+                        }
+                        const _ownerCtx = String(chatAgentProfile.instructions || '') + '\n\n' + chatAgents.summaryText();
+                        const _ownerAi = await callAI(_raw, 'owner-agent:' + String(remoteJid || sessionId), _ownerCtx);
+                        await sendToWhatsApp(sessionId, remoteJid, (_ownerAi && String(_ownerAi).trim()) ? String(_ownerAi).trim() : 'Sin IA configurada en este motor. Usa TAREA: ... para OpenCode en esta PC o revisa la clave IA en Configuración.');
+                        logEvent('info', 'owner_agent_chat', { sessionId, from: remoteJid, replied: !!_ownerAi });
+                        return;
+                    }
+                }
+
                 if (/^(activar\s+(mi\s+)?(puente|sesi[oó]n|bot)|iniciar\s+(mi\s+)?(puente|sesi[oó]n|bot)|conectar\s+(mi\s+)?whatsapp|abrir\s+(mi\s+)?sesi[oó]n)\b/i.test(msgText)) {
                     logEvent('info', 'lazy_session_requested', { sessionId, from: remoteJid });
                     await sendToWhatsApp(sessionId, remoteJid, 'Activando tu puente. Solo se abrirá tu sesión, no las demás.');
@@ -2466,7 +2565,7 @@ const server = http.createServer(async (req, res) => {
 
                 console.log('Consultando a IA (' + BOT_MODEL + ' via ' + BOT_PROVIDER + ')...');
                 const isNewConv = String(gateDecision.reason || '').includes('new_chat');
-                const chatCtx = '[Contexto de conversación] chat=' + String(remoteJid || '') + ' | estado=' + (isNewConv ? 'primer_contacto' : 'conversacion_activa') + ' | usa solo historial de este chat, no inventes datos ni mezcles clientes.\n\n' + contactProfile.promptBlock(remoteJid) + '\n\n' + companyFacts.promptBlock();
+                const chatCtx = (chatAgentScopeNote ? chatAgentScopeNote + '\n\n' : '') + '[Contexto de conversación] chat=' + String(remoteJid || '') + ' | estado=' + (isNewConv ? 'primer_contacto' : 'conversacion_activa') + ' | usa solo historial de este chat, no inventes datos ni mezcles clientes.\n\n' + contactProfile.promptBlock(remoteJid) + '\n\n' + companyFacts.promptBlock();
                 const aiResponse = await callAI(msgText, String(remoteJid || sessionId), chatCtx);
                 console.log('AI Respuesta:', aiResponse);
 
@@ -2519,6 +2618,11 @@ const server = http.createServer(async (req, res) => {
         }
         html = html.replace('</head>', '<script>if(location.pathname.endsWith("/cliente")){history.replaceState(null,"","/admin?mode=cliente");}</script></head>');
         res.end(html);
+        return;
+        } else if (pathname === '/admin/chat-agents' && req.method === 'GET') {
+        try {
+            sendJson(res, 200, { ok: true, ownerDigits: chatAgents ? chatAgents.ownerDigits : '', profiles: chatAgentsMod.PROFILES, counts: chatAgents ? chatAgents.counts() : {}, repos: chatAgents ? chatAgents.list('repos', 20) : [], videos: chatAgents ? chatAgents.list('videos', 20) : [], tasks: chatAgents ? chatAgents.listTasks(20) : [], summary: chatAgents ? chatAgents.summaryText() : '' });
+        } catch (e) { sendJson(res, 200, { ok: false, error: String((e && e.message) || e) }); }
         return;
     } else if (pathname === '/admin/chats/meta' && req.method === 'GET') {
         try {
@@ -2575,7 +2679,7 @@ const server = http.createServer(async (req, res) => {
             try { if (!state.name && !state.pushname) { const p = contactProfile.get(jid); if (p && (p.name || p.pushname)) state.name = p.name || p.pushname; } } catch (e) {}
         }
         res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ jid, events: chatEvents(jid, limit), state }));
+        res.end(JSON.stringify({ jid, events: chatEvents(jid, limit), state, agent: (() => { try { return chatAgents ? chatAgents.resolve({ jid, altIds: [jid], name: (state && (state.name || state.pushname)) || '' }) : null; } catch (e) { return null; } })() }));
         return;
     } else if (pathname === '/admin/directives' && req.method === 'GET') {
         res.writeHead(200, { 'Content-Type': 'application/json' });

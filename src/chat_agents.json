@@ -1,0 +1,5 @@
+{
+  "ownerDigits": "51930640071",
+  "assign": {},
+  "nota": "Agentes por conversacion. assign mapea jid o digitos a profileId (owner-control, repos, videos, pistonquarks). Sin assign se resuelve por numero del dueno y por nombre del chat (REPOS, Videos ejemplo de codigo, *Quarks)."
+}
