@@ -48,7 +48,9 @@ let chatAgents = null;
 try { chatAgents = new chatAgentsMod.ChatAgents(DATA_DIR); } catch (e) { chatAgents = null; }
 async function runOpenCodeTask(task) {
     const clean = (s) => String(s || '').replace(/["&|<>^%\r\n]+/g, ' ').slice(0, 4000);
-    const prompt = ('Eres OpenCode en la PC del dueno de Piston Bot. Tarea recibida por WhatsApp del dueno: ' + clean(task && task.text) + '\nEstado resumido:\n' + (chatAgents ? chatAgents.summaryText() : '') + '\nReglas: solo analiza y propone. No instales ni ejecutes codigo de repositorios desconocidos, no envies mensajes de WhatsApp, no toques credenciales ni claves. Si hay un repo o pagina, explica que se necesitaria para implementarlo en Piston Bot paso a paso. Responde en espanol, breve y accionable.').slice(0, 6000);
+        const _taskLow = String((task && task.text) || '').toLowerCase();
+    const _advisorP = /repo|program|python|javascript|codigo|github|api|deploy|instalar|npm|node/.test(_taskLow) ? (chatAgentsMod.PROFILES['repos'] || {}) : (/video|marketing|contenido|guion|reel|tiktok|youtube|flyer/.test(_taskLow) ? (chatAgentsMod.PROFILES['videos'] || {}) : (chatAgentsMod.PROFILES['owner-control'] || {}));
+    const prompt = ('Eres OpenCode en la PC del dueno de Piston Bot. Tarea recibida por WhatsApp del dueno: ' + clean(task && task.text) + '\nEstado resumido:\n' + (chatAgents ? chatAgents.summaryText() : '') + '\nReglas: solo analiza y propone. No instales ni ejecutes codigo de repositorios desconocidos, no envies mensajes de WhatsApp, no toques credenciales ni claves. Si hay un repo o pagina, explica que se necesitaria para implementarlo en Piston Bot paso a paso. Responde en espanol, breve y accionable. Personalidad del asesor a cargo: ' + String(_advisorP.instructions || '') + ' Actua solo sobre lo pedido explicitamente; no agregues temas no pedidos ni mensajes espontaneos.').slice(0, 6000);
     return await new Promise((resolve) => {
         let child = null;
         try { child = spawn('opencode', ['run', prompt], { cwd: path.join(__dirname, '..', '..'), shell: true, windowsHide: true }); } catch (e) { resolve({ ok: false, error: String((e && e.message) || e) }); return; }
@@ -2099,7 +2101,7 @@ const server = http.createServer(async (req, res) => {
                             logEvent('info', 'owner_agent_task', { sessionId, from: remoteJid, task: _task.id, ok: !!(_run && _run.ok) });
                             return;
                         }
-                        const _ownerCtx = String(chatAgentProfile.instructions || '') + '\n\n' + chatAgents.summaryText();
+                        const _ownerCtx = String(chatAgentProfile.instructions || '') + '\n\nAsesores internos (usa su personalidad solo si el dueño pide ese tema):\n' + String((chatAgentsMod.PROFILES['repos'] || {}).instructions || '') + '\n' + String((chatAgentsMod.PROFILES['videos'] || {}).instructions || '') + '\n\n' + chatAgents.summaryText();
                         const _ownerAi = await callAI(_raw, 'owner-agent:' + String(remoteJid || sessionId), _ownerCtx);
                         await sendToWhatsApp(sessionId, remoteJid, (_ownerAi && String(_ownerAi).trim()) ? String(_ownerAi).trim() : 'Sin IA configurada en este motor. Usa TAREA: ... para OpenCode en esta PC o revisa la clave IA en Configuración.');
                         logEvent('info', 'owner_agent_chat', { sessionId, from: remoteJid, replied: !!_ownerAi });
@@ -2630,7 +2632,15 @@ const server = http.createServer(async (req, res) => {
             const requested = String(u.searchParams.get('jids') || '').split(',').map(x => x.trim()).filter(Boolean);
             const jids = requested.length ? requested : summarizeChats(500).map(c => c.jid);
             const result = {};
+            let _waGroupsById = null;
+            try {
+                const _rgs = await waRequest('/api/sessions/' + encodeURIComponent(LAST_SESSION_ID || 'default') + '/groups', 'GET', null, 12000);
+                const _glist = (_rgs && Array.isArray(_rgs.data)) ? _rgs.data : [];
+                _waGroupsById = {};
+                for (const _g of _glist) { const _gid = String(_g.id || _g.jid || ''); if (_gid) _waGroupsById[_gid] = String(_g.subject || _g.name || ''); }
+            } catch (e) {}
             for (const jid of jids) {
+                if (jid.endsWith('@g.us') && _waGroupsById && _waGroupsById[jid]) { result[jid] = { at: Date.now(), name: _waGroupsById[jid], number: '', realJid: jid }; continue; }
                 const cached = chatMetaCache[jid];
                 if (cached && (Date.now() - (cached.at || 0)) < 86400000) { result[jid] = cached; continue; }
                 try {
@@ -2660,6 +2670,20 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ chats: summarizeChats(limit), sessionId: LAST_SESSION_ID }));
         return;
+        } else if (pathname === '/admin/chat-media' && req.method === 'GET') {
+        try {
+            const u = new URL(req.url, 'http://localhost');
+            const chatId = String(u.searchParams.get('chatId') || '').trim();
+            const messageId = String(u.searchParams.get('messageId') || '').trim();
+            const mimeQ = String(u.searchParams.get('mime') || '').trim();
+            if (!chatId || !messageId) { res.writeHead(400); res.end(); return; }
+            const sidM = String(((readJsonFileSafe(path.join(DATA_DIR, 'license.json')) || {}).whatsappSessionId) || LAST_SESSION_ID || '').trim();
+            const buf = sidM ? await downloadMediaBuffer(sidM, chatId, messageId) : null;
+            if (!buf || !buf.length) { res.writeHead(404); res.end(); return; }
+            res.writeHead(200, { 'Content-Type': mimeQ || 'application/octet-stream', 'Cache-Control': 'private, max-age=300' });
+            res.end(buf);
+        } catch (e) { try { res.writeHead(500); res.end(); } catch (e2) {} }
+        return;
     } else if (pathname === '/admin/chat' && req.method === 'GET') {
         const u = new URL(req.url, 'http://localhost');
         const jid = String(u.searchParams.get('jid') || '').trim();
@@ -2678,8 +2702,43 @@ const server = http.createServer(async (req, res) => {
             state = { name: '', pushname: '', number: String(jid || '').replace(/@.*$/, '').replace(/\D/g, ''), isBusiness: false, aiSuspected: false, aiSuspectedReason: '', botIntervened, humanIntervened, intervention, ...raw, botIntervened, humanIntervened, intervention };
             try { if (!state.name && !state.pushname) { const p = contactProfile.get(jid); if (p && (p.name || p.pushname)) state.name = p.name || p.pushname; } } catch (e) {}
         }
+        let waMessages = [];
+        try {
+            const _sidChat = String(((readJsonFileSafe(path.join(DATA_DIR, 'license.json')) || {}).whatsappSessionId) || LAST_SESSION_ID || '').trim();
+            if (_sidChat && jid) {
+                const _wr = await waRequest('/api/sessions/' + encodeURIComponent(_sidChat) + '/messages?chatId=' + encodeURIComponent(jid) + '&limit=' + Math.min(80, limit), 'GET', null, 15000);
+                const _arr = (_wr && _wr.data && Array.isArray(_wr.data.messages)) ? _wr.data.messages : ((_wr && Array.isArray(_wr.data)) ? _wr.data : []);
+                waMessages = _arr.map((m) => {
+                    const _m = m || {};
+                    const _meta = (_m.metadata && typeof _m.metadata === 'object') ? _m.metadata : {};
+                    const _media = (_meta.media && typeof _meta.media === 'object') ? _meta.media : {};
+                    const _mime = String(_m.mediaMimetype || _media.mimetype || '');
+                    const _type = String(_m.type || '');
+                    const _tsRaw = _m.timestamp || _m.ts || null;
+                    let _ts = '';
+                    if (typeof _tsRaw === 'number') _ts = new Date(_tsRaw < 1e12 ? _tsRaw * 1000 : _tsRaw).toISOString();
+                    else if (typeof _tsRaw === 'string' && /^\d+$/.test(_tsRaw)) _ts = new Date(Number(_tsRaw) * 1000).toISOString();
+                    else if (_tsRaw) _ts = String(_tsRaw);
+                    const _isGrp = String(_m.chatId || jid).endsWith('@g.us');
+                    const _authorMeta = (typeof chatMetaCache !== 'undefined' && chatMetaCache) ? chatMetaCache[String(_m.author || '')] : null;
+                    return {
+                        id: String(_m.id || ''), waId: String(_m.waMessageId || ''),
+                        chatId: String(_m.chatId || jid),
+                        fromMe: !!(_m.fromMe || _m.isFromMe || _m.direction === 'outgoing'),
+                        author: String(_m.author || ''),
+                        senderName: String(_m.senderName || _m.authorName || _m.pushname || (_isGrp ? (_m.chatName || '') : '') || (_authorMeta && _authorMeta.name) || ''),
+                        type: _type, mime: _mime,
+                        text: String(_m.body || _m.text || _m.caption || _m.content || ''),
+                        ts: _ts || String(_m.createdAt || ''),
+                        hasMedia: !!(_m.hasMedia || _m.media || _mime || /image|video|audio|ptt|document|sticker/i.test(_type)),
+                        mediaSize: Number(_media.sizeBytes || 0) || 0
+                    };
+                });
+            }
+        } catch (e) { waMessages = []; }
+        try { if (state && jid.endsWith('@g.us') && typeof chatMetaCache !== 'undefined' && chatMetaCache[jid] && chatMetaCache[jid].name) state.name = chatMetaCache[jid].name; } catch (e) {}
         res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ jid, events: chatEvents(jid, limit), state, agent: (() => { try { return chatAgents ? chatAgents.resolve({ jid, altIds: [jid], name: (state && (state.name || state.pushname)) || '' }) : null; } catch (e) { return null; } })() }));
+        res.end(JSON.stringify({ jid, events: chatEvents(jid, limit), state, waMessages, agent: (() => { try { return chatAgents ? chatAgents.resolve({ jid, altIds: [jid], name: (state && (state.name || state.pushname)) || '' }) : null; } catch (e) { return null; } })() }));
         return;
     } else if (pathname === '/admin/directives' && req.method === 'GET') {
         res.writeHead(200, { 'Content-Type': 'application/json' });

@@ -91,14 +91,17 @@
     background-size:22px 22px,100% 100%;display:flex;flex-direction:column;justify-content:flex-end}
   .msg{max-width:76%;padding:9px 12px;border-radius:12px;margin:7px 0;font-size:12.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;
     align-self:flex-start;box-shadow:0 4px 12px rgba(0,0,0,.16)}
-  .msg.in{background:color-mix(in srgb,var(--accent) 12%,var(--card));color:var(--text);border:1px solid var(--line);border-bottom-left-radius:4px}
-  .msg.out{align-self:flex-end;background:color-mix(in srgb,var(--accent2) 26%,var(--card));color:var(--text);border:1px solid color-mix(in srgb,var(--accent2) 45%,var(--line));border-bottom-right-radius:4px}
+  .msg.in{align-self:flex-end;background:color-mix(in srgb,var(--accent) 12%,var(--card));color:var(--text);border:1px solid var(--line);border-bottom-right-radius:4px}
+  .msg.out{align-self:flex-start;background:color-mix(in srgb,var(--accent2) 26%,var(--card));color:var(--text);border:1px solid color-mix(in srgb,var(--accent2) 45%,var(--line));border-bottom-left-radius:4px}
   .msg .t{display:block;color:var(--muted);font-size:9.5px;margin-top:5px;text-align:right}
   .msg .who{display:block;font-size:10px;font-weight:800;letter-spacing:.02em;margin-bottom:3px;color:var(--accent)}
   .msg.out .who{color:var(--accent2)}
   .msg.compact{margin:2px 0}
   .msg.compact .who{display:none}
   .msg-day{text-align:center;color:var(--muted);font-size:10.5px;margin:10px 0 2px}
+  .msg-media{display:block;width:min(280px,100%);max-height:240px;object-fit:cover;border-radius:8px;margin:2px 0 6px;background:#000}
+  .msg-media-audio{width:230px;height:36px}
+  .msg-media-card{border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:11px;color:var(--muted);margin:2px 0 6px}
   .composer{display:grid;grid-template-columns:1fr auto;gap:9px;margin-top:10px}
   input,textarea,select{width:100%;background:rgba(6,20,17,.85);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;outline:none}
   input:focus,textarea:focus,select:focus{border-color:var(--line-strong);box-shadow:0 0 0 3px rgba(80,200,152,.08)}
@@ -622,7 +625,7 @@ async function loadChats(){
     const m = await api('/admin/chats/meta');
     const meta = (m && m.meta) || {};
     let changed=false;
-    chatsCache.forEach(c=>{ const x=meta[c.jid]; if(x){ if(x.name && (!c.name || c.name==='Grupo' || c.name==='Canal')){ c.name=x.name; changed=true; } if(x.realJid && x.realJid!==c.jid){ c.realJid=x.realJid; changed=true; } } });
+    chatsCache.forEach(c=>{ const x=meta[c.jid]; if(x){ if(x.name && (String(c.jid||'').endsWith('@g.us') || !c.name || c.name==='Grupo' || c.name==='Canal')){ c.name=x.name; changed=true; } if(x.realJid && x.realJid!==c.jid){ c.realJid=x.realJid; changed=true; } } });
     if(changed) renderChatList();
   }catch(e){}
   if(currentChat) openChat(currentChat, true);
@@ -636,16 +639,16 @@ function renderMessages(events, state){
   const seen = new Set();
   const jid = currentChat || '';
   const sentMsgs = ['ai_sent','action_sent','calc_huanuco_sent','panel_send','human_alert_sent','scheduled_send'];
-  const add = (dir, text, ts, label, sender) => {
+  const add = (dir, text, ts, label, sender, media) => {
     
     const _rawText = (text && typeof text === 'object') ? (text.body || text.text || text.caption || text.content || '') : text;
     const t = String(_rawText || '').trim();
-    if (!t) return;
+    if (!t && !media) return;
     const time = Date.parse(ts || '') || 0;
-    const key = dir + '|' + (sender || '') + '|' + t.slice(0,240) + '|' + Math.floor(time / 5000);
+    const key = dir + '|' + t.slice(0,240) + '|' + Math.floor(time / 5000);
     if (seen.has(key)) return;
     seen.add(key);
-    rows.push({ dir, text: t, ts, label, sender: (dir === 'in' ? (sender || '') : '') });
+    rows.push({ dir, text: t, ts, label, sender: (dir === 'in' ? (sender || '') : ''), media: media || null });
   };
   for(const ev of events){
     const from = String(ev.from || ev.chat || ev.jid || '');
@@ -654,6 +657,11 @@ function renderMessages(events, state){
     if(ev.text && from===jid){ add('in', ev.text, ev.ts, 'Cliente', ev.senderName || ''); continue; }
     if((sentMsgs.includes(ev.msg) || to===jid) && (ev.reply||ev.text) && from!==jid){ add('out', ev.reply||ev.text, ev.ts, ev.msg==='panel_send' ? 'Tú' : 'Bot'); continue; }
     if(ev.text && from && from!==jid && to===jid){ add('out', ev.text, ev.ts, 'Bot'); }
+  }
+  const waList = (state && Array.isArray(state.waMessages)) ? state.waMessages : [];
+  for (const wm of waList) {
+    const media = wm.hasMedia ? { kind: String(wm.type || '').toLowerCase(), mime: String(wm.mime || ''), chatId: String(wm.chatId || jid), messageId: String(wm.waId || wm.id || '') } : null;
+    add(wm.fromMe ? 'out' : 'in', wm.text || '', wm.ts, wm.fromMe ? 'Bot' : 'Cliente', wm.fromMe ? '' : (wm.senderName || ''), media);
   }
   const box = $('msgs');
   const wasBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 60;
@@ -666,7 +674,7 @@ function renderMessages(events, state){
     return;
   }
   rows.sort((a,b)=>String(a.ts||'').localeCompare(String(b.ts||'')));
-  const html = (() => { let h = ''; let prevDay = ''; let prevKey = ''; for (const m of rows) { const d = String(m.ts || '').slice(0, 10); if (d && d !== prevDay) { h += '<div class="msg-day">' + esc(d) + '</div>'; prevDay = d; prevKey = ''; } const who = m.dir === 'in' ? (m.sender || m.label || 'Cliente') : (m.label || 'Bot'); const key2 = m.dir + '|' + who; const compact = key2 === prevKey; prevKey = key2; h += '<div class="msg ' + m.dir + (compact ? ' compact' : '') + '"><span class="who">' + esc(who) + '</span>' + esc(m.text) + '<span class="t">' + esc(fmtTs(m.ts)) + '</span></div>'; } return h; })();
+  const html = (() => { let h = ''; let prevDay = ''; let prevKey = ''; for (const m of rows) { const d = String(m.ts || '').slice(0, 10); if (d && d !== prevDay) { h += '<div class="msg-day">' + esc(d) + '</div>'; prevDay = d; prevKey = ''; } const who = m.dir === 'in' ? (m.sender || m.label || 'Cliente') : (m.label || 'Bot'); const key2 = m.dir + '|' + who; const compact = key2 === prevKey; prevKey = key2; let mediaHtml = ''; if (m.media && m.media.messageId) { const src = '/admin/chat-media?chatId=' + encodeURIComponent(m.media.chatId) + '&messageId=' + encodeURIComponent(m.media.messageId) + '&mime=' + encodeURIComponent(m.media.mime || ''); const k = m.media.kind; const onerr = "this.style.display='none';var p=document.createElement('div');p.className='msg-media-card';p.textContent='Archivo recibido (no almacenado en este servidor)';this.after(p)"; if (/video/.test(k) || /video/.test(m.media.mime)) mediaHtml = '<video class="msg-media" controls preload="metadata" src="' + esc(src) + '" onerror="' + onerr + '"></video>'; else if (/audio|ptt/.test(k) || /audio/.test(m.media.mime)) mediaHtml = '<audio class="msg-media msg-media-audio" controls preload="none" src="' + esc(src) + '"></audio>'; else if (/image|photo|sticker/.test(k) || /image/.test(m.media.mime)) mediaHtml = '<img class="msg-media" loading="lazy" src="' + esc(src) + '" alt="Imagen recibida" onerror="' + onerr + '">'; else mediaHtml = '<div class="msg-media-card">Archivo adjunto' + (m.media.mime ? (' (' + esc(m.media.mime) + ')') : '') + '</div>'; } h += '<div class="msg ' + m.dir + (compact ? ' compact' : '') + '"><span class="who">' + esc(who) + '</span>' + mediaHtml + esc(m.text) + '<span class="t">' + esc(fmtTs(m.ts)) + '</span></div>'; } return h; })();
   if(!switchedChat && html === _lastMsgsHtml){ if(wasBottom) box.scrollTop = box.scrollHeight; return; }
   _lastMsgsHtml = html;
   box.innerHTML = html;
@@ -681,13 +689,13 @@ async function openChat(jid, silent){
   if(!silent) $('chatTitle').textContent = 'Cargando...';
   const d = await api('/admin/chat?jid='+encodeURIComponent(jid)+'&limit='+chatLimit);
   const st = d.state || {};
-  const c = { ...st, jid, name: st.name||st.pushname||'', number: st.number||String(jid).replace(/@.*$/,'').replace(/\D/g,'') };
+  const c = { ...st, jid, name: (jid.endsWith('@g.us') && rc && rc.name ? rc.name : (st.name||st.pushname||'')), number: st.number||String(jid).replace(/@.*$/,'').replace(/\D/g,'') };
   const it = interventionInfo(c);
   $('chatTitle').innerHTML = `<span class="${it.cls}">${esc(contactTitle(c))}</span>`;
   const realNum = String((c && c.realJid) || '').replace(/@.*/, '').replace(/\D/g,'') || (/^\d+@c\.us$/.test(String(c.jid||'')) ? String(c.jid).replace(/@.*/,'') : '');
   const numLabel = realNum ? fmtPhone(realNum) : (String(c.jid||'').endsWith('@g.us') ? 'Grupo' : '');
   $('chatMeta').textContent = numLabel + (d.agent && d.agent.id !== 'client' ? ' · ' + d.agent.label : '');
-  renderMessages(d.events||[], st);
+  renderMessages(d.events||[], { ...(st || {}), waMessages: d.waMessages || [] });
   if(!silent) loadChats();
   document.querySelectorAll('.chat-item').forEach(el=>el.classList.toggle('active', el.getAttribute('onclick')?.includes(jid)));
 }
